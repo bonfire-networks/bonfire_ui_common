@@ -1,19 +1,25 @@
 {#if current_account_id(@__context__)}
   <LinkLive to={path(:switch_user) || "/switch-user/"} class={@login_class} opts={[id: @login_id]}>{l("Choose a profile")}</LinkLive>
-{#elseif !Bonfire.Me.Accounts.instance_is_invite_only?()}
-  {!-- on log in the form's button is the main action, so Sign up is quieter --}
+{#else}
   <LinkLive
     :if={@current != :login}
     to={path(:login, :index)}
     class={@login_class}
     opts={[id: @login_id]}
   >{l("Sign in")}</LinkLive>
-  <LinkLive
-    :if={@current != :signup}
-    to={path(:signup)}
-    class={if @current == :login, do: @login_class, else: @signup_class}
-    opts={[id: @signup_id]}
-  >{l("Sign up")}</LinkLive>
-{#elseif @current != :login}
-  <LinkLive to={path(:login, :index)} class={@login_class} opts={[id: @login_id]}>{l("Sign in")}</LinkLive>
+  {!-- on log in the form's button is the main action, so Sign up is quieter --}
+  {#case if(Bonfire.Me.Accounts.instance_is_invite_only?(),
+      do: Bonfire.UI.Me.InviteRequestLive.action(),
+      else: {path(:signup), l("Sign up")}
+    )}
+    {#match {link, label}}
+      {!-- a plain link: the way in may be another site or a mail link --}
+      <a
+        :if={@current != :signup}
+        id={@signup_id}
+        href={link}
+        class={if @current == :login, do: @login_class, else: @signup_class}
+      >{label}</a>
+    {#match _}
+  {/case}
 {/if}

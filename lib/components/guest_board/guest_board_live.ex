@@ -8,7 +8,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   @doc "The page shown, for the nav state and to leave out its own masthead action."
   prop page, :atom, default: :home
 
-  @doc "Whether to show the community tabs."
+  @doc "Whether to show the menu of the board's pages."
   prop nav, :boolean, default: true
 
   @doc "Whether to show the masthead's log in / sign up actions."
@@ -29,16 +29,17 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   slot default, required: true
 
   @doc """
-  The layout assigns a view sets to render inside the board: the board owns its chrome (header, nav, footer), so the app sidebars, widgets and page header are turned off. The mobile dock stays, since below `lg` it carries the guest log in / sign up actions. Pass whether the viewer is a guest, since only guests get the board.
+  The layout assigns for a view inside the board. For guests the board owns the chrome, so the app sidebars, widgets, page header and mobile dock are off; its header carries the sign in / sign up actions.
 
       iex> Bonfire.UI.Common.GuestBoardLive.layout_assigns(false)
-      [without_sidebar: false, without_secondary_widgets: false, no_header: false]
+      [without_sidebar: false, without_secondary_widgets: false, no_header: false, hide_mobile_dock: false]
   """
   def layout_assigns(guest?) do
     [
       without_sidebar: guest?,
       without_secondary_widgets: guest?,
-      no_header: guest?
+      no_header: guest?,
+      hide_mobile_dock: guest?
     ]
   end
 
@@ -74,13 +75,23 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def current_opts(page, page), do: ["aria-current": "page"]
   def current_opts(_, _), do: []
 
+  @doc """
+  The sheet's width classes, shared by the header and the content: `:page` (720px) or `:form` (580px), with side padding only until it fits.
+
+      iex> Bonfire.UI.Common.GuestBoardLive.sheet_width(:form)
+      "max-w-145 sm:px-0"
+  """
+  def sheet_width(:form), do: "max-w-145 sm:px-0"
+  def sheet_width(_page), do: "max-w-180 md:px-0"
+
   @doc "The board's navigation entries as `{page, path, label}`, respecting directory visibility."
   def nav_items(context) do
     [
       {:home, "/", l("Explore")},
       {:about, "/about", l("About")},
       show_people?(context) && {:people, "/users", l("People")},
-      {:conduct, "/conduct", l("Code of conduct")}
+      {:conduct, "/conduct", l("Code of conduct")},
+      {:privacy, "/privacy", l("Privacy")}
     ]
     |> Enum.filter(& &1)
   end

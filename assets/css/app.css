@@ -2584,12 +2584,13 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   overflow-x: clip;
 }
 
-/* the guest board sits on a recessed canvas; in dark themes base-200 is too close to base-100, so it goes toward black */
+/* the guest board's canvas: in dark themes base-200 is too close to base-100, so it goes toward black. `--board-canvas` stays reachable inside #guest-board, which resets `--stream-canvas` for its sheet */
 [data-id="bonfire_live"]:has(#guest-board) {
-  --stream-canvas: light-dark(
+  --board-canvas: light-dark(
     var(--color-base-200),
     color-mix(in oklab, black 30%, var(--color-base-200))
   );
+  --stream-canvas: var(--board-canvas);
   background-color: var(--stream-canvas);
 }
 
@@ -2604,17 +2605,6 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-@utility board-card {
-  background-color: var(--color-base-100);
-  border-radius: var(--radius-box);
-  box-shadow:
-    0 0 0 1px var(--divider-color),
-    0 1px 3px rgb(0 0 0 / 0.05),
-    0 6px 16px -8px rgb(0 0 0 / 0.1);
-  /* clip (not hidden) keeps sticky feed indicators working */
-  overflow: clip;
 }
 
 /* base-100, as in the signed-in app, so feed rows and cards keep their contrast */
@@ -2951,48 +2941,14 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   width: 100%;
 }
 
-/* Pinned carousel: fade edges based on scroll position */
-@property --fade-left {
-  syntax: "<percentage>";
-  initial-value: 0%;
-  inherits: false;
+/* A widget place (the dashboard's main area, the guest Home, About): widget bodies and carousels take its gutter, which each preset sets in `--stream-content-padding`. Unlayered, as the presets' own place rules. */
+html [data-widget-place] [data-role="widget-body"] {
+  padding-inline: var(--stream-content-padding);
 }
 
-@property --fade-right {
-  syntax: "<percentage>";
-  initial-value: 0%;
-  inherits: false;
-}
-
-#pinned-carousel {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade-left),
-    black calc(100% - var(--fade-right)),
-    transparent
-  );
-  animation: pinned-fade linear;
-  animation-timeline: scroll(self inline);
-}
-
-@keyframes pinned-fade {
-  0% {
-    --fade-left: 0%;
-    --fade-right: 5%;
-  }
-  5% {
-    --fade-left: 5%;
-    --fade-right: 5%;
-  }
-  95% {
-    --fade-left: 5%;
-    --fade-right: 5%;
-  }
-  100% {
-    --fade-left: 5%;
-    --fade-right: 0%;
-  }
+html [data-widget-place] .carousel-scroll {
+  padding-inline: var(--stream-content-padding);
+  scroll-padding-inline: var(--stream-content-padding);
 }
 
 /* Persistent header: bottom fade using pseudo-element (doesn't clip dropdowns). No `position` override: the `sticky` class already anchors the ::after */
@@ -3141,12 +3097,13 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
     content: none;
   }
 
+  /* down to the card's edge less its border (`--border`), so the row's colour doesn't paint over the card's bottom border or outline */
   .spotlight_clamp [data-role="discussion_preview_actions"] {
     position: sticky;
-    bottom: calc(-1 * var(--spacing-card));
+    bottom: calc(var(--border, 1px) - var(--spacing-card));
     z-index: 1;
-    padding-bottom: var(--spacing-card);
-    margin-bottom: calc(-1 * var(--spacing-card));
+    padding-bottom: calc(var(--spacing-card) - var(--border, 1px));
+    margin-bottom: calc(var(--border, 1px) - var(--spacing-card));
     background-color: var(--tile-surface, var(--color-base-100));
   }
 

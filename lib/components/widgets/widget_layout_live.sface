@@ -1,0 +1,11 @@
+<Bonfire.UI.Common.SettingsSelectLive
+  stacked
+  keys={[@widget_module, :layout]}
+  id={@id}
+  current_value={@layout}
+  label_name={l("Layout")}
+  name={l("Layout")}
+  description={l("Show the items as a carousel, or one under the other.")}
+  options={@options}
+  scope={@scope}
+/>

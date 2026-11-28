@@ -28,6 +28,7 @@
               module={maybe_component(@widget.settings, @__context__)}
               id={"#{@settings_id}-select"}
               scope={@scope}
+              widget_module={@widget[:module]}
             />
           </form>
         </Bonfire.UI.Common.DropdownLive>

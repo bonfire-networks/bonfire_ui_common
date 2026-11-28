@@ -1,5 +1,5 @@
 defmodule Bonfire.UI.Common.CarouselLiveTest do
-  @moduledoc "The one horizontal carousel the widgets share (Spotlight and group pins, Top discussions, Who to follow, groups, polls closing soon): whole cards, one at a time below `sm` with the next one's edge showing, `visible_items` from `sm` up, dots for where you are, and arrows from `sm` up in the widget's header."
+  @moduledoc "The one horizontal carousel the widgets share (Spotlight and group pins, Top discussions, Who to follow, groups, polls closing soon): whole cards, one at a time below `sm` with the next one's edge showing, `visible_items` from `sm` up, dots for where you are for signed-in people only, and arrows on every width in the widget's header."
   use Bonfire.UI.Common.ConnCase, async: true
   use Surface.LiveViewTest
 
@@ -51,24 +51,19 @@ defmodule Bonfire.UI.Common.CarouselLiveTest do
     assert style =~ CarouselLive.card_width(3)
   end
 
-  test "several items get one dot each, pointing at the track" do
+  test "no dots for a guest, however many items: the arrows and the next card's edge show there is more" do
     doc = carousel(["one", "two"])
-
-    assert Floki.attribute(doc, "[data-role=carousel_dots]", "data-carousel-dots") == [
-             "things-track"
-           ]
-
-    assert Floki.find(doc, "[data-role=carousel_dot]") |> length() == 2
+    assert Floki.find(doc, "[data-role=carousel_dots]") == []
+    assert Floki.find(doc, "[data-role=carousel_dot]") == []
   end
 
-  test "a lone item takes the full width, without dots" do
+  test "a lone item takes the full width" do
     doc = carousel(["one"])
 
-    assert Floki.find(doc, "[data-role=carousel_dots]") == []
     assert Floki.attribute(doc, "[data-carousel-card]", "style") |> List.first() =~ "100%"
   end
 
-  test "the arrows control the track, from the sm breakpoint up" do
+  test "the arrows control the track, on every width" do
     doc = arrows(2)
 
     assert Floki.attribute(doc, "button[data-carousel-scroll]", "data-carousel-scroll") ==
@@ -78,8 +73,7 @@ defmodule Bonfire.UI.Common.CarouselLiveTest do
              ["things-track"]
 
     classes = Floki.attribute(doc, "button[data-carousel-scroll]", "class") |> Enum.join(" ")
-    assert classes =~ "hidden"
-    assert classes =~ "sm:flex"
+    refute classes =~ "hidden"
   end
 
   test "no arrows for a single item" do

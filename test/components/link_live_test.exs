@@ -31,6 +31,13 @@ defmodule Bonfire.UI.Common.LinkLiveTest do
       assert render_link("https://example.com/thing") =~ ~s|href="https://example.com/thing"|
     end
 
+    test "an external http(s) URL keeps its opts, like an internal one" do
+      html = render_link("https://example.com/join", opts: [id: "guest-board-signup"])
+
+      assert html =~ ~s|id="guest-board-signup"|
+      assert html =~ ~s|aria-label="the label"|
+    end
+
     test "an explicit target renders a plain href, without live navigation" do
       html = render_link("https://example.com/thing", target: "_blank")
 

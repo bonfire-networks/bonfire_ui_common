@@ -302,18 +302,25 @@ html[data-ui-preset="typographic"] [data-widget-place] {
   [data-role="widget-heading"] {
     @apply text-xs font-normal uppercase tracking-label text-base-content;
   }
-
-  .carousel-scroll {
-    padding-inline: var(--spacing-card);
-    scroll-padding-inline: var(--spacing-card);
-  }
 }
 
-/* Carousel tiles are hairline cards wherever they appear. Pinned tiles also carry an inset ring; drop it so every tile has the same single hairline. */
-html[data-ui-preset="typographic"] .carousel-scroll > * > .spotlight_clamp {
+/* One hairline per tile: drop the pinned tiles' inset ring. `overflow: hidden` keeps the sticky replies row inside the card. */
+html[data-ui-preset="typographic"]
+  :is(.carousel-scroll > * > .spotlight_clamp, [data-id="pinned_stacked"] .spotlight_clamp) {
   @apply bg-base-100;
+  overflow: hidden;
   border: var(--hairline);
   box-shadow: none;
+}
+
+/* the current dot carries the accent, as every current marker in the preset */
+html[data-ui-preset="typographic"] [data-role="carousel_dot"][data-on] {
+  background-color: var(--color-primary);
+}
+
+/* face piles (`-space-x-*` rows of avatars) ring each face in the accent */
+html[data-ui-preset="typographic"] [class*="-space-x-"] [class*="ring-"] {
+  --tw-ring-color: var(--color-primary);
 }
 
 /* The group's pinned carousel pads with a Stream-only variable, which would resolve to 0 under Typographic. */
@@ -323,11 +330,6 @@ html[data-ui-preset="typographic"] [data-id="instance_pinned_widget"] {
   [data-role="widget-heading"] {
     @apply text-xs font-normal uppercase tracking-label text-base-content;
   }
-}
-
-/* The active carousel dot carries the accent, like every other "current" marker in the preset. */
-html[data-ui-preset="typographic"] [data-role="carousel_dot"][data-on] {
-  background-color: var(--color-primary);
 }
 
 @layer components {

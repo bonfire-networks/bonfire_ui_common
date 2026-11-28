@@ -18,9 +18,6 @@ defmodule Bonfire.UI.Common.WidgetBlockLive do
   @doc "Classes for the header row, replacing the default uppercase label style."
   prop title_class, :css_class, default: nil
 
-  @doc "A page section rather than a widget: a larger, bold heading with more room under it."
-  prop section, :boolean, default: false
-
   @doc "Rendered outside a widget place: brings its own padding and hairlines."
   prop standalone, :boolean, default: false
 
@@ -59,25 +56,18 @@ defmodule Bonfire.UI.Common.WidgetBlockLive do
   slot default, required: true
 
   @doc """
-  The header row's classes: the caller's, else a section's, else the default (also for Surface's empty list).
+  The header row's classes: the caller's, else the default (also for Surface's empty list).
 
-      iex> Bonfire.UI.Common.WidgetBlockLive.header_class(nil, false)
+      iex> Bonfire.UI.Common.WidgetBlockLive.header_class(nil)
       "pb-card text-xs font-normal uppercase tracking-wide text-base-content"
 
-      iex> Bonfire.UI.Common.WidgetBlockLive.header_class([], true)
-      "pb-4"
-
-      iex> Bonfire.UI.Common.WidgetBlockLive.header_class("pb-2.5", false)
+      iex> Bonfire.UI.Common.WidgetBlockLive.header_class("pb-2.5")
       "pb-2.5"
   """
-  def header_class(title_class, section) when title_class in [nil, [], ""],
-    do:
-      if(section,
-        do: "pb-4",
-        else: "pb-card text-xs font-normal uppercase tracking-wide text-base-content"
-      )
+  def header_class(title_class) when title_class in [nil, [], ""],
+    do: "pb-card text-xs font-normal uppercase tracking-wide text-base-content"
 
-  def header_class(title_class, _section), do: title_class
+  def header_class(title_class), do: title_class
 
   @doc """
   The root's `data-state`: `"hidden"` for an empty block, which hides its widget's `li` (`widget_live.sface`), so a widget place shows no placeholder; edit mode still shows the tile. An embed keeps the placeholder, and so does a block outside a widget place, where no `li` reads it.

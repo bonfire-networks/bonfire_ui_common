@@ -236,16 +236,9 @@ defmodule Bonfire.UI.Common.LinkLive do
 
   defp render_link(%{to: "http" <> _} = assigns) do
     case local_path(assigns.to) do
+      # `<.link href>` rather than Surface's `<Link>`, whose `:attrs` drops any `opts` key it also writes itself (`id`)
       nil ->
-        ~F"""
-        <Link
-          to={@to}
-          class={@class}
-          opts={link_opts(@opts, @label, @target) |> Keyword.merge(target: @target)}
-        >
-          <#slot>{@label}</#slot>
-        </Link>
-        """
+        render_href_link(assigns)
 
       path ->
         assign(assigns, :to, path)

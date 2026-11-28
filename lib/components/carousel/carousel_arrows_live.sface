@@ -4,7 +4,7 @@
     aria_label={l("Scroll left")}
     variant="outline"
     size="sm"
-    class="hidden sm:flex border-transparent bg-transparent text-muted hover:text-base-content"
+    class="flex border-transparent bg-transparent text-muted hover:text-base-content"
     data-carousel-scroll="previous"
     aria-controls={@track}
   />
@@ -13,7 +13,7 @@
     aria_label={l("Scroll right")}
     variant="outline"
     size="sm"
-    class="hidden sm:flex border-transparent bg-transparent text-muted hover:text-base-content"
+    class="flex border-transparent bg-transparent text-muted hover:text-base-content"
     data-carousel-scroll="next"
     aria-controls={@track}
   />

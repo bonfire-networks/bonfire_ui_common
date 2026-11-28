@@ -17,14 +17,23 @@ defmodule Bonfire.UI.Common.WidgetEditControlsLive do
     |> assign(
       settings_id: "#{assigns.parent_id}-#{assigns.widget.id}-settings",
       setting_label:
-        setting_label(assigns.widget[:settings], assigns[:__context__], assigns[:scope])
+        setting_label(
+          assigns.widget[:settings],
+          assigns[:__context__],
+          assigns[:scope],
+          assigns.widget[:module]
+        )
     )
     |> render_sface()
   end
 
-  # from the settings component's optional `current_label/2`
-  defp setting_label(module, context, scope) do
-    if module && Code.ensure_loaded?(module) && function_exported?(module, :current_label, 2),
-      do: module.current_label(context, scope)
+  # `current_label/3`: a setting shared by several widgets needs to know which one
+  defp setting_label(module, context, scope, widget_module) do
+    cond do
+      !module or !Code.ensure_loaded?(module) -> nil
+      function_exported?(module, :current_label, 3) -> module.current_label(context, scope, widget_module)
+      function_exported?(module, :current_label, 2) -> module.current_label(context, scope)
+      true -> nil
+    end
   end
 end

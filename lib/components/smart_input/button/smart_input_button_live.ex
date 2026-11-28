@@ -11,6 +11,8 @@ defmodule Bonfire.UI.Common.SmartInputButtonLive do
   prop icon, :any, default: nil
   prop icon_class, :css_class, default: ""
   prop prompt, :any, default: nil
+  @doc "The accessible name, when the visible `prompt` is short and relies on what is around it."
+  prop aria_label, :string, default: nil
   # prop text_suggestion, :any, default: nil
 
   prop showing_within, :atom, default: nil

@@ -7,7 +7,7 @@
   <div
     :if={@widget_title || slot_assigned?(:action) || (@view_all_to && !@empty) ||
       show_reset?(@reset_cache_event, @can_reset, @__context__)}
-    class={"flex items-center justify-between", header_class(@title_class, @section)}
+    class={"flex items-center justify-between", header_class(@title_class)}
     data-role="widget-header"
   >
     <div :if={@widget_title} class="min-w-0">
@@ -17,8 +17,7 @@
         data-role="widget-heading"
         class={
           "[.sidebar-widgets_&]:text-base [.sidebar-widgets_&]:leading-[1.3] [.sidebar-widgets_&]:tracking-normal [.sidebar-widgets_&]:normal-case",
-          @heading_class,
-          "text-lg font-bold! leading-snug tracking-[-0.01em] normal-case": @section
+          @heading_class
         }
       >{@widget_title}</div>
       <p :if={@widget_subtitle} data-role="widget-subtitle" class="widget-row-meta">{@widget_subtitle}</p>

@@ -105,7 +105,7 @@
           >
             <div
               :if={not is_nil(@current_user_id) and socket_connected?(@__context__)}
-              class="shrink-0 p-4 flex items-center"
+              class="shrink-0 px-4 pt-4 flex items-center"
             >
               <div role="search" class="w-full">
                 <StatelessComponent
@@ -117,7 +117,7 @@
             </div>
             <div
               data-id="secondary_sidebar_widgets"
-              class="sidebar-widgets overflow-x-visible overflow-y-auto flex-1 min-h-0 flex flex-col gap-(--widget-gap)"
+              class="sidebar-widgets pt-4 overflow-x-visible overflow-y-auto flex-1 min-h-0 flex flex-col gap-(--widget-gap)"
             >
               <Bonfire.UI.Common.SidebarWidgetsLive
                 widgets={if @preview_sidebar_widgets != [], do: @preview_sidebar_widgets, else: @sidebar_widgets}
@@ -131,9 +131,6 @@
 
               <div>
                 <div class="flex flex-col gap-2 pb-2">
-                  <div :if={!@current_user_id} class="flex flex-col gap-2 p-card">
-                    <Bonfire.UI.Common.GuestAuthActionsLive login_class="btn btn-ds-outline" />
-                  </div>
                   <Bonfire.UI.Common.ImpressumLive />
                 </div>
               </div>
@@ -244,7 +241,7 @@
           {#else}
             <div
               :if={!@current_user_id}
-              class="px-5 px-10 pt-4 bg-base-200 lg:bg-base-200 z-sticky lg:shrink-0 flex items-center lg:min-h-12 justify-between"
+              class="px-4 lg:px-7.5 pt-4 bg-base-200 lg:bg-base-200 z-sticky lg:shrink-0 flex items-center lg:min-h-12 justify-between"
             >
               <div class="flex pt-safe w-full">
                 <div class="lex items-center justify-between">

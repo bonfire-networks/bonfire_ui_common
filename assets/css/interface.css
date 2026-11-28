@@ -552,9 +552,9 @@ html:not([data-ui-preset="typographic"]) {
     outline-offset: calc(var(--border) * -1);
   }
 
-  /* colour of the clipped-tile fade and the show more pill, see `.spotlight_clamp` and `CarouselLive expandable` in app.css */
+  /* surface for the clip fade, the sticky replies row and the show more pill (`.spotlight_clamp`, app.css) */
   :is([data-id="instance_pinned_widget"], [data-id="dashboard_main"])
-    [data-carousel-card] {
+    :is([data-carousel-card], [data-id="pinned_stacked"] > [role="listitem"]) {
     --tile-surface: var(--surface-bg);
   }
 
@@ -574,11 +574,6 @@ html:not([data-ui-preset="typographic"]) {
     /* divider between visible sections: an empty widget hidden by `data-state="hidden"` doesn't count */
     &:where(:not([data-widgets-editing] *)) > ul > li:has(aside[data-role="widget"]:not([data-state="hidden"])) ~ li:has(aside[data-role="widget"]:not([data-state="hidden"])) {
       border-top: var(--divider-width) solid var(--divider-color);
-    }
-
-    /* a widget's body (text, a button, rows) takes the header's gutter */
-    & [data-role="widget-body"] {
-      padding-inline: var(--stream-content-padding);
     }
 
     /* flatten each widget's own box */
@@ -615,11 +610,6 @@ html:not([data-ui-preset="typographic"]) {
         line-height: 22px;
         font-weight: var(--font-weight-bold);
       }
-    }
-
-    .carousel-scroll {
-      padding-inline: var(--stream-content-padding);
-      scroll-padding-inline: var(--stream-content-padding);
     }
   }
 

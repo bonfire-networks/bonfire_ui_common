@@ -31,28 +31,12 @@
       {/case}
     {#match _}
   {/case}
-  {!-- mirrors Bonfire.UI.Common.LinkWidgetLive so guest links match the signed-in nav --}
-  <nav class="mt-4 px-2 lg:px-5.5">
-    <ul class="menu p-0 w-full gap-0">
-      <li :for={link <- guest_links(@__context__, @page)} class="p-0 m-0">
-        <LinkLive
-          to={link.to}
-          class={[
-            "nav-row transition-colors duration-150",
-            Bonfire.UI.Common.LinkWidgetLive.active_link_class(link.active?)
-          ]}
-          opts={if link.active?, do: ["aria-current": "page"], else: []}
-          parent_id="nav_sidebar"
-        >
-          <div class="nav-icon">
-            <Iconify.iconify
-              icon={link.icon}
-              class={["size-5", Bonfire.UI.Common.LinkWidgetLive.active_icon_class(link.active?)]}
-            />
-          </div>
-          <div class={["nav-label", Bonfire.UI.Common.LinkWidgetLive.active_label_class(link.active?)]}>{link.label}</div>
-        </LinkLive>
-      </li>
-    </ul>
-  </nav>
+  {!-- guests get an invitation and the log in / sign up actions here, not a navigation --}
+  <div class="flex flex-col gap-4 px-4 lg:px-7.5 pt-6">
+    {!-- a `div` as in `Bonfire.UI.Me.AboutIntroLive`: `rich` returns block markup, which a heading can't hold --}
+    <div class="type-page-title text-base-content *:m-0">{rich(tagline())}</div>
+    <div class="flex flex-wrap gap-2">
+      <Bonfire.UI.Common.GuestAuthActionsLive />
+    </div>
+  </div>
 {/if}

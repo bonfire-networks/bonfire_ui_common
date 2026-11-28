@@ -243,20 +243,30 @@ defmodule Bonfire.UI.Common.Widgets do
     id = to_string(id)
 
     case Enum.find(registry(), &(to_string(&1.id) == id)) do
-      %{embeddable: true} = widget ->
-        if fits?(widget, nil, []),
-          do: %{
-            id: widget.id,
-            name: widget.name,
-            module: widget.module,
-            type: widget.type,
-            order_id: widget[:order_id],
-            data: List.wrap(widget.props)
-          }
-
-      _ ->
-        nil
+      %{embeddable: true} = widget -> if fits?(widget, nil, []), do: entry(widget)
+      _ -> nil
     end
+  end
+
+  @doc "The declared widgets with these `ids`, in that order, as `Bonfire.UI.Common.WidgetsLive` renders them, for guests: one that isn't declared, is disabled or needs a signed-in user is left out."
+  def by_ids(ids) do
+    registry = registry()
+
+    for id <- ids,
+        widget = Enum.find(registry, &(&1.id == id)),
+        fits?(widget, nil, []),
+        do: entry(widget)
+  end
+
+  defp entry(widget) do
+    %{
+      id: widget.id,
+      name: widget.name,
+      module: widget.module,
+      type: widget.type,
+      order_id: widget[:order_id],
+      data: List.wrap(widget.props)
+    }
   end
 
   @doc """

@@ -15,9 +15,14 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
   def show_facts?(context),
     do: Bonfire.Common.Settings.get([__MODULE__, :show_facts], true, context) != false
 
-  @doc "The instance's name and member count for the header, cached for a minute."
-  def community,
-    do: Bonfire.Common.Cache.maybe_apply_cached(&load_community/0, [], expire: 60_000)
+  @doc "The instance's name and member count, cached for a minute (also the guest Home's people line, `Bonfire.UI.Me.WidgetIntroLive`). Pass `cache: :reset` to bust it."
+  def community(opts \\ []),
+    do:
+      Bonfire.Common.Cache.maybe_apply_cached(
+        &load_community/0,
+        [],
+        Keyword.put_new(opts, :expire, 60_000)
+      )
 
   @doc false
   def load_community do

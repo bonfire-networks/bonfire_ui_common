@@ -1,5 +1,5 @@
 defmodule Bonfire.UI.Common.CarouselLive do
-  @moduledoc "A horizontal carousel of whole cards for widgets: one at a time below `sm` with the next one's edge showing and `visible_items` from `sm` up, scrolled by the `CarouselScroll` hook (scroll.js), with a dot per card. The widget keeps its own header, and puts `CarouselArrowsLive` in it."
+  @moduledoc "A horizontal carousel of whole cards for widgets: one at a time below `sm` with the next one's edge showing and `visible_items` from `sm` up, scrolled by the `CarouselScroll` hook (scroll.js), with a dot per card for signed-in people. The widget keeps its own header, and puts `CarouselArrowsLive` in it."
   use Bonfire.UI.Common.Web, :stateless_component
 
   @doc "The track's DOM id, which `CarouselArrowsLive` and the dots point at"

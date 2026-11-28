@@ -15,7 +15,7 @@
   phx-target="#smart_input"
   type="button"
   data-role="composer_button"
-  aria-label={@prompt || l("Compose")}
+  aria-label={@aria_label || @prompt || l("Compose")}
   class={
     @class,
     "max-sm:touch-target focus-ring transition-interactive"

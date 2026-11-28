@@ -1,8 +1,6 @@
 defmodule Bonfire.UI.Common.WidgetCommunityLinksLive do
   @moduledoc """
   The instance's community links (`[:ui, :theme, :instance_welcome, :links]`, in the visitor's language). Renders nothing when there are none.
-
-  In a main area (`showing_within: :main`, eg. the guest homepage and Impressum) as a list of link cards; in a sidebar as badges.
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
@@ -10,7 +8,6 @@ defmodule Bonfire.UI.Common.WidgetCommunityLinksLive do
 
   @doc "The links to show, else the instance's own."
   prop links, :list, default: nil
-  prop showing_within, :atom, default: :sidebar
   @doc "Classes of the block, eg. spacing from what comes before."
   prop class, :css_class, default: nil
 

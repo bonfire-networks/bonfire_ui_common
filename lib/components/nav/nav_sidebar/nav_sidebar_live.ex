@@ -33,50 +33,11 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
       Enum.any?(paths, fn p -> current == p or String.starts_with?(current, p <> "/") end)
   end
 
-  @doc "The guest nav links, each marked `active?` once so the template doesn't recompute it per styled part."
-  def guest_links(context, page) do
-    [
-      %{
-        to: "/feed",
-        icon: "ph:compass-duotone",
-        label: l("Explore"),
-        pages: ["home"],
-        paths: ["/feed", "/"]
-      },
-      %{
-        to: "/about",
-        icon: "ph:info-duotone",
-        label: l("About"),
-        pages: ["about"],
-        paths: ["/about"]
-      },
-      extension_enabled?(:bonfire_ui_groups, context) &&
-        %{
-          to: "/groups",
-          icon: "ph:users-three-duotone",
-          label: l("Public Groups"),
-          pages: ["groups"],
-          paths: ["/groups"]
-        },
-      Config.get([Bonfire.UI.Me.UsersDirectoryLive, :show_to]) == :guests &&
-        %{
-          to: "/users",
-          icon: "ph:users-four-duotone",
-          label: l("Members"),
-          pages: ["users"],
-          paths: ["/users"]
-        },
-      %{
-        to: "/conduct",
-        icon: "ph:newspaper-duotone",
-        label: l("Code of Conduct"),
-        pages: ["conduct"],
-        paths: ["/conduct"]
-      }
-    ]
-    |> Enum.filter(& &1)
-    |> Enum.map(
-      &Map.put(&1, :active?, nav_active?(context, page, pages: &1.pages, paths: &1.paths))
-    )
+  @doc "The heading above the guest log in / sign up actions: the instance's tagline, or \"Welcome to <app name>\" when it has none, as `Bonfire.UI.Me.AboutIntroLive` shows on the guest Home."
+  def tagline do
+    case Config.get([:ui, :theme, :instance_tagline], nil) do
+      tagline when is_binary(tagline) and tagline != "" -> tagline
+      _ -> l("Welcome to %{name}", name: Bonfire.Application.name_and_flavour())
+    end
   end
 end

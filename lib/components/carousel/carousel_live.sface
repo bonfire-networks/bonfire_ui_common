@@ -41,9 +41,9 @@
   </div>
 </div>
 
-{!-- where you are in the track; `CarouselScroll` marks the dot of the card in view --}
+{!-- signed-in only: guests get the arrows and the next card's edge; `CarouselScroll` marks the dot of the card in view --}
 <div
-  :if={match?([_, _ | _], @items)}
+  :if={current_user_id(@__context__) && match?([_, _ | _], @items)}
   data-role="carousel_dots"
   data-carousel-dots={@id}
   class="mt-3 flex justify-center gap-1.5"
