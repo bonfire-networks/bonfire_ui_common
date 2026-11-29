@@ -1,4 +1,4 @@
-<footer class="p-card flex flex-col gap-4 text-[13px] text-base-content/80">
+<footer class="p-card flex flex-col gap-4 text-[13px] text-base-content">
   <nav aria-label={l("Instance")}>
     {#if Settings.get([:ui, :auth, :logo], nil, @__context__)}
       <a href="/" class="inline-block mb-2">

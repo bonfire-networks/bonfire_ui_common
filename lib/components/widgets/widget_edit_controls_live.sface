@@ -11,7 +11,7 @@
           trigger_class={if @setting_label,
             do:
               "flex items-center gap-1 h-7 max-w-40 px-2.5 rounded-full bg-fill-strong type-caption text-base-content hover:bg-fill",
-            else: "grid place-items-center size-8 rounded-full text-base-content/70 hover:bg-fill-strong"}
+            else: "grid place-items-center size-8 rounded-full text-muted hover:bg-fill-strong"}
           expanded_touch_target
           panel_class="w-80 p-4"
         >
@@ -23,7 +23,8 @@
               <#Icon iconify="ph:sliders-horizontal" class="size-4.5" />
             {/if}
           </:trigger>
-          <form id={"#{@settings_id}-form"} phx-change="Bonfire.Common.Settings:set">
+          {!-- not recovered: on reconnect LiveView would resend it, saving the widget's settings again and flashing "Settings saved" --}
+          <form id={"#{@settings_id}-form"} phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
             <StatelessComponent
               module={maybe_component(@widget.settings, @__context__)}
               id={"#{@settings_id}-select"}
@@ -38,7 +39,7 @@
         data-sortable-handler
         data-role="widget-drag-handle"
         title={l("Drag to move")}
-        class="relative grid place-items-center size-8 rounded-full cursor-grab active:cursor-grabbing text-base-content/70 hover:bg-fill-strong"
+        class="relative grid place-items-center size-8 rounded-full cursor-grab active:cursor-grabbing text-muted hover:bg-fill-strong"
       >
         <span class="touch-target-hit-area" aria-hidden="true" />
         <span class="sr-only">{l("Drag to move %{widget}", widget: @widget.name)}</span>
@@ -52,7 +53,7 @@
         phx-click="Bonfire.UI.Common.Widgets:remove"
         phx-value-id={@widget.id}
         title={l("Remove")}
-        class="relative grid place-items-center size-8 rounded-full text-base-content/70 hover:bg-fill-strong hover:text-base-content opaque-on-click"
+        class="relative grid place-items-center size-8 rounded-full text-muted hover:bg-fill-strong hover:text-base-content opaque-on-click"
       >
         <span class="touch-target-hit-area" aria-hidden="true" />
         <span class="sr-only">{l("Remove %{widget}", widget: @widget.name)}</span>

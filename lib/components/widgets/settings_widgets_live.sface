@@ -29,7 +29,7 @@
           data-role="custom_widget"
           class="group mt-3 rounded-box border border-dashed border-divider"
         >
-          <summary class="flex items-center gap-2 p-4 cursor-pointer list-none type-name text-base-content/70 hover:text-base-content">
+          <summary class="flex items-center gap-2 p-4 cursor-pointer list-none type-name text-muted hover:text-base-content">
             <#Icon iconify="ph:pencil-simple-line" class="size-4" />
             {l("Write your own widget")}
             <#Icon iconify="ph:caret-down" class="size-4 ml-auto group-open:rotate-180" />

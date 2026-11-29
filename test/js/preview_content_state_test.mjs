@@ -270,7 +270,8 @@ test("uses the shared motion curve and bypasses transitions for keyboard paths",
 
   assert.equal(
     previewUtils.opacityTransition(previewUtils.timing.standardTransition),
-    "opacity 180ms cubic-bezier(0.19, 1, 0.22, 1)"
+    // the house curve, through its theme token (`--ease-out-expo` in app.css)
+    "opacity 180ms var(--ease-out-expo)"
   );
   assert.equal(
     previewUtils.opacityTransition(previewUtils.timing.standardTransition, false),

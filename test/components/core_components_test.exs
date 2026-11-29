@@ -20,7 +20,7 @@ defmodule Bonfire.UI.Common.CoreComponentsTest do
                    transition: [
                      [
                        "transition-[opacity,transform]",
-                       "ease-[cubic-bezier(0.19,1,0.22,1)]",
+                       "ease-out-expo",
                        "duration-250"
                      ],
                      ["opacity-0", "translate-y-4", "sm:translate-y-0", "sm:scale-95"],

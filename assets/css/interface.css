@@ -515,8 +515,8 @@ html:not([data-ui-preset="typographic"]) {
   /* Status affordances ease in when they appear instead of popping. */
   [data-id="feed_newer_loading"] > div {
     transition:
-      opacity 250ms var(--ease-out-expo),
-      translate 250ms var(--ease-out-expo);
+      opacity var(--transition-duration-base) var(--ease-out-expo),
+      translate var(--transition-duration-base) var(--ease-out-expo);
 
     @starting-style {
       opacity: 0;
@@ -662,7 +662,7 @@ html:not([data-ui-preset="typographic"]) {
       border-width: 0;
       border-radius: var(--radius-field);
       background-color: var(--stream-fill);
-      transition: background-color 150ms ease;
+      transition: background-color var(--transition-duration-fast) ease;
 
       @media (hover: hover) and (pointer: fine) {
         &:hover {
@@ -794,7 +794,7 @@ html:not([data-ui-preset="typographic"]) {
     }
 
     [data-id="feed_newer_loading"] > div {
-      transition: opacity 250ms var(--ease-out-expo);
+      transition: opacity var(--transition-duration-base) var(--ease-out-expo);
       translate: none;
     }
   }

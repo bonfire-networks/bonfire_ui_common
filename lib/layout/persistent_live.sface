@@ -21,7 +21,7 @@
                 container_class="max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-x-2.5 flex items-center min-w-0 cursor-pointer"
                 image_class="size-10 row-span-2 lg:size-17.5"
                 with_name
-                name_class="lg:hidden min-w-0 truncate self-end text-[17px] leading-tight font-semibold text-base-content"
+                name_class="lg:hidden min-w-0 truncate self-end text-[17px] leading-tight font-bold text-base-content"
               >
                 <span class="lg:hidden min-w-0 truncate self-start text-xs text-muted">{base_domain()}</span>
               </Bonfire.UI.Common.LogoLinkLive>

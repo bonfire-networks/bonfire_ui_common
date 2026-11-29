@@ -90,7 +90,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
               phx-window-keydown={JS.exec("data-cancel-keyboard", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
-              class="modal-motion-content shadow-zinc-700/10 ring-zinc-700/10 relative hidden lg:rounded-2xl bg-white p-14 shadow-lg ring-1"
+              class="modal-motion-content shadow-zinc-700/10 ring-zinc-700/10 relative hidden lg:rounded-box bg-white p-14 shadow-lg ring-1"
             >
               <div class="absolute top-6 right-5">
                 <button
@@ -567,7 +567,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
   #   <button
   #     type={@type}
   #     class={[
-  #       "phx-submit-loading:opacity-75 rounded-lg bg-zinc-900 py-2 px-3",
+  #       "phx-submit-loading:opacity-75 rounded-box bg-zinc-900 py-2 px-3",
   #       "text-sm font-medium leading-6 text-white active:text-white/80",
   #       "focus-ring transition-interactive hover-scale",
   #       @class
@@ -658,7 +658,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
               class={["relative p-0", @row_click && "hover:cursor-pointer"]}
             >
               <div class="block py-4 pr-6">
-                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-zinc-50 sm:rounded-l-xl" />
+                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-zinc-50 sm:rounded-l-box" />
                 <span class={["relative", i == 0 && "font-medium text-zinc-900"]}>
                   {render_slot(col, @row_item.(row))}
                 </span>
@@ -666,7 +666,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
             </td>
             <td :if={@action != []} class="relative w-14 p-0">
               <div class="relative whitespace-nowrap py-4 text-right text-sm font-medium">
-                <span class="absolute -inset-y-px -right-4 left-0 group-hover:bg-zinc-50 sm:rounded-r-xl" />
+                <span class="absolute -inset-y-px -right-4 left-0 group-hover:bg-zinc-50 sm:rounded-r-box" />
                 <span
                   :for={action <- @action}
                   class="relative ml-4 font-medium leading-6 text-zinc-900 hover:text-zinc-700"
@@ -740,7 +740,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
       to: selector,
       time: 250,
       transition:
-        {"transition-[opacity,transform] ease-[cubic-bezier(0.19,1,0.22,1)] duration-250",
+        {"transition-[opacity,transform] ease-out-expo duration-250",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95",
          "opacity-100 translate-y-0 sm:scale-100"}
     )
@@ -762,7 +762,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
       to: selector,
       time: 150,
       transition:
-        {"transition-[opacity,transform] ease-[cubic-bezier(0.19,1,0.22,1)] duration-150",
+        {"transition-[opacity,transform] ease-out-expo duration-150",
          "opacity-100 translate-y-0 sm:scale-100",
          "opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"}
     )

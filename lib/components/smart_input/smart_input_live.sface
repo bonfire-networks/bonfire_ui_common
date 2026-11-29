@@ -61,7 +61,7 @@
               phx-click={JS.toggle_attribute({"data-controls-open", ""}, to: "#composer_header")
               |> JS.toggle_attribute({"aria-expanded", "true", "false"})}
               class={
-                "flex min-h-8 min-w-0 flex-1 items-center gap-2 px-3 text-sm md:text-left focus-ring max-md:justify-center max-md:text-center max-md:text-base max-md:font-semibold",
+                "flex min-h-8 min-w-0 flex-1 items-center gap-2 px-3 text-sm md:text-left focus-ring max-md:justify-center max-md:text-center max-md:text-base max-md:font-bold",
                 "max-md:hidden": !replying?(assigns),
                 "composer-reply-toggle": replying?(assigns)
               }
@@ -132,14 +132,14 @@
             {!-- phones: plain-text title (a reply's becomes the toggle above while typing, app.css) --}
             <span
               :if={!replying?(assigns)}
-              class="flex min-w-0 flex-1 justify-center truncate text-base font-semibold md:hidden"
+              class="flex min-w-0 flex-1 justify-center truncate text-base font-bold md:hidden"
             >{LiveHandler.type_label(
                 LiveHandler.active_smart_input_component(nil, e(@smart_input_opts, :create_object_type, nil)),
                 e(@smart_input_opts, :create_object_type, nil)
               )}</span>
             <span
               :if={replying?(assigns)}
-              class="composer-reply-title flex min-w-0 flex-1 justify-center truncate text-base font-semibold md:hidden"
+              class="composer-reply-title flex min-w-0 flex-1 justify-center truncate text-base font-bold md:hidden"
             >
               {#case reply_to_author(assigns)}
                 {#match %{name: who_name, handle: who_handle}}

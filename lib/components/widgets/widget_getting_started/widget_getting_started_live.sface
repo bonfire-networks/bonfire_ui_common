@@ -34,7 +34,7 @@
             {!-- defensive — handled by render_state but keeps Surface happy --}
           {#match _viewing}
             <div
-              class="h-1 mb-3 rounded-full bg-base-content/10 overflow-hidden"
+              class="h-1 mb-3 rounded-full bg-fill-strong overflow-hidden"
               role="progressbar"
               aria-label={l("Steps done")}
               aria-valuemin="0"
@@ -50,7 +50,7 @@
             <ul class="flex flex-col">
               {#for {step, idx} <- Enum.with_index(@steps)}
                 <li data-id="widget_getting_started_step" data-key={step.key}>
-                  <div class="-mx-2 flex items-center gap-2.5 rounded-lg px-2 transition-colors hover:bg-base-content/5">
+                  <div class="-mx-2 flex items-center gap-2.5 rounded-box px-2 transition-colors hover:bg-fill">
                     {#if step.done?}
                       <span
                         class="size-[18px] shrink-0 grid place-items-center rounded-full bg-primary"
@@ -86,7 +86,7 @@
                       class={[
                         "flex-1 min-w-0 py-1.5 text-left text-sm leading-snug cursor-pointer",
                         cond do
-                          idx == @viewing_index -> "font-semibold text-base-content"
+                          idx == @viewing_index -> "font-bold text-base-content"
                           step.done? -> "text-muted"
                           true -> "text-base-content"
                         end

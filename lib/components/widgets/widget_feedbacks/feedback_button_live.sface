@@ -3,7 +3,7 @@
   <input type="hidden" name="smart_input_text" value={@text}>
   <input type="hidden" name="create_object_type" value="task"> --}
 <button
-  class={if @mobile, do: "flex items-center w-full gap-6 px-2 py-2 rounded-md", else: @class}
+  class={if @mobile, do: "flex items-center w-full gap-6 px-2 py-2 rounded-box", else: @class}
   phx-click={@event}
   phx-target="#smart_input"
 >

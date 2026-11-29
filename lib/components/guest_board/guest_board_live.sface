@@ -78,7 +78,7 @@
         class={
           "board-sheet w-full",
           "max-md:-mx-3 max-md:w-auto": @size != :form,
-          "max-sm:-mx-3 max-sm:w-auto sm:border sm:border-base-content/10": @size == :form
+          "max-sm:-mx-3 max-sm:w-auto sm:border sm:border-divider": @size == :form
         }
       >
         <div

@@ -121,7 +121,7 @@
 
   <div>
     <div id={"#{@id_prefix}-dark-themes"} class={if @selected not in [:dark, :system], do: "hidden"}>
-      <div class="shadow rounded-md border bg-base-200 border-divider p-4 mt-4">
+      <div class="shadow rounded-box border bg-base-200 border-divider p-4 mt-4">
         <div class="mb-1 text-sm font-medium text-muted">{l("Dark mode theme")}</div>
         <div class="mb-4 text-xs text-muted">
           {l("Used when theme mode is Dark, or when System switches to dark.")}
@@ -139,7 +139,7 @@
       id={"#{@id_prefix}-light-themes"}
       class={if @selected not in [:light, :system], do: "hidden"}
     >
-      <div class="shadow rounded-md border bg-base-200 border-divider p-4 mt-4">
+      <div class="shadow rounded-box border bg-base-200 border-divider p-4 mt-4">
         <div class="mb-1 text-sm font-medium text-muted">{l("Light mode theme")}</div>
         <div class="mb-4 text-xs text-muted">
           {l("Used when theme mode is Light, or when System switches to light.")}
@@ -157,7 +157,7 @@
 
   <div
     id={"#{@id_prefix}-custom-themes"}
-    class={"shadow rounded-md border bg-base-200 border-divider p-4 mt-4 #{if @selected != :custom, do: "hidden"}"}
+    class={"shadow rounded-box border bg-base-200 border-divider p-4 mt-4 #{if @selected != :custom, do: "hidden"}"}
     data-scope={@scope}
     data-theme={@theme}
     style={@theme_style}

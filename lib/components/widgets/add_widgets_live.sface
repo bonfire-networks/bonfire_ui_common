@@ -6,7 +6,7 @@
     modal_class="motion-sheet sm:modal-bottom"
     xl
     no_actions
-    open_btn_wrapper_class="btn btn-sm w-full border-dashed border-divider bg-transparent shadow-none text-base-content/70 hover:bg-fill hover:text-base-content"
+    open_btn_wrapper_class="btn btn-sm w-full border-dashed border-divider bg-transparent shadow-none text-muted hover:bg-fill hover:text-base-content"
     open_modal_wrapper_class="flex w-full"
   >
     <:open_btn>

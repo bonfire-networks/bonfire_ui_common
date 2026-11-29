@@ -389,11 +389,11 @@
           </button>
         </div>
         <div class="flex gap-1.5 my-4">
-          <div class="flex-1 h-1 rounded-sm bg-primary" />
-          <div class="flex-1 h-1 rounded-sm bg-primary/20" />
-          <div class="flex-1 h-1 rounded-sm bg-primary/20" />
-          <div class="flex-1 h-1 rounded-sm bg-primary/20" />
-          <div class="flex-1 h-1 rounded-sm bg-primary/20" />
+          <div class="flex-1 h-1 rounded-selector bg-primary" />
+          <div class="flex-1 h-1 rounded-selector bg-primary/20" />
+          <div class="flex-1 h-1 rounded-selector bg-primary/20" />
+          <div class="flex-1 h-1 rounded-selector bg-primary/20" />
+          <div class="flex-1 h-1 rounded-selector bg-primary/20" />
         </div>
         <div class="type-heading mb-1.5">Profilbild und Bio hinzufügen</div>
         <p class="m-0 mb-4 text-sm text-muted">Wenn Menschen sehen können, wer du bist, wird dir zu folgen zu einer bewussten Entscheidung.</p>

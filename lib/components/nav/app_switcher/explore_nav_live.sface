@@ -4,7 +4,7 @@
     :if={!extension[:exclude_from_nav] and extension_enabled?(app, @__context__)}
   >
     <div class={[
-      "flex items-center justify-between rounded-md",
+      "flex items-center justify-between rounded-box",
       "bg-fill": @__context__[:current_extension][:name] == extension[:name]
     ]}>
       <LinkLive to={extension[:href]} class="flex items-center w-full gap-5 text-left">
