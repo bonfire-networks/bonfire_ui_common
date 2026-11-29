@@ -28,8 +28,8 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
   def load_community do
     %{
       name: Bonfire.UI.Common.GuestBoardLive.instance_name(),
-      # `nil` when the admin hides the member count, as nodeinfo and the Mastodon API do
-      members: maybe_apply(Bonfire.Me.Users, :maybe_count, [:local], fallback_return: nil)
+      # `nil` when the admin hides the member count, as nodeinfo and the Mastodon API do; people who can sign in, so not the instance's federation bot
+      members: maybe_apply(Bonfire.Me.Users, :maybe_count, [:with_account], fallback_return: nil)
     }
   end
 
