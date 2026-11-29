@@ -9,6 +9,7 @@
       Bonfire.UI.Common.ThemeHelper.ui_preset(assigns)
   }
   data-ui-preset-preview={Bonfire.UI.Common.ThemeHelper.preview_ui_preset(@conn) && "true"}
+  data-accent={Bonfire.UI.Common.ThemeHelper.accent(assigns)}
   data-icon-weight={Bonfire.UI.Common.ThemeHelper.icon_weight(assigns)}
   data-icon-weight-hrefs={
     @conn.assigns[:current_user_id] &&
@@ -109,6 +110,10 @@
           set_ui_preset: function(d) {
             if (el.hasAttribute("data-ui-preset-preview")) return;
             if (d.preset) el.setAttribute("data-ui-preset", d.preset);
+          },
+          set_accent: function(d) {
+            if (d.accent) el.setAttribute("data-accent", d.accent);
+            else el.removeAttribute("data-accent");
           }
         };
         // anything but an object (storage blocked, or an entry that isn't ours) reads as nothing remembered, and is overwritten by the next save
@@ -135,7 +140,7 @@
         var saved = read();
         var hrefs = {};
         try { hrefs = JSON.parse(el.getAttribute("data-icon-weight-hrefs") || "{}") || {}; } catch (_) {}
-        ["set_theme", "set_custom_theme", "set_ui_preset"].forEach(function(name) {
+        ["set_theme", "set_custom_theme", "set_ui_preset", "set_accent"].forEach(function(name) {
           var d = saved[name];
           if (!d || typeof d !== "object") return;
           if (name === "set_theme" && typeof d.theme !== "string") return;

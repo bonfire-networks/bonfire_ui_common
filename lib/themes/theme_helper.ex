@@ -8,6 +8,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
 
   @ui_presets ~w(stream typographic)
   @default_ui_preset "stream"
+  @accents ~w(blue ember moss plum ink)
 
   @doc """
   The scope's chosen interface preset, falling back through user, account and instance settings to Stream. Unknown values also resolve to Stream.
@@ -57,6 +58,39 @@ defmodule Bonfire.UI.Common.ThemeHelper do
       socket,
       "set_ui_preset",
       remembered(%{preset: normalize_ui_preset(preset_raw)}, opts)
+    )
+  end
+
+  @doc "The accent colours a member can lay over any theme, in swatch order. Each is defined for light and dark in `assets/css/app.css` (`[data-accent]`)."
+  def accents, do: @accents
+
+  @doc """
+  The scope's accent colour (`[:ui, :theme, :accent]`), falling back through user, account and instance settings, or `nil` for the theme's own primary. Unknown values read as `nil`.
+
+  Rendered as `data-accent` on `<html>`; a custom palette (`custom_theme_style/1`, inline on `<html>`) still wins over it.
+  """
+  def accent(assigns) do
+    context = current_user(assigns) || current_account(assigns) || Map.get(assigns, :conn)
+
+    Settings.get([:ui, :theme, :accent], nil, context)
+    |> normalize_accent()
+  end
+
+  defp normalize_accent(accent) when is_atom(accent) and not is_nil(accent),
+    do: normalize_accent(Atom.to_string(accent))
+
+  defp normalize_accent(accent) when accent in @accents, do: accent
+  defp normalize_accent(_), do: nil
+
+  @doc "Pushes the scope's accent so root.html.heex's `set_accent` listener updates `data-accent` on `<html>` (an empty accent removes it)."
+  def push_current_accent(socket), do: push_accent(socket, accent(socket), remember: true)
+
+  @doc "Pushes a specific accent, eg. one just saved."
+  def push_accent(socket, accent_raw, opts \\ []) do
+    Phoenix.LiveView.push_event(
+      socket,
+      "set_accent",
+      remembered(%{accent: normalize_accent(accent_raw) || ""}, opts)
     )
   end
 
@@ -120,6 +154,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
     )
     |> push_current_icon_weight()
     |> push_current_ui_preset()
+    |> push_current_accent()
   end
 
   @doc """

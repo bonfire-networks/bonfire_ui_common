@@ -677,3 +677,50 @@ test("while closing, a stale render that re-shows the overlay is re-hidden witho
   assert.equal(previewElement.style.display, "none");
   assert.equal(hook.pushedEvents.filter((p) => p.event === "close").length, 1);
 });
+
+// Keyboard focus across the preview (WCAG 2.4.3, plan step 2.8).
+function focusable(name) {
+  return { name, isConnected: true, focused: 0, focus() { this.focused++; } };
+}
+
+function openWithKeyboardFocus(loaded, link, back) {
+  loaded.document.activeElement = link;
+  const querySelector = loaded.document.querySelector;
+  loaded.document.querySelector = (selector) =>
+    selector.includes("[data-role=page_header_back]") ? back : querySelector(selector);
+  tapFeedPost(loaded);
+  runFrame(loaded.frames);
+}
+
+test("opening moves focus to the preview's back button, and Escape gives it back to the link", () => {
+  const mainElement = { ...makeMainElement(), ...focusable("main") };
+  const loaded = loadPreviewState("http://bonfire.test/feed/local", {
+    previewElement: makePreviewElement("none"),
+    mainElement
+  });
+  const link = focusable("link");
+  const back = focusable("back");
+
+  openWithKeyboardFocus(loaded, link, back);
+  assert.equal(back.focused, 1);
+
+  loaded.documentEvents.dispatch("keydown", { key: "Escape", defaultPrevented: false });
+  assert.equal(link.focused, 1);
+  assert.equal(mainElement.focused, 0);
+});
+
+test("when the link that opened the preview is gone, closing focuses the main content", () => {
+  const mainElement = { ...makeMainElement(), ...focusable("main") };
+  const loaded = loadPreviewState("http://bonfire.test/feed/local", {
+    previewElement: makePreviewElement("none"),
+    mainElement
+  });
+  const link = focusable("link");
+
+  openWithKeyboardFocus(loaded, link, focusable("back"));
+  link.isConnected = false;
+
+  loaded.documentEvents.dispatch("keydown", { key: "Escape", defaultPrevented: false });
+  assert.equal(link.focused, 0);
+  assert.equal(mainElement.focused, 1);
+});

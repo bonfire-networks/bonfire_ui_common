@@ -1,25 +1,81 @@
 <div
+  id="widgets_edit_bar"
   data-role="widgets_edit_bar"
+  data-customize-tab="layout"
   role="toolbar"
-  aria-label={l("Customizing widgets")}
+  aria-label={if @with_done, do: l("Customize"), else: l("Customizing widgets")}
   class={
-    "hidden widgets-editing:flex fixed z-40 left-1/2 -translate-x-1/2 bottom-6 dock-safe-bottom items-center gap-2 rounded-full bg-base-100 border border-divider shadow-lg p-1.5 pl-4",
+    "hidden widgets-editing:flex fixed z-40 left-1/2 -translate-x-1/2 bottom-6 dock-safe-bottom items-center gap-2 rounded-full bg-base-100 border border-divider shadow-lg p-1.5",
+    "customizing:flex": @with_done,
+    "pl-4": !@with_done,
     "pr-4 min-h-11": !@with_done
   }
 >
-  {#if @removed}
-    <span class="type-meta text-muted">{l("%{widget} removed", widget: @removed.name)}</span>
-    <button
-      type="button"
-      id="undo_remove_widget"
-      data-role="undo_remove_widget"
-      phx-click="Bonfire.UI.Common.Widgets:undo"
-      phx-value-id={@removed.id}
-      class="btn btn-sm btn-ghost opaque-on-click"
-    >{l("Undo")}</button>
-  {#else}
-    <span class="type-meta text-muted">{l("Drag to rearrange")}</span>
+  {#if @with_done}
+    <Bonfire.UI.Common.CustomizeCardLive />
+
+    <div
+      role="radiogroup"
+      aria-label={l("Customize")}
+      class="flex gap-0.5 p-0.5 rounded-full bg-fill-strong"
+    >
+      <button
+        type="button"
+        role="radio"
+        aria-checked="true"
+        data-customize-tab-button="layout"
+        phx-click={Bonfire.UI.Common.EditWidgetsBarLive.show_tab("layout")}
+        class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full type-meta text-muted hover:text-base-content aria-checked:bg-base-100 aria-checked:text-base-content aria-checked:font-medium aria-checked:shadow-sm"
+      >
+        <#Icon iconify="ph:squares-four" class="size-4" />
+        {l("Layout")}
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked="false"
+        data-customize-tab-button="look"
+        phx-click={Bonfire.UI.Common.EditWidgetsBarLive.show_tab("look")}
+        class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full type-meta text-muted hover:text-base-content aria-checked:bg-base-100 aria-checked:text-base-content aria-checked:font-medium aria-checked:shadow-sm"
+      >
+        <#Icon iconify="ph:paint-brush" class="size-4" />
+        {l("Look")}
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked="false"
+        data-customize-tab-button="habits"
+        phx-click={Bonfire.UI.Common.EditWidgetsBarLive.show_tab("habits")}
+        class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full type-meta text-muted hover:text-base-content aria-checked:bg-base-100 aria-checked:text-base-content aria-checked:font-medium aria-checked:shadow-sm"
+      >
+        <#Icon iconify="ph:hand-heart" class="size-4" />
+        {l("Habits")}
+      </button>
+    </div>
   {/if}
+
+  {!-- what edit mode says: only on the Layout tab when Customize has tabs --}
+  <div class={
+    "items-center gap-2",
+    "flex": !@with_done,
+    "hidden in-data-[customize-tab=layout]:flex": @with_done
+  }>
+    <span :if={@with_done} class="w-px h-5 bg-divider" aria-hidden="true" />
+    {#if @removed}
+      <span class="type-meta text-muted">{l("%{widget} removed", widget: @removed.name)}</span>
+      <button
+        type="button"
+        id="undo_remove_widget"
+        data-role="undo_remove_widget"
+        phx-click="Bonfire.UI.Common.Widgets:undo"
+        phx-value-id={@removed.id}
+        class="btn btn-sm btn-ghost opaque-on-click"
+      >{l("Undo")}</button>
+    {#else}
+      <span class="type-meta text-muted">{l("Drag to rearrange")}</span>
+    {/if}
+  </div>
 
   <span :if={@with_done} class="w-px h-5 bg-divider" aria-hidden="true" />
   <button

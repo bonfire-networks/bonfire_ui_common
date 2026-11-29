@@ -33,7 +33,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       {:noreply,
        socket
        |> maybe_assign_context(settings)
-       |> assign_flash(:info, l("Settings saved"))}
+       |> maybe_flash_saved(params)}
     end
   end
 
@@ -78,7 +78,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
   def handle_event("set", attrs, socket) when is_map(attrs) do
     with {:ok, settings} <-
-           Map.drop(attrs, ["_target"])
+           Map.drop(attrs, ["_target", "_quiet"])
            |> drop_unused_form_keys()
            # a control that saves on click (`SettingsToggleThroupleLive`) sends its input name as one flat key, which `Settings.set/2` would drop as unknown
            |> Enums.as_form_params()
@@ -91,7 +91,9 @@ defmodule Bonfire.Common.Settings.LiveHandler do
        |> maybe_push_font(attrs)
        |> maybe_push_icon_weight(attrs)
        |> maybe_push_ui_preset(attrs)
-       |> assign_flash(:info, l("Settings saved"))}
+       |> maybe_push_theme(attrs)
+       |> maybe_push_accent(attrs)
+       |> maybe_flash_saved(attrs)}
     end
   end
 
@@ -106,6 +108,24 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   end
 
   defp maybe_push_ui_preset(socket, _attrs), do: socket
+
+  # a form that saves as you click (Customize) sends `_quiet` so each click doesn't flash; so does Customize's reset, which deletes several keys in a row
+  defp maybe_flash_saved(socket, %{"_quiet" => "true"}), do: socket
+  defp maybe_flash_saved(socket, _attrs), do: assign_flash(socket, :info, l("Settings saved"))
+
+  # the theme mode chosen from a form (eg. Customize's Look tab) applies live, as `put_theme` does
+  defp maybe_push_theme(socket, %{"_target" => ["ui", "theme", "preferred"]}),
+    do: Bonfire.UI.Common.ThemeHelper.push_current_theme(socket)
+
+  defp maybe_push_theme(socket, _attrs), do: socket
+
+  defp maybe_push_accent(socket, %{
+         "_target" => ["ui", "theme", "accent"],
+         "ui" => %{"theme" => %{"accent" => accent}}
+       }),
+       do: Bonfire.UI.Common.ThemeHelper.push_accent(socket, accent)
+
+  defp maybe_push_accent(socket, _attrs), do: socket
 
   defp maybe_push_icon_weight(socket, %{
          "_target" => ["ui", "theme", "icon_weight"],
@@ -534,7 +554,9 @@ defmodule Bonfire.Common.Settings.LiveHandler do
         Bonfire.Common.Settings.__get__(assigns.keys, nil, own_opts)
 
       if not is_nil(own_value) do
-        Map.put(assigns, :current_value, own_value)
+        assigns
+        |> Map.put(:current_value, own_value)
+        |> Map.put(:has_own_value, true)
       else
         # Check if a parent scope has a value
         inherited =
@@ -549,8 +571,11 @@ defmodule Bonfire.Common.Settings.LiveHandler do
           )
           # for a control with no placeholder to show it in, like a select, which would otherwise show its first option as if it were chosen
           |> Map.put(:inherited_value, inherited)
+          |> Map.put(:has_own_value, false)
         else
-          Map.put(assigns, :current_value, assigns[:default_value])
+          assigns
+          |> Map.put(:current_value, assigns[:default_value])
+          |> Map.put(:has_own_value, false)
         end
       end
     end

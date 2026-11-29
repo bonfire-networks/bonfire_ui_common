@@ -1,20 +1,122 @@
-<fieldset>
+<fieldset aria-labelledby={if @name && @variant != :list, do: "#{@dom_id}-name"}>
   <input name="scope" value={@scope} type="hidden">
 
-  <div class="flex flex-col gap-2">
-    {#for {key, val} <- @options || []}
-      <label class="relative flex items-center cursor-pointer gap-3">
-        <input
-          type="radio"
-          name={@input}
-          value={to_string(key)}
-          checked={if @current_value == key or to_string(@current_value) == to_string(key), do: "checked"}
-          class="radio radio-sm"
-        />
-        <span class="text-sm text-base-content">
-          {val}
-        </span>
-      </label>
-    {/for}
-  </div>
+  {#if @variant == :list}
+    <div class="flex flex-col gap-2">
+      {#for {key, val} <- @options || []}
+        <label class="relative flex items-center cursor-pointer gap-3">
+          <input
+            type="radio"
+            name={@input}
+            value={to_string(key)}
+            checked={if @current_value == key or to_string(@current_value) == to_string(key), do: "checked"}
+            class="radio radio-sm"
+          />
+          <span class="text-sm text-base-content">
+            {val}
+          </span>
+        </label>
+      {/for}
+    </div>
+  {#else}
+    <div :if={@name} class="flex items-start justify-between gap-3 mb-2.5">
+      <div class="flex flex-col gap-0.5 min-w-0">
+        <span id={"#{@dom_id}-name"} class="type-meta font-medium text-base-content">{@name}</span>
+        <span :if={@description} class="type-caption text-subtle">{@description}</span>
+      </div>
+      <span
+        :if={@has_own_value == false}
+        data-role="inherited_setting"
+        class="type-caption text-subtle whitespace-nowrap pt-0.5"
+      >{l("Instance default")}</span>
+    </div>
+
+    <div class={
+      "flex gap-0.5 p-0.5 rounded-full bg-fill-strong": @variant == :segmented,
+      "grid grid-cols-3 gap-2.5": @variant == :theme_cards,
+      "flex flex-wrap gap-3 p-1": @variant == :swatches,
+      "flex flex-col gap-0.5": @variant == :fonts
+    }>
+      {#for opt <- @options || []}
+        {#case option(opt)}
+          {#match {value, label, description}}
+            <label class={"cursor-pointer", "flex-1 min-w-0": @variant == :segmented}>
+              {!-- Surface drops an attribute whose value is "", and a radio with no value sends "on", so the empty value is written out literally --}
+              {#if to_string(value) == ""}
+                <input
+                  type="radio"
+                  name={@input}
+                  value=""
+                  checked={checked?(@current_value, value)}
+                  class="peer sr-only"
+                />
+              {#else}
+                <input
+                  type="radio"
+                  name={@input}
+                  value={to_string(value)}
+                  checked={checked?(@current_value, value)}
+                  class="peer sr-only"
+                />
+              {/if}
+
+              {#if @variant == :segmented}
+                <span class="flex items-center justify-center h-8 px-3 rounded-full type-meta text-muted truncate transition-colors duration-150 hover:text-base-content peer-checked:bg-base-100 peer-checked:text-base-content peer-checked:font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                  {label}
+                </span>
+              {#elseif @variant == :swatches}
+                {!-- the swatch carries the accent itself, so bg-primary is that colour; the ring follows it through text-primary --}
+                <span
+                  data-accent={to_string(value)}
+                  title={label}
+                  class="block size-7 rounded-full bg-primary text-primary ring-offset-2 ring-offset-base-100 transition-shadow duration-150 peer-checked:ring-2 peer-checked:ring-current peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary"
+                >
+                  <span class="sr-only">{label}</span>
+                </span>
+              {#elseif @variant == :theme_cards}
+                {!-- a small page drawn in the theme the option names; "system" shows light and dark side by side --}
+                <span class="flex flex-col items-center gap-1.5 type-caption text-muted peer-checked:[&>.option-label]:text-base-content peer-checked:[&>.option-label]:font-medium peer-checked:[&>.theme-preview]:ring-2 peer-checked:[&>.theme-preview]:ring-primary peer-focus-visible:[&>.theme-preview]:outline-2 peer-focus-visible:[&>.theme-preview]:outline-primary">
+                  <span class="theme-preview grid grid-cols-2 w-full aspect-[16/10] rounded-field overflow-hidden ring-1 ring-divider transition-shadow duration-150">
+                    <span
+                      data-theme={preview_theme(@theme_names, if(to_string(value) == "dark", do: :dark, else: :light))}
+                      class="flex flex-col gap-1 p-1.5 bg-base-100"
+                    >
+                      <span class="h-1 w-full rounded-full bg-fill-strong" />
+                      <span class="h-1 w-3/4 rounded-full bg-fill-strong" />
+                      <span class="h-1 w-5/6 rounded-full bg-fill-strong" />
+                    </span>
+                    <span
+                      data-theme={preview_theme(@theme_names, if(to_string(value) == "light", do: :light, else: :dark))}
+                      class="flex flex-col gap-1 p-1.5 bg-base-100"
+                    >
+                      <span class="h-1 w-full rounded-full bg-fill-strong" />
+                      <span class="h-1 w-3/4 rounded-full bg-fill-strong" />
+                      <span class="h-1 w-5/6 rounded-full bg-fill-strong" />
+                    </span>
+                  </span>
+                  <span class="option-label">{label}</span>
+                </span>
+              {#else}
+                <span class="flex items-center gap-3 min-h-11 px-2.5 py-2 rounded-field transition-colors duration-150 hover:bg-fill peer-checked:[&_.option-check]:visible peer-checked:[&_.option-label]:font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
+                  <span class="flex flex-col flex-1 min-w-0">
+                    {#case font_preview(value)}
+                      {#match {font_name, href}}
+                        {!-- each font's own stylesheet, so its name shows in it; the browser downloads a font file only when text uses it --}
+                        <link rel="stylesheet" href={href}>
+                        <span
+                          class="option-label type-body text-base-content"
+                          style={"font-family: \"#{font_name}\", sans-serif"}
+                        >{label}</span>
+                    {/case}
+                    <span :if={description} class="type-caption text-subtle">{description}</span>
+                  </span>
+                  {!-- a dot, not a check icon: icons follow the member's icon weight --}
+                  <span class="option-check invisible size-2 rounded-full bg-primary" aria-hidden="true" />
+                </span>
+              {/if}
+            </label>
+        {/case}
+      {/for}
+    </div>
+  {/if}
 </fieldset>

@@ -1,0 +1,173 @@
+<div
+  data-role="customize_card"
+  class="hidden in-data-[customize-tab=look]:block in-data-[customize-tab=habits]:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-md max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-box bg-base-100 border border-divider shadow-lg px-5 pb-2"
+>
+  {!-- every form here opts out of LiveView form recovery: on reconnect it would resend each form and save the inherited values its rows show as the member's own --}
+  {!-- LOOK --}
+  <section
+    data-customize-panel="look"
+    aria-label={l("How Bonfire looks to you")}
+    class="hidden in-data-[customize-tab=look]:block divide-y divide-divider"
+  >
+    <div class="flex items-center justify-between gap-3 pt-3 pb-1">
+      <span class="type-caption text-subtle">{l("How Bonfire looks to you")}</span>
+      <button
+        type="button"
+        phx-click={reset_tab("look", @scope)}
+        class="link link-hover type-caption text-muted"
+      >{l("Use instance defaults")}</button>
+    </div>
+
+    <form id="customize_theme_mode_form" class="py-3" data-scope="customize_theme_mode" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:theme_cards}
+        theme_names={Bonfire.UI.Common.ThemeHelper.theme_config(@__context__)}
+        keys={[:ui, :theme, :preferred]}
+        name={l("Appearance")}
+        description={l("Automatic follows your device")}
+        options={[{"system", l("Automatic")}, {"light", l("Light")}, {"dark", l("Dark")}]}
+        default_value="system"
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_ui_preset_form" class="py-3" data-scope="customize_ui_preset" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[:ui, :theme, :ui_preset]}
+        name={l("Style")}
+        description={l("How posts are laid out")}
+        options={[{"stream", l("Stream")}, {"typographic", l("Typographic")}]}
+        default_value={Bonfire.UI.Common.ThemeHelper.default_ui_preset()}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_accent_form" class="py-3" data-scope="customize_accent" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:swatches}
+        keys={[:ui, :theme, :accent]}
+        name={l("Accent")}
+        description={l("Buttons, links and highlights")}
+        options={[
+          {"blue", l("Blue")},
+          {"ember", l("Ember")},
+          {"moss", l("Moss")},
+          {"plum", l("Plum")},
+          {"ink", l("Ink")}
+        ]}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_icon_weight_form" class="py-3" data-scope="customize_icon_weight" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[:ui, :theme, :icon_weight]}
+        name={l("Icons")}
+        description={l("The weight of every icon")}
+        options={[{"duotone", l("Duotone")}, {"fill", l("Solid")}, {"light", l("Light")}]}
+        default_value={Bonfire.UI.Common.ThemeHelper.default_icon_weight(@scope, @__context__)}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_font_form" class="py-3" data-scope="customize_font" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:fonts}
+        keys={[:ui, :font_family]}
+        name={l("Typeface")}
+        description={l("Used for all text")}
+        options={Settings.get([:ui, :font_families], ["Inter"], context: @__context__)}
+        scope={@scope}
+      />
+    </form>
+  </section>
+
+
+  {!-- HABITS --}
+  <section
+    data-customize-panel="habits"
+    aria-label={l("Your defaults")}
+    class="hidden in-data-[customize-tab=habits]:block divide-y divide-divider"
+  >
+    <div class="flex items-center justify-between gap-3 pt-3 pb-1">
+      <span class="type-caption text-subtle">{l("Your defaults")}</span>
+      <button
+        type="button"
+        phx-click={reset_tab("habits", @scope)}
+        class="link link-hover type-caption text-muted"
+      >{l("Use instance defaults")}</button>
+    </div>
+
+    <form id="customize_autoplay_form" class="py-3" data-scope="customize_autoplay" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[Bonfire.UI.Social.Activity.MediaLive, :autoplay]}
+        name={l("Autoplay")}
+        description={l("Videos and audio when you open a post")}
+        options={[{false, l("Off")}, {true, l("On")}]}
+        default_value={false}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_hide_media_form" class="py-3" data-scope="customize_hide_media" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[Bonfire.UI.Social.Activity.MediaLive, :hide]}
+        name={l("Blur media")}
+        description={l("Click a picture or video to reveal it")}
+        options={[{false, l("Off")}, {true, l("On")}]}
+        default_value={false}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_infinite_scroll_form" class="py-3" data-scope="customize_infinite_scroll" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[:ui, :infinite_scroll]}
+        name={l("Scrolling")}
+        description={l("Endless scrolling keeps you reading longer")}
+        options={[{:preload, l("Show more")}, {true, l("Endless")}]}
+        default_value={:preload}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_activity_counts_form" class="py-3" data-scope="customize_activity_counts" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[:ui, :show_activity_counts]}
+        name={l("Metrics")}
+        description={l("Likes, boosts and follower counts")}
+        options={[{false, l("Hide")}, {true, l("Show")}]}
+        default_value={false}
+        scope={@scope}
+      />
+    </form>
+
+    <form id="customize_badge_highlight_form" class="py-3" data-scope="customize_badge_highlight" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[Bonfire.UI.Common.BadgeCounterLive, :highlight]}
+        name={l("Notifications")}
+        description={l("How loudly the notification count shows")}
+        options={[{false, l("Quiet")}, {true, l("Highlighted")}]}
+        default_value={false}
+        scope={@scope}
+      />
+    </form>
+  </section>
+</div>

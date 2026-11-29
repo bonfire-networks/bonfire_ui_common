@@ -382,10 +382,15 @@ defmodule Bonfire.UI.Common.SmartInputLive do
     }
   end
 
-  @doc "Author of the activity/object being replied to, or nil if it can't be resolved."
+  @doc "Author of the object being replied to, or nil if it can't be resolved. The activity's subject stands in only when it wrote the object (or nothing says who did): on a liked or boosted card it is whoever reacted."
   def reply_to_subject(assigns) do
-    e(assigns, :activity, :subject, nil) ||
-      e(assigns, :object, :created, :creator, nil) ||
-      e(assigns, :object, :creator, nil)
+    object = e(assigns, :object, nil)
+    subject = e(assigns, :activity, :subject, nil)
+    creator_id = e(object, :created, :creator_id, nil) || e(object, :creator_id, nil)
+
+    e(object, :created, :creator, nil) || e(object, :creator, nil) ||
+      if(is_nil(creator_id) or creator_id == (e(assigns, :activity, :subject_id, nil) || id(subject)),
+        do: subject
+      )
   end
 end

@@ -512,4 +512,28 @@ defmodule Bonfire.UI.Common.ThemeHelperTest do
       assert ThemeHelper.custom_theme_key(nil) == :custom
     end
   end
+
+  describe "accent/1" do
+    test "is nil, the theme's own primary, when no scope chose one" do
+      assert ThemeHelper.accent(%{current_user: fake_user!()}) == nil
+    end
+
+    test "returns a user's chosen accent, also when settings round-trip it as an atom" do
+      user = fake_user!()
+
+      assert {:ok, %{__context__: %{current_user: user}}} =
+               Settings.put([:ui, :theme, :accent], :ember, current_user: user, scope: :user)
+
+      assert ThemeHelper.accent(%{current_user: user}) == "ember"
+    end
+
+    test "reads an unknown accent as none" do
+      user = fake_user!()
+
+      assert {:ok, %{__context__: %{current_user: user}}} =
+               Settings.put([:ui, :theme, :accent], "neon", current_user: user, scope: :user)
+
+      assert ThemeHelper.accent(%{current_user: user}) == nil
+    end
+  end
 end
