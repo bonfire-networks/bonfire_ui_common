@@ -1,4 +1,5 @@
 <div
+  id="customize_card"
   data-role="customize_card"
   class="hidden in-data-[customize-tab=look]:block in-data-[customize-tab=habits]:block absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-md max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-box bg-base-100 shadow-popover px-5 transition-[opacity,translate] duration-(--transition-duration-base) ease-out-expo starting:opacity-0 starting:translate-y-2 motion-reduce:starting:translate-y-0"
 >
@@ -68,7 +69,8 @@
       />
     </form>
 
-    <form id="customize_font_form" class="py-3" data-scope="customize_font" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    {!-- rendered on first opening Look (`load`): each tile links its font's stylesheet --}
+    <form :if={@look_loaded} id="customize_font_form" class="py-3" data-scope="customize_font" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:fonts}

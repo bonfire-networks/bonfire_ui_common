@@ -1347,8 +1347,6 @@ hex-input::part(input) {
 [data-theme="light"] {
   --rail-bg: var(--color-base-200);
   --divider-color: var(--color-secondary);
-  --rail-widget-bg: var(--color-base-100);
-  --rail-widget-ring: inset 0 0 0 1px var(--divider-color);
 }
 
 @utility feed-filter-summary {

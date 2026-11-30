@@ -256,20 +256,6 @@ html:not([data-ui-preset="typographic"]) {
     }
   }
 
-  /* The nav's Compose button is ink, so the accent stays for links and unread state. */
-  #main_smart_input_button.btn-primary {
-    --btn-color: var(--color-base-content);
-    --btn-fg: var(--color-base-100);
-  }
-
-  /* The layout's composer is primary only from lg; same ink there. */
-  @media (min-width: 1024px) {
-    #main_smart_input_button.lg\:btn-primary {
-      --btn-color: var(--color-base-content);
-      --btn-fg: var(--color-base-100);
-    }
-  }
-
   /* Navigation: generous rows, compact selection, no card treatment. */
   #nav_sidebar .menu > li > a,
   #nav_sidebar .widget_accordion > summary {
@@ -666,19 +652,30 @@ html:not([data-ui-preset="typographic"]) {
     padding-bottom: --spacing(2);
   }
 
+  /* Header controls (refresh, hidden until hover; menus) don't set the header's height:
+     the box is one heading line tall and taller controls overflow evenly into the card padding. */
+  [data-id="secondary_sidebar_widgets"] [data-role="widget-header"] > .ml-auto {
+    height: --spacing(5);
+  }
+
   [data-id="secondary_sidebar_widgets"] [data-role="widget-heading"] {
     font-weight: var(--font-weight-medium);
   }
 
-  /* Every right-rail widget is one filled card, whatever wraps its
-     WidgetBlockLive. */
+  /* The search sits one widget gap (the rail's flex gap) above the first widget.
+     Guests have no search, so they keep the list's pt-4. */
+  [data-id="right_nav_and_widgets"] > div:has([role="search"]) + [data-id="secondary_sidebar_widgets"] {
+    padding-top: 0;
+  }
+
+  /* Every right-rail widget is an open card on the rail, whatever wraps its
+     WidgetBlockLive: no fill, a hairline ring in every theme. */
   [data-id="secondary_sidebar_widgets"] [data-role="widget"] {
     padding: var(--spacing-card);
     border-width: 0;
     border-radius: var(--radius-box);
-    /* A theme with a tinted --rail-bg can lift widgets off it instead. */
-    background-color: var(--rail-widget-bg, var(--surface-bg));
-    box-shadow: var(--rail-widget-ring, none);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--divider-color);
     overflow: hidden;
   }
 

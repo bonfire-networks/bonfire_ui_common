@@ -12,7 +12,7 @@
   }
 >
   {#if @with_done}
-    <Bonfire.UI.Common.CustomizeCardLive />
+    <Bonfire.UI.Common.CustomizeCardLive id="customize_card" />
 
     <div
       role="radiogroup"

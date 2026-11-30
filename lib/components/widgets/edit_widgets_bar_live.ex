@@ -28,6 +28,10 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
       to: "#widgets_edit_bar [data-customize-tab-button=#{tab}]"
     )
     |> then(fn js -> if tab == "layout", do: edit_on(js), else: edit_off_only(js) end)
+    |> then(fn js ->
+      # Look's Typeface row renders on first open (see `CustomizeCardLive`)
+      if tab == "look", do: JS.push(js, "load", target: "#customize_card"), else: js
+    end)
   end
 
   @doc "Switches edit mode on, in the browser only (`data-widgets-editing`)."
