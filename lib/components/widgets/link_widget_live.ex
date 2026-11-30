@@ -48,7 +48,7 @@ defmodule Bonfire.UI.Common.LinkWidgetLive do
   @doc "Returns the label classes for an active or inactive navigation item."
   def active_label_class(active?) do
     if active?,
-      do: "font-medium text-base-content",
+      do: "font-bold text-base-content",
       else: "font-normal text-base-content"
   end
 
@@ -59,10 +59,6 @@ defmodule Bonfire.UI.Common.LinkWidgetLive do
       else: "text-muted"
   end
 
-  @doc "Returns the surface classes for an active or inactive navigation item."
-  def active_link_class(active?) do
-    if active?,
-      do: "bg-fill-strong",
-      else: "hover:bg-fill"
-  end
+  @doc "Returns the surface classes for an active or inactive navigation item: the active one is marked by its bold label, not a fill (was `bg-fill-strong`)."
+  def active_link_class(_active?), do: "hover:bg-fill"
 end

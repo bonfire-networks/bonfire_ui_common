@@ -3180,15 +3180,70 @@ html [data-widget-place] .carousel-scroll {
   visibility: hidden;
 }
 
-/* matched old→new, so it stays put instead of fading with the page. Height from `--dock-height` (daisyUI hardcodes 4rem), so the dock and the room reserved for it can't drift apart. */
+/* A floating glass pill (measured reference: team-docs/prototypes/x-mobile-dock.html), `--dock-bottom` from the bottom edge and 16px from the sides.
+   Matched old→new, so it stays put instead of fading with the page. Height from `--dock-height` (daisyUI hardcodes 4rem), so the dock and the room reserved for it can't drift apart. */
 .dock {
   view-transition-name: bonfire-dock;
-  height: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  left: calc(var(--spacing) * 4);
+  right: calc(var(--spacing) * 4);
+  bottom: var(--dock-bottom);
+  width: auto;
+  height: var(--dock-height);
+  padding: var(--spacing);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-base-100) 20%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+
+  /* Without a blur the 20% fill can't carry the icons over the feed. */
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklab, var(--color-base-100) 92%, transparent);
+  }
+
+  /* Equal round cells filling the bar; daisyUI's 8rem cap, bottom margin and underline go. */
+  & > * {
+    flex: 1 1 0%;
+    max-width: none;
+    height: 100%;
+    margin-bottom: 0;
+    border-radius: 9999px;
+  }
+
+  & > *::after {
+    content: none;
+  }
+
+  /* The current tab sits on a pill; its icon keeps the bar's colour. */
+  & > .dock-active {
+    background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  }
 }
 
-/* The current tab: daisyUI's underline takes currentColor, so both turn primary. */
-.dock > .dock-active {
-  color: var(--color-primary);
+/* A tab's count, passed to `BadgeCounterLive` as `counter_class` by the dock. The badge's wrapper covers the 24px icon.
+   As a dot (no number shown): 10px, 2px outside the icon's top-right corner. With the number ("highlighted badge counters"): 18px high, centred 21px into the icon, 4px above it. */
+@utility dock-badge {
+  position: absolute;
+  top: calc(var(--spacing) * -0.5);
+  right: calc(var(--spacing) * -0.5);
+  width: calc(var(--spacing) * 2.5) !important;
+  height: calc(var(--spacing) * 2.5) !important;
+  padding: 0 !important;
+
+  &:has(> span:not(.sr-only)) {
+    top: calc(var(--spacing) * -1);
+    right: auto;
+    left: calc(var(--spacing) * 5.25);
+    translate: -50% 0;
+    width: auto !important;
+    min-width: calc(var(--spacing) * 4.5);
+    height: calc(var(--spacing) * 4.5) !important;
+    padding: 0 var(--spacing) !important;
+    font-size: 11px;
+    line-height: 11px;
+    font-weight: var(--font-weight-bold);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3200,16 +3255,18 @@ html [data-widget-place] .carousel-scroll {
 }
 
 :root {
-  /* The dock's height above the bottom safe area (52px, near iOS's 49pt tab bar); `.dock` and the reserve below both read it.
+  /* The dock's height (64px) and its distance from the bottom edge; `.dock` and the reserve below both read them.
+  With a home indicator the dock sinks 13px into its safe area (21px from the bottom on a 34px area, as iOS 26's floating tab bars); without one it keeps a 4px gap.
   The offset is zero by default: only pages that actually render a dock reserve room for it. */
-  --dock-height: 3.25rem;
+  --dock-height: 4rem;
+  --dock-bottom: max(calc(var(--spacing) * 1), calc(env(safe-area-inset-bottom) - var(--spacing) * 3.25));
   --mobile-dock-offset: 0px;
 }
 
 /* The dock is `lg:hidden`, so it only takes space below that breakpoint, and only when one is in the DOM. Deliberately keyed on presence rather than visibility, so the reserved space survives the dock being hidden while an input has focus (below) instead of making the page jump on every focus/blur. */
 @media (max-width: 1023px) {
   body:has(.dock) {
-    --mobile-dock-offset: calc(var(--dock-height) + env(safe-area-inset-bottom));
+    --mobile-dock-offset: calc(var(--dock-height) + var(--dock-bottom));
   }
 }
 

@@ -7,14 +7,14 @@ defmodule Bonfire.UI.Common.LinkWidgetLiveTest do
   alias Bonfire.UI.Common.LinkWidgetLive
 
   # the class helpers take the boolean `active?/4` returns, rather than recomputing it per styled part, the template evaluates it once per nav item (see the note in `LinkWidgetLive`)
-  test "active navigation receives a distinct surface, icon and label treatment" do
+  test "active navigation receives a distinct icon and label treatment, on the same surface" do
     widget = %{page: "home"}
     active? = LinkWidgetLive.active?(nil, "home", widget, %{})
 
     assert active?
-    assert LinkWidgetLive.active_link_class(active?) == "bg-fill-strong"
+    assert LinkWidgetLive.active_link_class(active?) == "hover:bg-fill"
     assert LinkWidgetLive.active_icon_class(active?) == "text-base-content"
-    assert LinkWidgetLive.active_label_class(active?) == "font-medium text-base-content"
+    assert LinkWidgetLive.active_label_class(active?) == "font-bold text-base-content"
   end
 
   test "inactive navigation recedes without losing legibility" do

@@ -299,10 +299,11 @@
         >
           <span class="relative inline-flex">
             <#Icon iconify="ph:tray-fill" class="size-6" aria-hidden="true" />
-            <span class="absolute -top-2 -right-2">
+            <span class="absolute inset-0 pointer-events-none">
               <StatefulComponent
                 id="dock-messages-badge"
                 module={maybe_component(Bonfire.UI.Common.BadgeCounterLive, @__context__)}
+                counter_class="dock-badge"
                 feed_id={e(current_user(@__context__), :character, :inbox_id, nil)}
               />
             </span>
@@ -329,10 +330,11 @@
       >
         <span class="relative inline-flex">
           <#Icon iconify="ph:bell-fill" class="size-6" aria-hidden="true" />
-          <span class="absolute -top-2 -right-2">
+          <span class="absolute inset-0 pointer-events-none">
             <StatefulComponent
               id="dock-notifications-badge"
               module={maybe_component(Bonfire.UI.Common.BadgeCounterLive, @__context__)}
+              counter_class="dock-badge"
               feed_id={e(current_user(@__context__), :character, :notifications_id, nil)}
             />
           </span>
