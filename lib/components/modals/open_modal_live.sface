@@ -5,7 +5,7 @@
         <button
           type="button"
           data-role="open_modal"
-          :on-click={@click_open_event}
+          :on-click={open_js(@click_open_event, @myself, @mode)}
           class={"open_modal_btn_wrapper w-full", @open_btn_wrapper_class}
           phx-hook={@open_btn_hook}
           aria-label={@open_btn_aria_label || @title_text}
@@ -21,7 +21,7 @@
         </button>
       {#match _href}
         <a
-          :on-click={@click_open_event}
+          :on-click={open_js(@click_open_event, @myself, @mode)}
           class={@open_btn_wrapper_class}
           phx-hook={@open_btn_hook}
           href={@href}

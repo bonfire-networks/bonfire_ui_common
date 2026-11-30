@@ -25,7 +25,7 @@
               icon_class="size-5"
               reorderable={false}
               use_saved_order={false}
-              container_class="menu p-0 w-full gap-0 px-0 lg:px-5.5 mt-2"
+              container_class="menu p-0 w-full gap-0 px-0 nav-gutter mt-2"
             />
 
             <Bonfire.UI.Common.WidgetsLive

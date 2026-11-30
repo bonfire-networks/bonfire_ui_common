@@ -49,8 +49,9 @@
 
                   <main
                     id="main-content"
+                    tabindex="-1"
                     class={
-                      "flex flex-col",
+                      "flex flex-col outline-none",
                       hidden: @hide_main,
                       "border-none": @without_sidebar == true
                     }
@@ -164,13 +165,13 @@
               {!-- mirrors PersistentLive's #persistent-header exactly (mobile: 56px row, 40px logo, name over domain +
                    ghost icon compose; lg: 70² logo, pt-4 header row, then a full-width
                    compose) so there's no reflow when the sticky LV fills in --}
-              <div class="px-4 lg:px-7.5 bg-base-200 z-sticky sticky top-0">
+              <div class="px-4 nav-inset bg-base-200 z-sticky sticky top-0">
                 <div class="pt-safe w-full">
                   <div class="flex items-center justify-between gap-3 h-14 lg:h-auto lg:flex-col lg:items-stretch lg:justify-start lg:gap-0">
                     <div class="flex items-center min-w-0 lg:pt-4">
                       <Bonfire.UI.Common.LogoLinkLive
                         href="/"
-                        container_class="max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-x-2.5 flex items-center min-w-0 cursor-pointer"
+                        container_class="max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-x-2.5 max-lg:[&>picture]:row-span-2 flex items-center min-w-0 cursor-pointer"
                         image_class="size-10 row-span-2 lg:size-17.5"
                         with_name
                         name_class="lg:hidden min-w-0 truncate self-end text-[17px] leading-tight font-bold text-base-content"
@@ -178,7 +179,7 @@
                         <span class="lg:hidden min-w-0 truncate self-start text-xs text-muted">{base_domain()}</span>
                       </Bonfire.UI.Common.LogoLinkLive>
                     </div>
-                    <div class="shrink-0 lg:-mx-2 lg:pb-2 lg:pt-8">
+                    <div class="shrink-0 lg:pb-1 lg:pt-4">
                       <div class="skeleton rounded-full size-8 lg:rounded-field lg:h-9 lg:w-full" />
                     </div>
                   </div>
@@ -192,7 +193,7 @@
                 ]}
                 <div class="flex flex-col px-2 lg:px-0">
                   <div class="gap-1 lg:gap-0">
-                    <ul class="menu p-0 w-full gap-0 px-0 lg:px-5.5 mt-2">
+                    <ul class="menu p-0 w-full gap-0 px-0 nav-gutter mt-2">
                       <li class="m-0 p-0 justify-end !block">
                         <div class="nav-row">
                           <div class="nav-icon"><div class="skeleton size-5 rounded" /></div>
@@ -241,7 +242,7 @@
           {#else}
             <div
               :if={!@current_user_id}
-              class="px-4 lg:px-7.5 pt-4 bg-base-200 lg:bg-base-200 z-sticky lg:shrink-0 flex items-center lg:min-h-12 justify-between"
+              class="px-4 nav-inset pt-4 bg-base-200 lg:bg-base-200 z-sticky lg:shrink-0 flex items-center lg:min-h-12 justify-between"
             >
               <div class="flex pt-safe w-full">
                 <div class="lex items-center justify-between">

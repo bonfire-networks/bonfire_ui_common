@@ -17,14 +17,14 @@
   {#case to_string(Bonfire.Common.Settings.get([:ui, :sidebar, :section_divider], "none", :instance))}
     {#match "line"}
       <div
-        class="my-1 px-4 lg:px-7.5"
+        class="my-1 px-4 nav-inset"
         style="border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent)"
         aria-hidden="true"
       />
     {#match "custom"}
       {#case to_string(Bonfire.Common.Settings.get([:ui, :sidebar, :section_divider_image], "", :instance))}
         {#match src when src != ""}
-          <div class="px-10 flex justify-center px-4 lg:px-7.5" aria-hidden="true">
+          <div class="px-10 flex justify-center px-4 nav-inset" aria-hidden="true">
             <img src={src} class="h-6 w-full object-contain mt-4" alt="">
           </div>
         {#match _}
@@ -32,7 +32,7 @@
     {#match _}
   {/case}
   {!-- guests get an invitation and the log in / sign up actions here, not a navigation --}
-  <div class="flex flex-col gap-4 px-4 lg:px-7.5 pt-6">
+  <div class="flex flex-col gap-4 px-4 nav-inset pt-6">
     {!-- a `div` as in `Bonfire.UI.Me.AboutIntroLive`: `rich` returns block markup, which a heading can't hold --}
     <div class="type-page-title text-base-content *:m-0">{rich(tagline())}</div>
     <div class="flex flex-wrap gap-2">

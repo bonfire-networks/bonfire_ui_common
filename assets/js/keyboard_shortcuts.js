@@ -19,7 +19,10 @@ KeyboardShortcutHooks.KeyboardShortcuts = {
 			Escape: {
 				description: "Close the media picker / unfocus / close composer",
 				allowInInput: true,
-				action: () => {
+				action: (e) => {
+					// Escape already closed a modal or the post preview, which gave focus back
+					// to their opener: blurring it here would undo that (WCAG 2.4.3).
+					if (e.defaultPrevented || document.querySelector(".modal.modal-open, dialog[open]")) return;
 					const active = document.activeElement;
 					const picker = document.getElementById("media_picker");
 					// closes the media picker before the composer, unless focus is elsewhere (eg. an open composer menu)

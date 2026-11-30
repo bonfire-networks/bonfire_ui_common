@@ -10,6 +10,17 @@ defmodule Bonfire.UI.Common.ReusableModalLive do
 
   @default_modal_id "modal"
 
+  @doc """
+  The client side of closing: send `event` to the modal, then give keyboard focus back to the
+  element that opened it (`JS.push_focus` in `OpenModalLive`), or to the main content when that
+  element is gone or the modal was opened from the server (WCAG 2.4.3).
+  """
+  def close_js(id, event \\ "close", value \\ %{}) do
+    Phoenix.LiveView.JS.push(event, target: "[id='#{id}']", value: value)
+    |> Phoenix.LiveView.JS.focus(to: "#main-content")
+    |> Phoenix.LiveView.JS.pop_focus()
+  end
+
   # make sure to keep these and the Surface props in sync
   @default_assigns [
     title_text: nil,

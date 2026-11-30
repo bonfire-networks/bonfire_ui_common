@@ -9,6 +9,19 @@ defmodule Bonfire.UI.Common.OpenModalLive do
 
   @default_modal_id "modal"
 
+  @doc """
+  The open button's click: in modal mode, remember the focused element first (`JS.push_focus`) so
+  `ReusableModalLive.close_js/3` can give focus back to it on close. The inline expander has no
+  close step to pop it, so it only sends the event. No event (a plain link opener) renders no click binding, as before.
+  """
+  def open_js(nil, _myself, _mode), do: nil
+  def open_js(event, myself, :expander), do: Phoenix.LiveView.JS.push(event, target: myself)
+
+  def open_js(event, myself, _mode) do
+    Phoenix.LiveView.JS.push_focus()
+    |> Phoenix.LiveView.JS.push(event, target: myself)
+  end
+
   @doc "The title of the button used to open the modal. Only used if no `open_btn` slot is passed."
   prop open_btn_text, :string, default: nil
 

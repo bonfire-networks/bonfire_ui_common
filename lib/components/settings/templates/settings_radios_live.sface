@@ -35,12 +35,12 @@
       "flex gap-0.5 p-0.5 rounded-full bg-fill-strong": @variant == :segmented,
       "grid grid-cols-3 gap-2.5": @variant == :theme_cards,
       "flex flex-wrap gap-3 p-1": @variant == :swatches,
-      "flex flex-col gap-0.5": @variant == :fonts
+      "grid grid-cols-2 gap-2": @variant == :fonts
     }>
       {#for opt <- @options || []}
         {#case option(opt)}
           {#match {value, label, description}}
-            <label class={"cursor-pointer", "flex-1 min-w-0": @variant == :segmented}>
+            <label class={"cursor-pointer", "flex-1 min-w-0": @variant == :segmented, block: @variant == :fonts}>
               {!-- Surface drops an attribute whose value is "", and a radio with no value sends "on", so the empty value is written out literally --}
               {#if to_string(value) == ""}
                 <input
@@ -97,22 +97,20 @@
                   <span class="option-label">{label}</span>
                 </span>
               {#else}
-                <span class="flex items-center gap-3 min-h-11 px-2.5 py-2 rounded-field transition-colors duration-150 hover:bg-fill peer-checked:[&_.option-check]:visible peer-checked:[&_.option-label]:font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-primary">
-                  <span class="flex flex-col flex-1 min-w-0">
-                    {#case font_preview(value)}
-                      {#match {font_name, href}}
-                        {!-- each font's own stylesheet, so its name shows in it; the browser downloads a font file only when text uses it --}
-                        <link rel="stylesheet" href={href}>
-                        <span
-                          class="option-label type-body text-base-content"
-                          style={"font-family: \"#{font_name}\", sans-serif"}
-                        >{label}</span>
-                    {/case}
-                    <span :if={description} class="type-caption text-subtle">{description}</span>
-                  </span>
-                  {!-- a dot, not a check icon: icons follow the member's icon weight --}
-                  <span class="option-check invisible size-2 rounded-full bg-primary" aria-hidden="true" />
-                </span>
+                {!-- a tile per font: a sample and the font's name, both set in that font; the chosen one gets a ring --}
+                {#case font_preview(value)}
+                  {#match {font_name, href}}
+                    {!-- each font's own stylesheet, so it shows in its own face; the browser downloads a font file only when text uses it --}
+                    <link rel="stylesheet" href={href}>
+                    <span
+                      style={"font-family: \"#{font_name}\", sans-serif"}
+                      class="flex flex-col gap-1 h-full p-3 rounded-field ring-1 ring-divider transition-[box-shadow,background-color] duration-150 hover:bg-fill peer-checked:ring-2 peer-checked:ring-primary peer-checked:[&_.option-label]:font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+                    >
+                      <span class="type-title text-base-content" aria-hidden="true">Aa</span>
+                      <span class="option-label type-meta text-base-content">{label}</span>
+                      <span :if={description} class="type-caption text-subtle">{description}</span>
+                    </span>
+                {/case}
               {/if}
             </label>
         {/case}

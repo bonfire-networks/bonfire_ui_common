@@ -22,8 +22,11 @@ defmodule Bonfire.UI.Common.ReusableModalLiveTest do
     [close_button] = Floki.find(document, "button[data-role=close-modal]")
 
     assert Floki.attribute(close_button, "aria-label") == ["Close modal"]
-    assert Floki.attribute(close_button, "phx-click") == ["close"]
-    assert Floki.attribute(close_button, "phx-target") == ["[id='test-modal']"]
+    # closes the modal, then gives focus back to its opener (ReusableModalLive.close_js/3)
+    [click] = Floki.attribute(close_button, "phx-click")
+    ops = Jason.decode!(click)
+    assert ["push", %{"event" => "close", "target" => "[id='test-modal']"}] = hd(ops)
+    assert List.last(ops) == ["pop_focus", %{}]
     assert Floki.find(document, "div.z-tooltip button[data-role=close-modal]") != []
     assert Floki.find(document, "[data-id=modal-contents].z-popover") != []
   end

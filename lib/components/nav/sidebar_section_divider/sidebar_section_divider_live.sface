@@ -8,14 +8,14 @@
   {#match "custom"}
     {#case to_string(Bonfire.Common.Settings.get([:ui, :sidebar, :section_divider_image], "", :instance))}
       {#match src when src != ""}
-        <div class="lg:px-7.5 flex justify-center" aria-hidden="true">
-          <img src={src} class="h-6 w-full object-contain mt-4" alt="">
+        <div class="nav-inset flex justify-center" aria-hidden="true">
+          <img src={src} class="h-6 w-full object-contain mt-3" alt="">
         </div>
       {#match _}
     {/case}
   {#match _}
     <div
-      class="hidden [@media(pointer:coarse)]:block mt-3 mb-0 mx-2"
+      class="mt-3 mb-0 mx-2 lg:ml-4 lg:mr-6"
       style="border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent)"
       aria-hidden="true"
     />

@@ -1361,36 +1361,39 @@ hex-input::part(input) {
 @utility sidebar-child-list {
   @apply !m-0 !mb-1 !p-0 !gap-0 before:!content-none after:!content-none;
   background-image: linear-gradient(color-mix(in oklch, var(--color-base-content) 20%, transparent), color-mix(in oklch, var(--color-base-content) 20%, transparent));
-  background-position: calc(var(--spacing) * 5 - 0.5px) 0; /* under the group icon centre */
+  background-position: calc(var(--spacing) * 8 - 0.5px) 0; /* under the group icon centre: 16px row padding + half the 32px tile */
   background-size: 1px 100%;
   background-repeat: no-repeat;
-  @media (pointer: coarse) {
-    background-position: calc(var(--spacing) * 6 - 0.5px) 0; /* touch avatars are 32px */
-  }
 }
 
-/* Touch rows are 40px with 32px avatars and icon slots, so the drawer reads calm at regular weight. */
+/* Rows are 40px with 32px avatars and icon slots on every screen (measured reference: team-docs/prototypes/reddit-sidebar.html). */
 @utility nav-row {
-  @apply !flex w-full min-w-0 items-center !gap-2.5 !min-h-8 !px-2 !py-1 rounded-selector leading-5;
-  @media (pointer: coarse) {
-    @apply !min-h-10;
-  }
+  @apply !flex w-full min-w-0 items-center !gap-2 !min-h-10 !px-4 !py-1 rounded-selector leading-5;
 }
 
 /* Icon slot, as wide as a group avatar, so labels line up. */
 @utility nav-icon {
-  @apply size-6 shrink-0 flex items-center justify-center;
-  @media (pointer: coarse) {
-    @apply size-8;
-  }
+  @apply size-8 shrink-0 flex items-center justify-center;
 }
 
-/* Touch screens get a larger label; desktop sidebars stay compact at 14px. */
+/* One label size on every screen: 14px / 20px. */
 @utility nav-label {
-  @apply truncate min-w-0 text-sm;
-  @media (pointer: coarse) {
-    @apply text-base;
-  }
+  @apply truncate min-w-0 text-sm tracking-[-0.028px];
+}
+
+/* Side padding of a list of nav rows from lg: rows start 16px in and end 24px short of the column. Important, like `nav-row`, so the list's own `p-0` and DaisyUI `menu` can't win. */
+@utility nav-gutter {
+  @apply lg:!pl-4 lg:!pr-6;
+}
+
+/* Side padding of the blocks around the nav (header, guest block, user menu) from lg: they start on the icon column, 16px inside the rows. */
+@utility nav-inset {
+  @apply lg:!pl-8 lg:!pr-10;
+}
+
+/* Section header type: 12px / 16px, weight 600 (`font-bold` in this theme), uppercase, 1.2px tracking. Colour stays with the caller. */
+@utility nav-section-label {
+  @apply text-xs font-bold uppercase tracking-[1.2px];
 }
 
 @supports (color: light-dark(white, black)) {

@@ -6,7 +6,7 @@ defmodule Bonfire.UI.Common.SettingsRadiosLive do
   - `:list` (the default): plain radios, one per line
   - `:segmented`: a row of segments, for two to four short options
   - `:theme_cards`: a small page preview per option, for theme modes (`"system"`, `"light"`, `"dark"`)
-  - `:fonts`: one row per font, each label set in the font it names (font labels as in `[:ui, :font_families]`)
+  - `:fonts`: a two-column grid of tiles, each a sample and the font's name set in that font (font labels as in `[:ui, :font_families]`)
   - `:swatches`: a round colour swatch per option, drawn with `data-accent` (values as in `ThemeHelper.accents/0`)
 
   Every variant but `:list` also shows `name` and `description` above the control, and mark a value this scope inherits ("Instance default") rather than chose.

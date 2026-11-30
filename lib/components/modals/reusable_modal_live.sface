@@ -12,15 +12,13 @@
   }
   aria-hidden={if !@show, do: "true"}
   inert={!@show}
-  phx-window-keydown={if @show, do: "close-key"}
+  phx-window-keydown={if @show, do: close_js(@id, "close-key", %{key: "Escape"})}
   phx-key="escape"
-  phx-target={"[id='#{@id}']"}
   {...@opts}
 >
   <div
     :if={!@no_backdrop}
-    phx-click="close"
-    phx-target={"[id='#{@id}']"}
+    phx-click={close_js(@id)}
     class="fixed inset-0 -z-1"
     aria-hidden="true"
   >
@@ -61,8 +59,7 @@
         }>
           <div class={Surface.css_class("pt-safe": @image_preview or @no_backdrop)}>
             <button
-              phx-click="close"
-              phx-target={"[id='#{@id}']"}
+              phx-click={close_js(@id)}
               type="button"
               aria-label={l("Close modal")}
               data-role="close-modal"
@@ -131,7 +128,7 @@
             </div>
 
             <div :if={!@no_actions} class="modal-action">
-              <div phx-click="close" phx-target={"[id='#{@id}']"}>
+              <div phx-click={close_js(@id)}>
                 <#slot {@cancel_btn}>
                 </#slot>
               </div>
@@ -194,7 +191,7 @@
               @action_btns_wrapper_class
             }
           >
-            <div phx-click="close" phx-target={"[id='#{@id}']"}>
+            <div phx-click={close_js(@id)}>
               <#slot {@cancel_btn}>
               </#slot>
             </div>

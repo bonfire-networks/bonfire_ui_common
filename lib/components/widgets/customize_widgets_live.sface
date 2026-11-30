@@ -3,8 +3,8 @@
   id="customize_widgets"
   data-role="customize_widgets"
   phx-click={Bonfire.UI.Common.EditWidgetsBarLive.customize_on()}
-  class="btn btn-sm btn-outline border-divider w-full mt-3 text-muted hover:text-base-content opaque-on-click widgets-editing:hidden customizing:hidden"
+  class="self-start inline-flex items-center gap-1.5 mt-3 min-h-9 px-2 rounded-field type-meta font-medium text-muted hover:text-base-content hover:bg-fill transition-colors duration-150 opaque-on-click focus-visible:outline-2 focus-visible:outline-primary widgets-editing:hidden customizing:hidden"
 >
-  <#Icon iconify="ph:sparkle" class="size-4" />
+  <span aria-hidden="true">✨</span>
   {l("Customize")}
 </button>
