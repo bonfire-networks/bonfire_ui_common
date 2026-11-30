@@ -151,7 +151,7 @@
         data-id="nav_sidebar"
         data-sidebar-minimal={@without_sidebar == :minimal}
         class={
-          "w-80 px-4 px-safe lg:px-0 lg:mr-(--rail-offset) lg:w-rail lg:border-r-(length:--rail-divider-width) lg:border-divider bg-rail self-stretch flex flex-col overflow-y-auto min-h-[calc(var(--inner-window-height))] lg:min-h-0 lg:h-screen lg:pb-0",
+          "w-80 px-safe lg:px-0 lg:mr-(--rail-offset) lg:w-rail lg:border-r-(length:--rail-divider-width) lg:border-divider bg-rail self-stretch flex flex-col overflow-y-auto min-h-[calc(var(--inner-window-height))] lg:min-h-0 lg:h-screen lg:pb-0",
           "pb-safe": !(@current_user_id && @without_sidebar != true)
         }
       >
@@ -191,7 +191,7 @@
                   Bonfire.UI.Me.InstanceSettingsLive,
                   Bonfire.UI.Boundaries.BoundariesLive
                 ]}
-                <div class="flex flex-col px-2 lg:px-0">
+                <div class="flex flex-col">
                   <div class="gap-1 lg:gap-0">
                     <ul class="menu p-0 w-full gap-0 px-0 nav-gutter mt-2">
                       <li class="m-0 p-0 justify-end !block">

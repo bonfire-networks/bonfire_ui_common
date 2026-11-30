@@ -15,7 +15,7 @@
     {/case}
   {#match _}
     <div
-      class="mt-3 mb-0 mx-2 lg:ml-4 lg:mr-6"
+      class="mt-2 mb-0 mx-4 lg:ml-4 lg:mr-6"
       style="border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent)"
       aria-hidden="true"
     />

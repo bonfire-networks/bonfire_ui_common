@@ -1359,14 +1359,17 @@ hex-input::part(input) {
 @utility sidebar-child-list {
   @apply !m-0 !mb-1 !p-0 !gap-0 before:!content-none after:!content-none;
   background-image: linear-gradient(color-mix(in oklch, var(--color-base-content) 20%, transparent), color-mix(in oklch, var(--color-base-content) 20%, transparent));
-  background-position: calc(var(--spacing) * 8 - 0.5px) 0; /* under the group icon centre: 16px row padding + half the 32px tile */
+  background-position: calc(var(--spacing) * 6 - 0.5px) 0; /* under the tile centre */
+  @variant lg {
+    background-position: calc(var(--spacing) * 8 - 0.5px) 0;
+  }
   background-size: 1px 100%;
   background-repeat: no-repeat;
 }
 
-/* Rows are 40px with 32px avatars and icon slots on every screen (measured reference: team-docs/prototypes/reddit-sidebar.html). */
+/* Rows: 40px / 8px padding below lg, 36px / 16px from lg. */
 @utility nav-row {
-  @apply !flex w-full min-w-0 items-center !gap-2 !min-h-10 !px-4 !py-1 rounded-selector leading-5;
+  @apply !flex w-full min-w-0 items-center !gap-2 !min-h-10 lg:!min-h-9 !px-2 lg:!px-4 !py-1 lg:!py-0.5 rounded-selector leading-5;
 }
 
 /* Icon slot, as wide as a group avatar, so labels line up. */
@@ -1379,14 +1382,14 @@ hex-input::part(input) {
   @apply truncate min-w-0 text-sm tracking-[-0.028px];
 }
 
-/* Side padding of a list of nav rows from lg: rows start 16px in and end 24px short of the column. Important, like `nav-row`, so the list's own `p-0` and DaisyUI `menu` can't win. */
+/* Side padding of a nav row list; important so `p-0` and DaisyUI `menu` can't win. */
 @utility nav-gutter {
-  @apply lg:!pl-4 lg:!pr-6;
+  @apply !px-2 lg:!pl-4 lg:!pr-6;
 }
 
-/* Side padding of the blocks around the nav (header, guest block, user menu) from lg: they start on the icon column, 16px inside the rows. */
+/* Side padding of the blocks around the nav: list + row padding, so they start on the icon column. */
 @utility nav-inset {
-  @apply lg:!pl-8 lg:!pr-10;
+  @apply !px-4 lg:!pl-8 lg:!pr-10;
 }
 
 /* Section header type: 12px / 16px, weight 600 (`font-bold` in this theme), uppercase, 1.2px tracking. Colour stays with the caller. */
