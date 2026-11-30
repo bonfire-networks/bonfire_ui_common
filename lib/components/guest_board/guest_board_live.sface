@@ -68,7 +68,12 @@
   </header>
 
   {!-- side padding only until the sheet fits with a margin --}
-  <div class={"mx-auto flex w-full flex-col gap-4 px-3 pb-10 sm:pb-12", sheet_width(@size), "md:pt-6": @size != :form, "sm:pt-6": @size == :form}>
+  <div class={
+    "mx-auto flex w-full flex-col gap-4 px-3 pb-10 sm:pb-12",
+    sheet_width(@size),
+    "md:pt-6": @size != :form,
+    "sm:pt-6": @size == :form
+  }>
     {#if @bare}
       <#slot />
     {#else}

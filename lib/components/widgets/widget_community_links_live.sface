@@ -3,11 +3,7 @@
   {#match links}
     <Bonfire.UI.Common.WidgetBlockLive class={@class}>
       <div data-role="widget-body">
-        <ul
-          id="community-links"
-          class="widget-rows"
-          aria-label={l("Community links")}
-        >
+        <ul id="community-links" class="widget-rows" aria-label={l("Community links")}>
           {#for {{name, url}, index} <- Enum.with_index(links)}
             <li class="min-w-0">
               <a

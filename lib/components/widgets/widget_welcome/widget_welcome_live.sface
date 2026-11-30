@@ -23,9 +23,7 @@
           </div>
         </div>
         <div :if={show_facts?} class="mt-4" data-id="welcome_facts">
-          <StatelessComponent
-            module={maybe_component(Bonfire.UI.Me.InstanceFactsListLive, @__context__)}
-          />
+          <StatelessComponent module={maybe_component(Bonfire.UI.Me.InstanceFactsListLive, @__context__)} />
         </div>
       </Bonfire.UI.Common.WidgetBlockLive>
     </div>

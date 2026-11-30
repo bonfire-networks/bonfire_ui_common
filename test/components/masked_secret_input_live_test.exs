@@ -44,8 +44,12 @@ defmodule Bonfire.UI.Common.MaskedSecretInputLiveTest do
     refute set =~ "Not set"
 
     # a lower layer than the page's own
-    assert render_field(set?: true, scope: :user, source: {:default_from_env, "MAIL_KEY"}) =~ "Set by the server (MAIL_KEY)"
-    assert render_field(set?: true, scope: :instance, source: {:default_from_env, "MAIL_KEY"}) =~ "Set by the server (MAIL_KEY)"
+    assert render_field(set?: true, scope: :user, source: {:default_from_env, "MAIL_KEY"}) =~
+             "Set by the server (MAIL_KEY)"
+
+    assert render_field(set?: true, scope: :instance, source: {:default_from_env, "MAIL_KEY"}) =~
+             "Set by the server (MAIL_KEY)"
+
     assert render_field(set?: true, scope: :user, source: :instance) =~ "Set by the instance"
 
     # the page's own layer: plain "Set"
@@ -55,15 +59,25 @@ defmodule Bonfire.UI.Common.MaskedSecretInputLiveTest do
   end
 
   test "override hint only for a layer below the page's own" do
-    assert render_field(set?: true, scope: :instance, source: {:default_from_env, "MAIL_KEY"}) =~ "masked_secret_override_hint"
-    assert render_field(set?: true, scope: :user, source: :instance) =~ "masked_secret_override_hint"
+    assert render_field(set?: true, scope: :instance, source: {:default_from_env, "MAIL_KEY"}) =~
+             "masked_secret_override_hint"
+
+    assert render_field(set?: true, scope: :user, source: :instance) =~
+             "masked_secret_override_hint"
+
     refute render_field(set?: true, scope: :user, source: :user) =~ "masked_secret_override_hint"
-    refute render_field(set?: true, scope: :instance, source: :instance) =~ "masked_secret_override_hint"
+
+    refute render_field(set?: true, scope: :instance, source: :instance) =~
+             "masked_secret_override_hint"
+
     refute render_field(set?: true) =~ "masked_secret_override_hint"
   end
 
   test "the source a Secret from Settings carries ({:default_from_env, var}) reads as the server's" do
-    source = Bonfire.Common.Secret.source(Bonfire.Common.Secret.new("x", {:default_from_env, "MAIL_KEY"}))
+    source =
+      Bonfire.Common.Secret.source(
+        Bonfire.Common.Secret.new("x", {:default_from_env, "MAIL_KEY"})
+      )
 
     html = render_field(set?: true, scope: :instance, source: source)
     assert html =~ "Set by the server (MAIL_KEY)"

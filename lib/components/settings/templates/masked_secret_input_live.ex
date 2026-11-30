@@ -52,7 +52,10 @@ defmodule Bonfire.UI.Common.MaskedSecretInputLive do
 
   def render(assigns) do
     assigns
-    |> assign(:input_id, assigns[:id] || "secret_" <> String.replace("#{assigns.name}", ~r/[^A-Za-z0-9]+/, "_"))
+    |> assign(
+      :input_id,
+      assigns[:id] || "secret_" <> String.replace("#{assigns.name}", ~r/[^A-Za-z0-9]+/, "_")
+    )
     |> assign(:overrides?, below_scope?(assigns[:source], assigns[:scope]))
     |> render_sface()
   end
