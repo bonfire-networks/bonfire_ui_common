@@ -654,7 +654,7 @@ html:not([data-ui-preset="typographic"]) {
 
   /* Header controls (refresh, hidden until hover; menus) don't set the header's height:
      the box is one heading line tall and taller controls overflow evenly into the card padding. */
-  [data-id="secondary_sidebar_widgets"] [data-role="widget-header"] > .ml-auto {
+  [data-id="secondary_sidebar_widgets"] [data-role="widget-actions"] {
     height: --spacing(5);
   }
 

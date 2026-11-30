@@ -22,7 +22,7 @@
       >{@widget_title}</div>
       <p :if={@widget_subtitle} data-role="widget-subtitle" class="widget-row-meta">{@widget_subtitle}</p>
     </div>
-    <div class="flex items-center gap-3 ml-auto">
+    <div class="flex items-center gap-3 ml-auto" data-role="widget-actions">
       {!-- refresh first: hidden until hover, so its space sits left and View all stays flush --}
       {#if show_reset?(@reset_cache_event, @can_reset, @__context__)}
         <button
