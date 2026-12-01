@@ -5,6 +5,7 @@ defmodule Bonfire.UI.Common.WidgetsLiveTest do
 
   doctest Bonfire.UI.Common.WidgetsLive
   doctest Bonfire.UI.Common.WidgetBlockLive
+  doctest Bonfire.UI.Common.Widgets
 
   test "a widget added after the order was saved goes last, rather than taking a saved position" do
     saved = %{Widget.C => 0, Widget.A => 1}

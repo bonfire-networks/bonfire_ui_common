@@ -277,6 +277,23 @@ defmodule Bonfire.UI.Common.Widgets do
   """
   def embed_tag(id), do: "embed/widget/#{id}"
 
+  @doc """
+  The `widget_embed.js` tag that shows widget `id` on another site; `opts` become `data-*` attributes, empty ones left out.
+
+      iex> Bonfire.UI.Common.Widgets.embed_snippet(:instance_pinned, theme: "dark", width: "", base_url: "https://x.social")
+      ~s(<script src="https://x.social/js/widget_embed.js" data-widget="instance_pinned" data-theme="dark" async></script>)
+  """
+  def embed_snippet(id, opts \\ []) do
+    {base_url, opts} = Keyword.pop_lazy(opts, :base_url, &Bonfire.Common.URIs.base_url/0)
+
+    attrs =
+      for {key, value} <- [widget: id] ++ opts,
+          value not in [nil, ""],
+          do: ~s( data-#{key}="#{value |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()}")
+
+    ~s(<script src="#{base_url}/js/widget_embed.js"#{attrs} async></script>)
+  end
+
   @doc "Purges every saved copy of a widget's embed: the ones on disk right away, and any proxy or CDN's in the background (see `Bonfire.Common.Cache.HTTPPurge`)."
   def bust_embed(id) do
     tags = [embed_tag(id)]

@@ -1,0 +1,75 @@
+<div data-role="widget-embed" class="contents">
+  {#if @embeddable}
+    <Bonfire.UI.Common.DropdownLive
+      id={"#{@id}-menu"}
+      strategy="fixed"
+      menu={false}
+      label={l("Embed %{widget} on another site", widget: @widget.name)}
+      trigger_class="grid place-items-center size-8 rounded-full text-muted hover:bg-fill-strong"
+      expanded_touch_target
+      panel_class="w-80 p-4"
+    >
+      <:trigger>
+        <#Icon iconify="ph:code" class="size-4.5" />
+      </:trigger>
+      <form id={"#{@id}-form"} phx-change="options" phx-target={@myself} class="grid gap-3">
+        <p class="type-meta">{l("Paste this where the widget should show on your site.")}</p>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="grid gap-1">
+            <span class="type-caption text-muted">{l("Theme")}</span>
+            <select name="theme" class="select select-sm select-bordered">
+              <option value="" selected={!@theme or @theme == ""}>{l("Default")}</option>
+              <option value="light" selected={@theme == "light"}>{l("Light")}</option>
+              <option value="dark" selected={@theme == "dark"}>{l("Dark")}</option>
+            </select>
+          </label>
+          <label class="grid gap-1">
+            <span class="type-caption text-muted">{l("Width")}</span>
+            <select name="width" class="select select-sm select-bordered">
+              <option value="" selected={!@width or @width == ""}>{l("Up to 720px")}</option>
+              <option value="480" selected={@width == "480"}>{l("Up to 480px")}</option>
+              <option value="full" selected={@width == "full"}>{l("Full width")}</option>
+            </select>
+          </label>
+        </div>
+        <pre
+          id={"#{@id}-snippet"}
+          data-role="widget-embed-snippet"
+          class="p-3 rounded-field bg-fill type-caption font-mono whitespace-pre-wrap break-all select-all"
+        >{@snippet}</pre>
+        <button
+          type="button"
+          id={"#{@id}-copy"}
+          data-role="copy-widget-embed"
+          phx-hook="Copy"
+          data-clipboard-text={@snippet}
+          class="btn btn-sm btn-primary opaque-on-click"
+        >
+          <span data-role="copy-icon"><#Icon iconify="ph:copy" class="size-4" /></span>
+          <span data-role="copied-icon" class="hidden"><#Icon iconify="ph:check-bold" class="size-4" /></span>
+          {l("Copy")}
+        </button>
+        <p :if={@origins_unset} data-role="widget-embed-origins" class="type-caption text-muted">
+          {l("Other sites can show it once your instance lists them in IFRAME_ALLOWED_ORIGINS.")}
+          <a
+            href="https://docs.bonfirenetworks.org/embedded-widgets.html"
+            target="_blank"
+            rel="noopener"
+            class="link"
+          >{l("How to set it up")}</a>
+        </p>
+      </form>
+    </Bonfire.UI.Common.DropdownLive>
+  {#else}
+    <button
+      type="button"
+      disabled
+      data-role="widget-embed-disabled"
+      title={l("Only signed-in members can see this widget, so it can't be shown on another site")}
+      class="relative grid place-items-center size-8 rounded-full text-muted opacity-40 cursor-not-allowed"
+    >
+      <span class="sr-only">{l("%{widget} can't be embedded on another site", widget: @widget.name)}</span>
+      <#Icon iconify="ph:code" class="size-4.5" />
+    </button>
+  {/if}
+</div>

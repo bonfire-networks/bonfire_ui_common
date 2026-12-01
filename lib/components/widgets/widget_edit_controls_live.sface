@@ -41,6 +41,13 @@
         </Bonfire.UI.Common.DropdownLive>
       {/if}
 
+      {!-- instance settings only --}
+      <Bonfire.UI.Common.WidgetEmbedLive
+        :if={@scope == :instance}
+        id={"#{@parent_id}-#{@widget.id}-embed"}
+        widget={@widget}
+      />
+
       <span
         data-sortable-handler
         data-role="widget-drag-handle"
