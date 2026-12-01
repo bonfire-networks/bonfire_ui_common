@@ -29,6 +29,8 @@
             phx-change="Bonfire.Common.Settings:set"
             phx-auto-recover="ignore"
           >
+            {!-- saves as you click, like Customize's card, so each change doesn't flash "Settings saved" --}
+            <input type="hidden" name="_quiet" value="true">
             <StatelessComponent
               module={maybe_component(@widget.settings, @__context__)}
               id={"#{@settings_id}-select"}
