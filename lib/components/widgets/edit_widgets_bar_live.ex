@@ -9,6 +9,7 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
 
   @doc "The widget just removed, as `%{id, name}`, for Undo."
   prop removed, :any, default: nil
+
   @doc "Whether it has the tabs and Done: off for a page that is always editing (eg. a settings page)."
   prop with_done, :boolean, default: true
 
@@ -23,7 +24,9 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
   def show_tab(js \\ %JS{}, tab) when tab in ~w(layout look habits) do
     js
     |> JS.set_attribute({"data-customize-tab", tab}, to: "#widgets_edit_bar")
-    |> JS.set_attribute({"aria-checked", "false"}, to: "#widgets_edit_bar [data-customize-tab-button]")
+    |> JS.set_attribute({"aria-checked", "false"},
+      to: "#widgets_edit_bar [data-customize-tab-button]"
+    )
     |> JS.set_attribute({"aria-checked", "true"},
       to: "#widgets_edit_bar [data-customize-tab-button=#{tab}]"
     )

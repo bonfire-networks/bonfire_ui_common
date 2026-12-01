@@ -516,10 +516,7 @@ defmodule Bonfire.UI.Common.EndpointTemplate do
         <meta name="theme-color" content="#191e25">
         <meta name="msapplication-navbutton-color" content="#191e25">
         <meta name="msapplication-TileColor" content="#191e25">
-        <!-- No PWA update prompt needed: the SW calls skipWaiting() so new versions
-             activate immediately, HTML is never SW-cached, asset URLs are content-hashed,
-             and LiveView's phx-track-static already triggers a reload when tracked
-             assets change after a deploy. -->
+        <!-- No service worker update prompt: the SW calls skipWaiting() so new versions activate immediately, HTML is never SW-cached, and asset URLs are content-hashed. An open LiveView tab still runs its old JS after a deploy (live navigation and reconnects don't refetch the page, and phx-track-static only lets the server detect it), so Bonfire.UI.Common.AppBannerLive offers a reload. -->
         """
       end
 

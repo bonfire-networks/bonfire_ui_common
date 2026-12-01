@@ -1,0 +1,83 @@
+{!-- the strip spans the screen but lets clicks through; only the card catches them --}
+<div
+  id="app-banner"
+  :hook
+  phx-target={@myself}
+  class="fixed dock-safe-bottom inset-x-0 z-[99999999999999] p-3 pointer-events-none"
+>
+  {!-- shown once any row renders, including rows from other extensions, which decide for themselves --}
+  <div class="group/card hidden has-[[data-app-banner-row]]:block pointer-events-auto mx-auto max-w-md rounded-box bg-base-100 ring-1 ring-primary/80 shadow-xl">
+    {!-- the offers (install, and eg. push) share a title; the reload row speaks for itself --}
+    <p class="hidden group-has-[[data-app-banner-offer]]/card:block px-4 pt-3 text-xs font-medium text-muted truncate">{l("Get more from %{name}",
+        name: Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())
+      )}</p>
+
+    {!-- a line between rows; an extension row that doesn't apply renders no `data-app-banner-row`, so it neither shows nor draws one --}
+    <div class="px-4 py-1 [&>[data-app-banner-row]~[data-app-banner-row]]:border-t [&>[data-app-banner-row]~[data-app-banner-row]]:border-divider">
+      <div
+        :if={@static_changed and !@reload_dismissed}
+        data-app-banner-row
+        data-app-banner-reload
+        class="flex items-center gap-3 py-2.5"
+      >
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium truncate">{l("%{name} has been updated",
+              name: Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())
+            )}</p>
+          <p class="text-xs text-muted">{l("Please reload this page to use the latest improvements.")}</p>
+        </div>
+        <button data-app-banner-reload-button type="button" class="btn btn-primary btn-sm">
+          {l("Reload")}
+        </button>
+        <button
+          phx-click="dismiss_reload"
+          phx-target={@myself}
+          type="button"
+          class="btn btn-ghost btn-sm btn-square text-subtle"
+          aria-label={l("Dismiss")}
+        >
+          <#Icon iconify="ph:x-duotone" class="size-4" />
+        </button>
+      </div>
+
+      <div
+        :if={@install}
+        data-app-banner-row
+        data-app-banner-offer
+        data-app-banner-install-row
+        class="flex items-center gap-3 py-2.5"
+      >
+        <img
+          src={Config.get([:ui, :theme, :instance_icon], "/images/bonfire-icon.png")}
+          alt=""
+          class="size-8 rounded-box flex-shrink-0"
+        />
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium truncate">{l("Install the app")}</p>
+          {#if @ios}
+            {!-- iOS has no install prompt, only the Share menu --}
+            {!-- one sentence, so a translation can put its parts in its own order --}
+            <p class="text-xs text-muted">{l("Tap Share, then Add to Home Screen")}</p>
+          {#else}
+            <p class="text-xs text-muted truncate">{l("Opens like an app, from your home screen")}</p>
+          {/if}
+        </div>
+        <button :if={!@ios} data-app-banner-install type="button" class="btn btn-primary btn-sm">
+          {l("Install")}
+        </button>
+        <button
+          data-app-banner-dismiss="install"
+          type="button"
+          class="btn btn-ghost btn-sm btn-square text-subtle"
+          aria-label={l("Dismiss")}
+        >
+          <#Icon iconify="ph:x-duotone" class="size-4" />
+        </button>
+      </div>
+
+      {#for {id, module} <- rows()}
+        <StatefulComponent module={maybe_component(module, @__context__)} id={"app-banner-#{id}"} />
+      {/for}
+    </div>
+  </div>
+</div>

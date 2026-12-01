@@ -16,12 +16,7 @@
   phx-key="escape"
   {...@opts}
 >
-  <div
-    :if={!@no_backdrop}
-    phx-click={close_js(@id)}
-    class="fixed inset-0 -z-1"
-    aria-hidden="true"
-  >
+  <div :if={!@no_backdrop} phx-click={close_js(@id)} class="fixed inset-0 -z-1" aria-hidden="true">
   </div>
   {!-- if the modal should be wrapped in a form use the form tag, otherwise use a div --}
   <Phoenix.Component.dynamic_tag

@@ -7,13 +7,8 @@
 import { prefersReducedMotion } from "./motion";
 import { hasScrollableAncestor } from "./scroll.js";
 import { flagEnabled } from "./live_socket_lifecycle.js";
-
-// Mirrors pwa-utils.js in bonfire_notify (optional extension, so not imported);
-// deliberately wider: minimal-ui/fullscreen lack a reload control too.
-const isPWAMode = () =>
-  window.matchMedia(
-    "(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen)",
-  ).matches || window.navigator.standalone === true;
+// minimal-ui and fullscreen count too: they lack a reload control as well
+import { PWAUtils } from "./pwa_utils.js";
 
 const THRESHOLD_PX = 72; // visible pull distance that arms the refresh
 const MAX_PULL_PX = 130; // asymptotic cap on indicator travel
@@ -28,7 +23,7 @@ export function setupPullToRefresh(liveSocket) {
   if (!(navigator.maxTouchPoints > 0)) return;
   // Debug override for DevTools device emulation:
   // localStorage.setItem("bonfire:ptr:force", "true")
-  if (!isPWAMode() && !flagEnabled("bonfire:ptr:force")) return;
+  if (!PWAUtils.isPWAMode() && !flagEnabled("bonfire:ptr:force")) return;
 
   let state = "idle"; // idle | tracking | pulling | refreshing
   let startTarget = null;

@@ -10,8 +10,13 @@
     aria-label={l("How Bonfire looks to you")}
     class="hidden in-data-[customize-tab=look]:block divide-y divide-divider"
   >
-
-    <form id="customize_theme_mode_form" class="py-3" data-scope="customize_theme_mode" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_theme_mode_form"
+      class="py-3"
+      data-scope="customize_theme_mode"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:theme_cards}
@@ -25,7 +30,13 @@
       />
     </form>
 
-    <form id="customize_ui_preset_form" class="py-3" data-scope="customize_ui_preset" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_ui_preset_form"
+      class="py-3"
+      data-scope="customize_ui_preset"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -38,7 +49,13 @@
       />
     </form>
 
-    <form id="customize_accent_form" class="py-3" data-scope="customize_accent" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_accent_form"
+      class="py-3"
+      data-scope="customize_accent"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:swatches}
@@ -56,7 +73,13 @@
       />
     </form>
 
-    <form id="customize_icon_weight_form" class="py-3" data-scope="customize_icon_weight" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_icon_weight_form"
+      class="py-3"
+      data-scope="customize_icon_weight"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -70,7 +93,14 @@
     </form>
 
     {!-- rendered on first opening Look (`load`): each tile links its font's stylesheet --}
-    <form :if={@look_loaded} id="customize_font_form" class="py-3" data-scope="customize_font" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      :if={@look_loaded}
+      id="customize_font_form"
+      class="py-3"
+      data-scope="customize_font"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:fonts}
@@ -83,15 +113,19 @@
     </form>
   </section>
 
-
   {!-- HABITS --}
   <section
     data-customize-panel="habits"
     aria-label={l("Your defaults")}
     class="hidden in-data-[customize-tab=habits]:block divide-y divide-divider"
   >
-
-    <form id="customize_autoplay_form" class="py-3" data-scope="customize_autoplay" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_autoplay_form"
+      class="py-3"
+      data-scope="customize_autoplay"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -104,7 +138,13 @@
       />
     </form>
 
-    <form id="customize_hide_media_form" class="py-3" data-scope="customize_hide_media" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_hide_media_form"
+      class="py-3"
+      data-scope="customize_hide_media"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -117,7 +157,13 @@
       />
     </form>
 
-    <form id="customize_infinite_scroll_form" class="py-3" data-scope="customize_infinite_scroll" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_infinite_scroll_form"
+      class="py-3"
+      data-scope="customize_infinite_scroll"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -130,7 +176,13 @@
       />
     </form>
 
-    <form id="customize_activity_counts_form" class="py-3" data-scope="customize_activity_counts" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_activity_counts_form"
+      class="py-3"
+      data-scope="customize_activity_counts"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
@@ -143,7 +195,13 @@
       />
     </form>
 
-    <form id="customize_badge_highlight_form" class="py-3" data-scope="customize_badge_highlight" phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+    <form
+      id="customize_badge_highlight_form"
+      class="py-3"
+      data-scope="customize_badge_highlight"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
       <input type="hidden" name="_quiet" value="true">
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}

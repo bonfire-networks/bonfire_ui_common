@@ -36,6 +36,7 @@ defmodule Bonfire.UI.Common.SettingsRadiosLive do
   prop input, :string, default: nil
 
   data dom_id, :string, default: nil
+
   @doc "false when the value shown is inherited from a parent scope or the default, rather than this scope's own"
   data has_own_value, :any, default: nil
 

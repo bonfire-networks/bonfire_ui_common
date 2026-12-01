@@ -24,7 +24,11 @@
             {/if}
           </:trigger>
           {!-- not recovered: on reconnect LiveView would resend it, saving the widget's settings again and flashing "Settings saved" --}
-          <form id={"#{@settings_id}-form"} phx-change="Bonfire.Common.Settings:set" phx-auto-recover="ignore">
+          <form
+            id={"#{@settings_id}-form"}
+            phx-change="Bonfire.Common.Settings:set"
+            phx-auto-recover="ignore"
+          >
             <StatelessComponent
               module={maybe_component(@widget.settings, @__context__)}
               id={"#{@settings_id}-select"}

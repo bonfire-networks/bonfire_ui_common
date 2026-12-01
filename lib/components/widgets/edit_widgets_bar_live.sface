@@ -60,7 +60,7 @@
     :if={@removed || !@with_done}
     class={
       "items-center gap-2 min-w-0",
-      "flex": !@with_done,
+      flex: !@with_done,
       "hidden in-data-[customize-tab=layout]:flex": @with_done
     }
   >

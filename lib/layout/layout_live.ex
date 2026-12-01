@@ -17,6 +17,9 @@ defmodule Bonfire.UI.Common.LayoutLive do
   # prop current_app, :any, default: nil
   prop flash, :any, default: nil
   prop csrf_token, :any, default: nil
+
+  @doc "Whether this tab runs assets from before the last deploy (set by `Bonfire.UI.Common.LivePlugs.StaticChanged`), for the app card to offer a reload."
+  prop static_changed, :boolean, default: false
   prop instance_settings, :any, default: nil
 
   prop notification, :any, default: nil

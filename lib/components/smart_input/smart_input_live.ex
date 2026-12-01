@@ -389,7 +389,9 @@ defmodule Bonfire.UI.Common.SmartInputLive do
     creator_id = e(object, :created, :creator_id, nil) || e(object, :creator_id, nil)
 
     e(object, :created, :creator, nil) || e(object, :creator, nil) ||
-      if(is_nil(creator_id) or creator_id == (e(assigns, :activity, :subject_id, nil) || id(subject)),
+      if(
+        is_nil(creator_id) or
+          creator_id == (e(assigns, :activity, :subject_id, nil) || id(subject)),
         do: subject
       )
   end

@@ -393,8 +393,5 @@
 
 <div class="relative z-max">
   <Bonfire.UI.Common.NotificationLive id={:notification} root_flash={@flash} />
-  <StatefulComponent
-    module={maybe_component(Bonfire.Notify.AppBannerLive, @__context__)}
-    id="app_banner"
-  />
+  <Bonfire.UI.Common.AppBannerLive id="app_banner" static_changed={@static_changed} />
 </div>
