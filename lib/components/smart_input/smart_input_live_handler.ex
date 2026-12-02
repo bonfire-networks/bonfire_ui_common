@@ -1772,6 +1772,15 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     e(all_smart_input_components(), create_object_type, nil)
   end
 
+  # a type that went through JSON or a form arrives as text, eg. "event"; `maybe_to_atom/1` leaves text with no matching atom as it is, so this cannot loop
+  defp component_by_type(create_object_type)
+       when is_binary(create_object_type) and create_object_type != "" do
+    case maybe_to_atom(create_object_type) do
+      type when is_atom(type) -> component_by_type(type)
+      _ -> nil
+    end
+  end
+
   defp component_by_type(_) do
     nil
   end

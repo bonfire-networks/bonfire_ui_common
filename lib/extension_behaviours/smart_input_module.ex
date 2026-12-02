@@ -37,12 +37,12 @@ defmodule Bonfire.UI.Common.SmartInputModule do
   @callback smart_input_tray?() :: boolean
 
   @doc """
-  A policy dropdown for this type, shown in the composer's policy line instead of the personal "Visible to" picker. Returns nil, or a map with `label`, `icon`, `selected_label`, `description`, `options` (maps with `id`, `label`, `icon`, `description`, `selected?`), `to_boundaries` (the boundary the composer holds), `fields` (a map of form field names to values, sent with the form as hidden inputs for the type's own submit handler) and `section` (`title` and `options`, for a section of the boundary modal).
+  A policy dropdown for this type, shown in the composer's policy line instead of the personal "Visible to" picker. Returns nil, or a map with `label`, `icon`, `selected_label`, `description`, `options` (maps with `id`, `label`, `icon`, `description`, `selected?`), `to_boundaries` (the boundary the composer holds), `fields` (a map of form field names to values, sent with the form as hidden inputs for the type's own submit handler) and `section` (`title` and `options`, for a section of the boundary modal), and optionally `extra_sections` (more such sections, each with an `id`).
   """
   @callback smart_input_policy(smart_input_opts :: map, to_boundaries :: any, context :: any) ::
               map | nil
 
-  @doc "What a choice in the type's policy dropdown (`%{\"id\" => id}`) or modal section (`%{\"choice\" => id}`) sets: `{:ok, to_boundaries_or_nil, smart_input_opts_entries}` or `:error`."
+  @doc "What a choice in the type's policy dropdown (`%{\"id\" => id}`) or modal section (`%{\"choice\" => id}`, with `\"section\" => section id` for an extra section) sets: `{:ok, to_boundaries_or_nil, smart_input_opts_entries}` or `:error`."
   @callback smart_input_policy_choose(params :: map, smart_input_opts :: map, context :: any) ::
               {:ok, list | nil, map} | :error
 

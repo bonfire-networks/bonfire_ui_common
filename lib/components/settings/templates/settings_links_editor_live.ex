@@ -47,8 +47,11 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
 
   def handle_event("remove_link", %{"index" => index}, socket) do
     case Integer.parse(to_string(index)) do
-      {index, ""} -> {:noreply, assign(socket, links: List.delete_at(socket.assigns.links, index))}
-      _ -> {:noreply, socket}
+      {index, ""} ->
+        {:noreply, assign(socket, links: List.delete_at(socket.assigns.links, index))}
+
+      _ ->
+        {:noreply, socket}
     end
   end
 
@@ -74,7 +77,9 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
          |> assign(links: links)
          |> assign_flash(
            :error,
-           l("A link must go to an address starting with http(s):// or to a page here, like /about")
+           l(
+             "A link must go to an address starting with http(s):// or to a page here, like /about"
+           )
          )}
 
       max && length(links) > max ->
@@ -127,7 +132,10 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
     end)
     |> Enum.sort_by(&elem(&1, 0))
     |> Enum.map(fn {_i, link} ->
-      %{name: String.trim(to_string(link["name"] || "")), url: String.trim(to_string(link["url"] || ""))}
+      %{
+        name: String.trim(to_string(link["name"] || "")),
+        url: String.trim(to_string(link["url"] || ""))
+      }
     end)
     |> then(fn links ->
       if opts[:keep_empty], do: links, else: Enum.reject(links, &(&1.name == "" and &1.url == ""))

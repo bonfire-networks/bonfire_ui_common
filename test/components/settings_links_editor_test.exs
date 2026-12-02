@@ -47,7 +47,11 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     test "adding a link and saving replaces them with the list", %{conn: conn} do
       # cleared first: on top of the seed's list a keyword would be appended, not stored as an object
       Settings.delete(@keys, scope: :instance, skip_boundary_check: true)
-      Settings.put(@keys, ["Old link": "https://old.example"], scope: :instance, skip_boundary_check: true)
+
+      Settings.put(@keys, ["Old link": "https://old.example"],
+        scope: :instance,
+        skip_boundary_check: true
+      )
 
       {:ok, view, _html} = live(conn, @url)
 
@@ -97,7 +101,9 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
       {:ok, view, _html} = live(conn, @url)
 
       view
-      |> form(@form, %{"links" => %{"0" => %{"name" => "Forum, renamed", "url" => "https://forum.example.com"}}})
+      |> form(@form, %{
+        "links" => %{"0" => %{"name" => "Forum, renamed", "url" => "https://forum.example.com"}}
+      })
       |> render_change()
 
       add_row(view)
