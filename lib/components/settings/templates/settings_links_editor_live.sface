@@ -1,54 +1,62 @@
-<div class="flex flex-col gap-3">
+<div id={@id} class="flex flex-col gap-3">
   <div :if={@name || @description} class="flex flex-col gap-0.5">
-    <div :if={@name} class="text-sm font-medium text-base-content">{@name}</div>
-    <div :if={@description} class="text-sm text-muted">{@description}</div>
+    <div :if={@name} class="type-meta font-medium">{@name}</div>
+    <div :if={@description} class="type-meta text-muted">{@description}</div>
   </div>
 
-  <form phx-submit="save_links" phx-target={@myself}>
+  <form phx-submit="save_links" phx-change="change_links" phx-target={@myself}>
     <input name="scope" value={@scope} type="hidden">
 
+    {!-- one row per link: its label and its address, a web address or a page here (`/about`); text rather than `type="url"`, which would refuse a path --}
     <div class="flex flex-col gap-2">
-      {#for {link, index} <- Enum.with_index(@links)}
-        <div class="flex items-center gap-2" id={"link-row-#{index}"}>
-          <input
-            type="text"
-            name={"links[#{index}][name]"}
-            value={link.name}
-            placeholder={l("Label")}
-            class="input input-bordered input-sm flex-1"
-          />
-          <input
-            type="url"
-            name={"links[#{index}][url]"}
-            value={link.url}
-            placeholder={l("https://...")}
-            class="input input-bordered input-sm flex-1"
-          />
-          <button
-            type="button"
-            phx-click="remove_link"
-            phx-value-index={index}
-            phx-target={@myself}
-            class="btn btn-sm btn-ghost btn-square text-error/70 hover:text-error"
-          >
-            <#Icon iconify="heroicons-outline:trash" class="size-4" />
-          </button>
-        </div>
-      {/for}
+      <div :for={{link, index} <- Enum.with_index(@links)} class="flex items-center gap-2" id={"link-row-#{index}"}>
+        <label for={"#{@id}-name-#{index}"} class="sr-only">{l("Label of link %{n}", n: index + 1)}</label>
+        <input
+          id={"#{@id}-name-#{index}"}
+          type="text"
+          name={"links[#{index}][name]"}
+          value={link.name}
+          placeholder={l("Label")}
+          class="input input-sm w-2/5 min-w-0"
+        />
+        <label for={"#{@id}-url-#{index}"} class="sr-only">{l("Address of link %{n}", n: index + 1)}</label>
+        <input
+          id={"#{@id}-url-#{index}"}
+          type="text"
+          inputmode="url"
+          name={"links[#{index}][url]"}
+          value={link.url}
+          placeholder={l("https:// or /about")}
+          class="input input-sm flex-1 min-w-0"
+        />
+        <button
+          type="button"
+          phx-click="remove_link"
+          phx-value-index={index}
+          phx-target={@myself}
+          class="btn btn-sm btn-ghost btn-square shrink-0 text-muted hover:text-base-content"
+        >
+          <#Icon iconify="heroicons-outline:trash" class="size-4" />
+          <span class="sr-only">{if link.name in [nil, ""], do: l("Remove link %{n}", n: index + 1), else: l("Remove %{link}", link: link.name)}</span>
+        </button>
+      </div>
     </div>
 
     <div class="flex items-center gap-2 mt-3">
       <button
+        :if={is_nil(@max) or length(@links) < @max}
         type="button"
         phx-click="add_link"
         phx-target={@myself}
-        class="btn btn-sm btn-ghost btn-soft gap-1"
+        data-role="add_link"
+        class="btn btn-sm btn-ghost gap-1"
       >
         <#Icon iconify="heroicons-outline:plus" class="size-4" />
         {l("Add link")}
       </button>
+      <span :if={@max} class="type-caption text-muted">{l("Up to %{max}", max: @max)}</span>
 
-      <button type="submit" class="btn btn-sm btn-primary">
+      <button type="submit" class={"ml-auto", @submit_class}>
         {l("Save")}
       </button>
     </div>

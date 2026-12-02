@@ -14,7 +14,10 @@
   {#if @with_done}
     <Bonfire.UI.Common.CustomizeCardLive id="customize_card" />
 
+    {!-- `RadioGroup` (radio_group.js): one Tab stop, arrow keys between the tabs --}
     <div
+      id="customize_tabs"
+      phx-hook="RadioGroup"
       role="radiogroup"
       aria-label={l("Customize")}
       class="flex gap-0.5 p-0.5 rounded-full bg-fill-strong"

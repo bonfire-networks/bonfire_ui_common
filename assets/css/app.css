@@ -834,6 +834,20 @@ textarea {
   --color-primary-content: light-dark(oklch(99% 0 0), oklch(18% 0.01 75));
 }
 
+/* Corners an instance picks for the pages visitors see (`[:ui, :theme, :guest_corners]`, in the site design Studio), on the guest board only. `soft`, or none, keeps the theme's own. */
+#guest-board[data-corners="sharp"] {
+  --radius-box: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-selector: 0.125rem;
+  --radius-button: 0.125rem;
+}
+#guest-board[data-corners="round"] {
+  --radius-box: 1.25rem;
+  --radius-field: 0.875rem;
+  --radius-selector: 9999px;
+  --radius-button: 9999px;
+}
+
 /* Customize is open (`data-customizing`, set in the browser): its bar shows on every tab, while edit mode (above) is on only for the Layout tab */
 @custom-variant customizing (body:has([data-customizing]) &);
 
@@ -2633,7 +2647,7 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   overflow-x: clip;
 }
 
-/* the guest board's canvas: in dark themes base-200 is too close to base-100, so it goes toward black. `--board-canvas` stays reachable inside #guest-board, which resets `--stream-canvas` for its sheet */
+/* the guest board's canvas: in dark themes base-200 is too close to base-100, so it goes toward black */
 [data-id="bonfire_live"]:has(#guest-board) {
   --board-canvas: light-dark(
     var(--color-base-200),
@@ -2656,13 +2670,9 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   border-radius: 4px;
 }
 
-/* base-100, as in the signed-in app, so feed rows and cards keep their contrast */
+/* the guest pages' content sits on the board canvas, its sections divided by hairlines; cards inside keep their own background */
 @utility board-sheet {
-  background-color: var(--color-base-100);
   overflow: clip;
-  @variant md {
-    border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
-  }
 }
 
 [data-id="bonfire_live"]:has(#guest-board) > .drawer,

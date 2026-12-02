@@ -18,6 +18,7 @@ import { TranslateHooks } from "./translate.js";
 import { KeyboardShortcutHooks } from "./keyboard_shortcuts.js";
 import { IframeResizeHooks } from "./iframe_resize.js";
 import { InlineComposerHooks } from "./inline_composer.js";
+import { RadioGroupHooks } from "./radio_group.js";
 import {
   collectBonfireParams,
   setBonfireParam,
@@ -45,6 +46,7 @@ Object.assign(
   KeyboardShortcutHooks,
   IframeResizeHooks,
   InlineComposerHooks,
+  RadioGroupHooks,
 );
 
 console.log("Registered LiveView hooks:", Object.keys(Hooks));

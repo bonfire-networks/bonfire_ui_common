@@ -48,6 +48,19 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     Config.get([:ui, :theme, :instance_name], nil) || Bonfire.Application.name_and_flavour()
   end
 
+  @doc "The corners the instance picked for the pages visitors see (`sharp`, `soft` or `round`), if any; `soft` is the theme's own (see `#guest-board[data-corners]` in app.css)."
+  def corners, do: Config.get([:ui, :theme, :guest_corners], nil)
+
+  @doc "The instance's announcement for visitors, if it set one and left it switched on."
+  def announcement do
+    text = announcement_on?() && Config.get([:ui, :theme, :guest_announcement], nil)
+    if is_binary(text) and not Bonfire.Common.Text.blank?(text), do: text
+  end
+
+  @doc "Whether the announcement is switched on (`[:ui, :theme, :guest_announcement_on]`); on unless switched off, so a line set before the switch existed still shows."
+  def announcement_on?,
+    do: Types.maybe_to_boolean(Config.get([:ui, :theme, :guest_announcement_on], true)) != false
+
   @doc "The configured instance banner image, if any."
   def banner_image, do: Config.get([:ui, :theme, :instance_image], nil)
 
@@ -55,6 +68,38 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def show_people?(context) do
     not is_nil(current_user_id(context)) or
       Config.get([Bonfire.UI.Me.UsersDirectoryLive, :show_to]) == :guests
+  end
+
+  @doc """
+  Where one of the instance's links opens: a web address in a new tab (`LinkLive` adds `rel="noopener"`), a page of this instance (a path) in place.
+
+      iex> Bonfire.UI.Common.GuestBoardLive.link_target("https://example.org")
+      "_blank"
+
+      iex> Bonfire.UI.Common.GuestBoardLive.link_target("/about")
+      nil
+  """
+  def link_target("/" <> _), do: nil
+  def link_target(_), do: "_blank"
+
+  @doc """
+  The header's layout, as the instance picked it in the site design Studio (`[:ui, :theme, :guest_header]`): `"logo_left"`, `"masthead"`, or `"minimal"` (the default: name, actions and the ☰ menu).
+  """
+  def header_layout do
+    case Config.get([:ui, :theme, :guest_header], nil) do
+      layout when layout in ["logo_left", "masthead"] -> layout
+      _ -> "minimal"
+    end
+  end
+
+  @doc "The instance's links for the header (its community links): only safe addresses (`Bonfire.Common.URIs.safe_link?/1`, since links stored before that check, or set in config, never went through it), and no link to the people directory when visitors can't see it, as `nav_items/1` does."
+  def header_links(context) do
+    show_people? = show_people?(context)
+
+    Enum.filter(community_links(), fn {_name, url} ->
+      Bonfire.Common.URIs.safe_link?(url) and
+        (url != "/users" or show_people?)
+    end)
   end
 
   @doc "The instance's configured community links, as `{name, url}` tuples."
@@ -76,7 +121,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def current_opts(_, _), do: []
 
   @doc """
-  The sheet's width classes, shared by the header and the content: `:page` (720px) or `:form` (580px), with side padding only until it fits.
+  The sheet's width classes: `:page` (720px) or `:form` (580px), with side padding only until it fits. The header is wider (`max-w-260`, 1040px).
 
       iex> Bonfire.UI.Common.GuestBoardLive.sheet_width(:form)
       "max-w-145 sm:px-0"

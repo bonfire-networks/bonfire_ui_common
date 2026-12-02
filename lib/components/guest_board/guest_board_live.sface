@@ -1,13 +1,37 @@
 <div
   id="guest-board"
   data-page={@page}
-  class="w-full font-(family-name:--font-inter) text-sm leading-relaxed text-base-content [--stream-canvas:var(--color-base-100)] theme-light:text-base-content"
+  data-corners={corners()}
+  class="w-full font-sans text-sm leading-relaxed text-base-content theme-light:text-base-content"
 >
-  {!-- sticky and translucent over the board canvas, as the app's page header --}
-  <header class="sticky top-0 pt-safe z-sticky bg-(--board-canvas)/70 backdrop-blur-sm">
-    <div class={"mx-auto flex h-18 w-full items-center gap-3 px-4", sheet_width(@size)}>
-      <div class="flex min-w-0 flex-1 items-center gap-3">
-        {#case Config.get([:ui, :theme, :instance_icon], nil)}
+  {!-- the instance's line for visitors, on the homepage only (site design Studio) --}
+  <p
+    :if={@page == :home and announcement()}
+    data-role="guest-announcement"
+    class="px-4 py-2 text-center type-meta bg-primary text-primary-content"
+  >{announcement()}</p>
+  {!-- sticky and translucent over the board canvas, as the app's page header. Three layouts the instance picks in the site design Studio (`header_layout/0`): "minimal" (name, actions, ☰), "logo_left" (the instance's links inline after the name on wide screens), "masthead" (the name centred, the links on a row below). On phones, and always with minimal, the links are in the ☰ menu --}
+  {!-- the hook moves the inline links that don't fit into the ☰ menu (`guest_board_live.hooks.js`) --}
+  <header
+    id="guest-board-header"
+    :hook
+    class="sticky top-0 pt-safe z-sticky bg-(--board-canvas)/70 backdrop-blur-sm border-b border-divider"
+    data-header={header_layout()}
+  >
+    {!-- wider than the sheet (1040px against 720px), as in the site design prototype: the header spans the page, the sheet stays a reading column --}
+    <div class={
+      "mx-auto w-full max-w-260 px-4 md:px-6",
+      "flex h-18 items-center gap-3": header_layout() != "masthead",
+      "grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 pt-4 pb-2": header_layout() == "masthead"
+    }>
+      <span :if={header_layout() == "masthead"} aria-hidden="true" />
+      <div class={
+        "flex min-w-0 items-center gap-3",
+        "flex-1": header_layout() == "minimal",
+        "shrink": header_layout() == "logo_left",
+        "justify-center": header_layout() == "masthead"
+      }>
+        {#case if(header_layout() != "masthead", do: Config.get([:ui, :theme, :instance_icon], nil))}
           {#match nil}
           {#match icon}
             {!-- duplicates the name link, so hidden from assistive tech and the tab order --}
@@ -28,42 +52,83 @@
 
         <LinkLive
           to="/"
-          class="type-heading min-w-0 truncate py-2.5 underline-offset-3 hover:underline"
+          class={
+            "min-w-0 truncate py-2.5 underline-offset-3 hover:underline",
+            "type-heading": header_layout() != "masthead",
+            "type-page-title": header_layout() == "masthead"
+          }
           opts={[id: "guest-board-home"]}
         >{instance_name()}</LinkLive>
       </div>
 
-      {!-- on every width: board pages hide the mobile dock (`layout_assigns/1`) --}
-      <div :if={@actions} class="flex shrink-0 items-center gap-1">
+      {!-- the instance's links on wide screens, when the menu is there to take the ones that don't fit (not on the sign-in pages): inline after the name (logo_left), or centred on a second row of the grid (masthead) --}
+      <nav
+        :if={@nav and header_layout() != "minimal" and header_links(@__context__) != []}
+        id="guest-board-header-nav"
+        aria-label={l("Site links")}
+        class={
+          "max-md:hidden",
+          "min-w-0 flex-1 overflow-hidden": header_layout() == "logo_left",
+          "col-span-3 row-start-2 pt-2": header_layout() == "masthead"
+        }
+      >
+        {!-- the overflow hook measures this row against its own right edge --}
+        <ul
+          id="guest-board-links"
+          class={"flex w-full items-center gap-1", "flex-wrap justify-center": header_layout() == "masthead"}
+        >
+          <li :for={{name, url} <- header_links(@__context__)} class="shrink-0">
+            <LinkLive
+              to={url}
+              target={link_target(url)}
+              class="inline-flex h-9 items-center rounded-selector px-2.5 type-meta text-muted hover:bg-fill hover:text-base-content"
+            >{name}</LinkLive>
+          </li>
+        </ul>
+      </nav>
+
+      <div class={"flex shrink-0 items-center gap-1", "justify-self-end": header_layout() == "masthead"}>
+        {!-- on every width: board pages hide the mobile dock (`layout_assigns/1`) --}
         <Bonfire.UI.Common.GuestAuthActionsLive
+          :if={@actions}
           login_id="guest-board-signin"
           signup_id="guest-board-signup"
           login_class="btn btn-ghost shrink-0 px-3 font-normal text-muted hover:text-base-content whitespace-nowrap"
           signup_class="btn btn-primary shrink-0 px-4 whitespace-nowrap"
           current={@page}
         />
+
+        <nav :if={@nav} id="guest-board-nav" aria-label={l("Community")} class="-mr-2 shrink-0">
+          <Bonfire.UI.Common.DropdownLive
+            id="guest-board-menu"
+            position="bottom-end"
+            label={l("Menu")}
+            trigger_class="grid size-9 place-items-center rounded-full text-muted hover:bg-fill hover:text-base-content"
+            expanded_touch_target
+            panel_class="w-56 text-base-content"
+          >
+            <:trigger>
+              <#Icon iconify="ph:list" class="size-5" aria-hidden="true" />
+            </:trigger>
+            {!-- the instance's links first. All of them by default (no script, phones, the minimal layout); the hook marks the ones shown inline (`data-inline`), which leave the menu on wide screens, so a link that doesn't fit inline is always here --}
+            <li
+              :for={{{name, url}, index} <- Enum.with_index(header_links(@__context__))}
+              data-role="guest-board-menu-link"
+              data-link-index={index}
+              class="md:data-[inline=true]:hidden"
+            >
+              <LinkLive to={url} target={link_target(url)}>{name}</LinkLive>
+            </li>
+            <li :for={{page, path, label} <- nav_items(@__context__)}>
+              <LinkLive to={path} class="aria-[current=page]:font-medium" opts={current_opts(@page, page)}>{label}</LinkLive>
+            </li>
+            <li>
+              <a href={Bonfire.UI.Common.ImpressumLive.powered_by_url()} target="_blank" rel="noopener">{l("About Bonfire Networks")}</a>
+            </li>
+          </Bonfire.UI.Common.DropdownLive>
+        </nav>
       </div>
 
-      <nav :if={@nav} id="guest-board-nav" aria-label={l("Community")} class="-mr-2 shrink-0">
-        <Bonfire.UI.Common.DropdownLive
-          id="guest-board-menu"
-          position="bottom-end"
-          label={l("Menu")}
-          trigger_class="grid size-9 place-items-center rounded-full text-muted hover:bg-fill hover:text-base-content"
-          expanded_touch_target
-          panel_class="w-56 text-base-content"
-        >
-          <:trigger>
-            <#Icon iconify="ph:list" class="size-5" aria-hidden="true" />
-          </:trigger>
-          <li :for={{page, path, label} <- nav_items(@__context__)}>
-            <LinkLive to={path} class="aria-[current=page]:font-medium" opts={current_opts(@page, page)}>{label}</LinkLive>
-          </li>
-          <li>
-            <a href={Bonfire.UI.Common.ImpressumLive.powered_by_url()} target="_blank" rel="noopener">{l("About Bonfire Networks")}</a>
-          </li>
-        </Bonfire.UI.Common.DropdownLive>
-      </nav>
     </div>
   </header>
 
@@ -77,19 +142,20 @@
     {#if @bare}
       <#slot />
     {#else}
+      {!-- no card, so from md up no inner gutter either: the banner, the text and the hairlines share one left edge, as in the prototype; on phones the sheet runs edge to edge and keeps the gutter --}
       <article
         id={@sheet_id}
         aria-labelledby={@labelledby}
         class={
           "board-sheet w-full",
-          "max-md:-mx-3 max-md:w-auto": @size != :form,
-          "max-sm:-mx-3 max-sm:w-auto sm:border sm:border-divider": @size == :form
+          "max-md:-mx-3 max-md:w-auto md:[--stream-content-padding:0px]": @size != :form,
+          "max-sm:-mx-3 max-sm:w-auto": @size == :form
         }
       >
         <div
           :if={banner_image()}
           data-role="guest-board-banner"
-          class="aspect-[3/1] bg-fill bg-cover bg-center"
+          class="mx-(--stream-content-padding) aspect-[3/1] rounded-box bg-fill bg-cover bg-center"
           aria-hidden="true"
           style={Bonfire.UI.Common.NextGenImageLive.background_image_set(banner_image())}
         />
@@ -104,12 +170,7 @@
           to={path}
           class="inline-flex min-h-11 items-center gap-1 underline-offset-3 hover:text-base-content hover:underline"
         >{label}</LinkLive></li>
-      <li :for={{name, url} <- community_links()}><a
-          href={url}
-          target="_blank"
-          rel="noopener"
-          class="inline-flex min-h-11 items-center gap-1 underline-offset-3 hover:text-base-content hover:underline"
-        >{name}</a></li>
+      {!-- the instance's own links are in the header (site design Studio, Header tab) --}
       <li :if={is_nil(Bonfire.Application.flavour_version())}>
         <a
           href={Bonfire.UI.Common.ImpressumLive.powered_by_url()}

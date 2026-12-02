@@ -1,23 +1,25 @@
-<div data-role="widget-edit-controls" class="hidden widgets-editing:grid gap-1 p-3 pt-2">
+<div data-role="widget-edit-controls" class="hidden widgets-editing:grid grid-cols-1 gap-1 p-3 pt-2">
   <div class="flex items-center gap-3 pl-1">
-    <span class="type-name truncate flex-1 min-w-0">{@widget.name}</span>
-    <div class="flex items-center gap-1 shrink-0">
+    <span class="type-name truncate grow shrink-0 max-w-1/2">{@widget.name}</span>
+    {!-- in a narrow column (the site design Studio's panel) the controls give way, not the tile or the name: the name keeps its width (up to half), the setting's chip truncates, and `grid-cols-1` above lets the tile shrink to its column --}
+    <div class="flex items-center gap-1 min-w-0 ml-auto">
       {#if @widget[:settings]}
         <Bonfire.UI.Common.DropdownLive
           id={@settings_id}
           strategy="fixed"
           menu={false}
+          wrapper_class="min-w-0"
           label={l("Settings for %{widget}", widget: @widget.name)}
           trigger_class={if @setting_label,
             do:
-              "flex items-center gap-1 h-7 max-w-40 px-2.5 rounded-full bg-fill-strong type-caption text-base-content hover:bg-fill",
+              "flex items-center gap-1 h-7 min-w-0 max-w-40 px-2.5 rounded-full bg-fill-strong type-caption text-base-content hover:bg-fill",
             else: "grid place-items-center size-8 rounded-full text-muted hover:bg-fill-strong"}
           expanded_touch_target
           panel_class="w-80 p-4"
         >
           <:trigger>
             {#if @setting_label}
-              <span data-role="widget-setting-chip" class="truncate">{@setting_label}</span>
+              <span data-role="widget-setting-chip" class="truncate min-w-0">{@setting_label}</span>
               <#Icon iconify="ph:caret-down" class="size-3 shrink-0" />
             {#else}
               <#Icon iconify="ph:sliders-horizontal" class="size-4.5" />

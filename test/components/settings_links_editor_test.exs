@@ -11,6 +11,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
   use Bonfire.Common.Settings
 
+  doctest Bonfire.UI.Common.GuestBoardLive
+
   @url "/settings/instance/about"
   @keys [:ui, :theme, :instance_welcome, :links]
   @form ~s(form[phx-submit="save_links"])
@@ -22,6 +24,10 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
   ]
 
   setup do
+    # instance links are mirrored into the global Application env, which the sandbox doesn't roll back: put back what was there
+    original = Bonfire.Common.Config.get(@keys)
+    on_exit(fn -> Bonfire.Common.Config.put(@keys, original) end)
+
     account = fake_account!()
     admin = fake_admin!(account)
     conn = conn(user: admin, account: account)
@@ -37,6 +43,39 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
   end
 
   defp names(links), do: Enum.map(links, & &1.name)
+
+  describe "links stored as a name → address object (the config's shape)" do
+    test "adding a link and saving replaces them with the list", %{conn: conn} do
+      # cleared first: on top of the seed's list a keyword would be appended, not stored as an object
+      Settings.delete(@keys, scope: :instance, skip_boundary_check: true)
+      Settings.put(@keys, ["Old link": "https://old.example"], scope: :instance, skip_boundary_check: true)
+
+      {:ok, view, _html} = live(conn, @url)
+
+      # whatever rows the instance shows now (its config defaults may be merged in), remove them all, then add two
+      remove_all_rows(view)
+      view |> element("button", "Add link") |> render_click()
+      view |> element("button", "Add link") |> render_click()
+
+      view
+      |> form(@form, %{
+        "links" => %{
+          "0" => %{"name" => "Old link", "url" => "https://old.example"},
+          "1" => %{"name" => "New link", "url" => "https://new.example"}
+        }
+      })
+      |> render_submit()
+
+      assert names(stored_links()) == ["Old link", "New link"]
+    end
+  end
+
+  defp remove_all_rows(view) do
+    if has_element?(view, ~s(button[phx-value-index="0"])) do
+      view |> element(~s(button[phx-value-index="0"])) |> render_click()
+      remove_all_rows(view)
+    end
+  end
 
   describe "the seed renders" do
     test "all seeded links are shown in the editor", %{conn: conn} do

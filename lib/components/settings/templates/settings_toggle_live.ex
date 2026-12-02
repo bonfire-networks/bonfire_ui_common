@@ -18,6 +18,9 @@ defmodule Bonfire.UI.Common.SettingsToggleLive do
   prop input, :string, default: nil
   prop show_label, :boolean, default: false
 
+  @doc "Classes of the checkbox itself: a switch by default, or a check mark (`checkbox checkbox-sm`) where a grid of switches would read as a wall (notification preferences)"
+  prop input_class, :css_class, default: "toggle toggle-sm toggle-primary"
+
   def render(assigns) do
     assigns
     |> Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys()

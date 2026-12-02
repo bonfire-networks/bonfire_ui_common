@@ -88,12 +88,22 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       {:noreply,
        socket
        |> maybe_assign_context(settings)
-       |> maybe_push_font(attrs)
-       |> maybe_push_icon_weight(attrs)
-       |> maybe_push_ui_preset(attrs)
+       |> maybe_push_own_look(attrs)
        |> maybe_push_theme(attrs)
-       |> maybe_push_accent(attrs)
        |> maybe_flash_saved(attrs)}
+    end
+  end
+
+  # instance settings set the instance's look (what visitors get, members' defaults), not the admin's own screen, so their font, icons, style and accent aren't pushed to the admin's page (site design Studio, instance Preferences); the theme push resolves the admin's own anyway
+  defp maybe_push_own_look(socket, attrs) do
+    if to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) == "instance" do
+      socket
+    else
+      socket
+      |> maybe_push_font(attrs)
+      |> maybe_push_icon_weight(attrs)
+      |> maybe_push_ui_preset(attrs)
+      |> maybe_push_accent(attrs)
     end
   end
 
