@@ -42,6 +42,7 @@
         editable={@editable}
         tiles_only={@tiles_only}
         scope={@scope}
+        skip_badges={@skip_badges}
       />
     {/for}
   {/if}

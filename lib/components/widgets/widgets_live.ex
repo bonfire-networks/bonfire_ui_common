@@ -33,6 +33,8 @@ defmodule Bonfire.UI.Common.WidgetsLive do
   prop link_class, :any, default: ""
   @doc "Size classes for each `:link` widget's icon (its colour follows the active state)."
   prop icon_class, :css_class, default: "size-5"
+  @doc "Hide link widgets' badges: `true` for all, or a list of badge ids."
+  prop skip_badges, :any, default: false
 
   @doc """
   The key a widget's saved position is stored under: its `page`, or else its module.

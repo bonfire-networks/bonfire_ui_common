@@ -285,6 +285,12 @@ body {
   }
 }
 
+[data-sizer]::before { /* holds a swapping label's width without adding DOM text */
+  content: attr(data-sizer);
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .figure-upload {
   background-image:
     linear-gradient(45deg, var(--img-bg-color) 25%, transparent 25%),
