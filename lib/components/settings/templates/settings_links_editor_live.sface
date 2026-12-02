@@ -5,11 +5,9 @@
   </div>
 
   <form phx-submit="save_links" phx-change="change_links" phx-target={@myself}>
-    <input name="scope" value={@scope} type="hidden">
-
     {!-- one row per link: its label and its address, a web address or a page here (`/about`); text rather than `type="url"`, which would refuse a path --}
     <div class="flex flex-col gap-2">
-      <div :for={{link, index} <- Enum.with_index(@links)} class="flex items-center gap-2" id={"link-row-#{index}"}>
+      <div :for={{link, index} <- Enum.with_index(@links)} class="flex items-center gap-2" id={"#{@id}-row-#{index}"}>
         <label for={"#{@id}-name-#{index}"} class="sr-only">{l("Label of link %{n}", n: index + 1)}</label>
         <input
           id={"#{@id}-name-#{index}"}
@@ -43,8 +41,9 @@
     </div>
 
     <div class="flex items-center gap-2 mt-3">
+      {!-- disabled at the limit rather than removed, so keyboard focus stays on it after adding the last link --}
       <button
-        :if={is_nil(@max) or length(@links) < @max}
+        disabled={@max && length(@links) >= @max}
         type="button"
         phx-click="add_link"
         phx-target={@myself}

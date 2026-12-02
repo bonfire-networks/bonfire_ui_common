@@ -5,79 +5,74 @@
   class="w-full font-sans text-sm leading-relaxed text-base-content theme-light:text-base-content"
 >
   {!-- the instance's line for visitors, on the homepage only (site design Studio) --}
-  <p
-    :if={@page == :home and announcement()}
-    data-role="guest-announcement"
-    class="px-4 py-2 text-center type-meta bg-primary text-primary-content"
-  >{announcement()}</p>
-  {!-- sticky and translucent over the board canvas, as the app's page header. Three layouts the instance picks in the site design Studio (`header_layout/0`): "minimal" (name, actions, ☰), "logo_left" (the instance's links inline after the name on wide screens), "masthead" (the name centred, the links on a row below). On phones, and always with minimal, the links are in the ☰ menu --}
-  {!-- the hook moves the inline links that don't fit into the ☰ menu (`guest_board_live.hooks.js`) --}
+  <aside :if={@announcement} aria-label={l("Announcement")}>
+    <p
+      data-role="guest-announcement"
+      class="px-4 py-2 text-center type-meta bg-primary text-primary-content"
+    >{@announcement}</p>
+  </aside>
+  {!-- sticky and translucent over the board canvas, as the app's page header. Three layouts the instance picks in the site design Studio (`header_layout/0`): "minimal" (name, actions, ☰), "logo_left" (the instance's links inline after the name on wide screens), "masthead" (from md, the name centred and the links on a row below). On phones, and always with minimal, the links are in the ☰ menu, and every layout is one row: name, then the actions at the right edge --}
   <header
     id="guest-board-header"
-    :hook
     class="sticky top-0 pt-safe z-sticky bg-(--board-canvas)/70 backdrop-blur-sm border-b border-divider"
-    data-header={header_layout()}
+    data-header={@layout}
   >
     {!-- wider than the sheet (1040px against 720px), as in the site design prototype: the header spans the page, the sheet stays a reading column --}
     <div class={
-      "mx-auto w-full max-w-260 px-4 md:px-6",
-      "flex h-18 items-center gap-3": header_layout() != "masthead",
-      "grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 pt-4 pb-2": header_layout() == "masthead"
+      "mx-auto w-full max-w-260 px-4 md:px-6 flex h-18 items-center gap-3",
+      "md:grid md:h-auto md:grid-cols-[1fr_auto_1fr] md:gap-x-3 md:pt-4 md:pb-2": @layout == "masthead"
     }>
-      <span :if={header_layout() == "masthead"} aria-hidden="true" />
+      <span :if={@layout == "masthead"} class="max-md:hidden" aria-hidden="true" />
       <div class={
         "flex min-w-0 items-center gap-3",
-        "flex-1": header_layout() == "minimal",
-        "shrink": header_layout() == "logo_left",
-        "justify-center": header_layout() == "masthead"
+        "flex-1": @layout != "logo_left",
+        "md:justify-center": @layout == "masthead"
       }>
-        {#case if(header_layout() != "masthead", do: Config.get([:ui, :theme, :instance_icon], nil))}
-          {#match nil}
-          {#match icon}
-            {!-- duplicates the name link, so hidden from assistive tech and the tab order --}
-            <LinkLive
-              to="/"
-              class="inline-flex shrink-0 rounded-box"
-              opts={[id: "guest-board-icon", "aria-hidden": "true", tabindex: "-1"]}
-            >
-              <Bonfire.UI.Common.NextGenImageLive
-                src={icon}
-                alt=""
-                class="size-9 rounded-box object-contain"
-                loading="eager"
-                fetchpriority="high"
-              />
-            </LinkLive>
-        {/case}
+        {#if @icon}
+          {!-- duplicates the name link, so hidden from assistive tech and the tab order --}
+          <LinkLive
+            to="/"
+            class="inline-flex shrink-0 rounded-box"
+            opts={[id: "guest-board-icon", "aria-hidden": "true", tabindex: "-1"]}
+          >
+            <Bonfire.UI.Common.NextGenImageLive
+              src={@icon}
+              alt=""
+              class="size-9 rounded-box object-contain"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </LinkLive>
+        {/if}
 
         <LinkLive
           to="/"
           class={
-            "min-w-0 truncate py-2.5 underline-offset-3 hover:underline",
-            "type-heading": header_layout() != "masthead",
-            "type-page-title": header_layout() == "masthead"
+            "min-w-0 truncate py-2.5 underline-offset-3 hover:underline type-heading",
+            "md:type-page-title": @layout == "masthead"
           }
           opts={[id: "guest-board-home"]}
         >{instance_name()}</LinkLive>
       </div>
 
-      {!-- the instance's links on wide screens, when the menu is there to take the ones that don't fit (not on the sign-in pages): inline after the name (logo_left), or centred on a second row of the grid (masthead) --}
+      {!-- the instance's links on wide screens, when the menu is there to take the ones that don't fit (not on the sign-in pages): inline after the name (logo_left), or centred on a second row of the grid (masthead). Its hook moves the ones that don't fit into the ☰ menu (`guest_board_live.hooks.js`) --}
       <nav
-        :if={@nav and header_layout() != "minimal" and header_links(@__context__) != []}
+        :if={@inline_links?}
         id="guest-board-header-nav"
+        :hook
         aria-label={l("Site links")}
         class={
           "max-md:hidden",
-          "min-w-0 flex-1 overflow-hidden": header_layout() == "logo_left",
-          "col-span-3 row-start-2 pt-2": header_layout() == "masthead"
+          "min-w-0 flex-1 overflow-hidden": @layout == "logo_left",
+          "col-span-3 row-start-2 pt-2": @layout == "masthead"
         }
       >
         {!-- the overflow hook measures this row against its own right edge --}
         <ul
           id="guest-board-links"
-          class={"flex w-full items-center gap-1", "flex-wrap justify-center": header_layout() == "masthead"}
+          class={"flex w-full items-center gap-1", "flex-wrap justify-center": @layout == "masthead"}
         >
-          <li :for={{name, url} <- header_links(@__context__)} class="shrink-0">
+          <li :for={{name, url} <- @links} class="shrink-0">
             <LinkLive
               to={url}
               target={link_target(url)}
@@ -87,7 +82,8 @@
         </ul>
       </nav>
 
-      <div class={"flex shrink-0 items-center gap-1", "justify-self-end": header_layout() == "masthead"}>
+      {!-- at the right edge: `ml-auto` in the row, the grid's last column from md in masthead --}
+      <div class={"ml-auto flex shrink-0 items-center gap-1", "md:justify-self-end": @layout == "masthead"}>
         {!-- on every width: board pages hide the mobile dock (`layout_assigns/1`) --}
         <Bonfire.UI.Common.GuestAuthActionsLive
           :if={@actions}
@@ -112,7 +108,7 @@
             </:trigger>
             {!-- the instance's links first. All of them by default (no script, phones, the minimal layout); the hook marks the ones shown inline (`data-inline`), which leave the menu on wide screens, so a link that doesn't fit inline is always here --}
             <li
-              :for={{{name, url}, index} <- Enum.with_index(header_links(@__context__))}
+              :for={{{name, url}, index} <- Enum.with_index(@links)}
               data-role="guest-board-menu-link"
               data-link-index={index}
               class="md:data-[inline=true]:hidden"
@@ -128,7 +124,6 @@
           </Bonfire.UI.Common.DropdownLive>
         </nav>
       </div>
-
     </div>
   </header>
 
@@ -153,11 +148,11 @@
         }
       >
         <div
-          :if={banner_image()}
+          :if={@banner}
           data-role="guest-board-banner"
           class="mx-(--stream-content-padding) aspect-[3/1] rounded-box bg-fill bg-cover bg-center"
           aria-hidden="true"
-          style={Bonfire.UI.Common.NextGenImageLive.background_image_set(banner_image())}
+          style={Bonfire.UI.Common.NextGenImageLive.background_image_set(@banner)}
         />
         <#slot />
       </article>

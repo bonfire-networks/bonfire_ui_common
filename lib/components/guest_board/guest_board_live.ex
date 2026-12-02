@@ -8,7 +8,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   @doc "The page shown, for the nav state and to leave out its own masthead action."
   prop page, :atom, default: :home
 
-  @doc "Whether to show the menu of the board's pages."
+  @doc "Whether to show the ☰ menu (the board's pages and the instance's links) and the instance's links inline in the header; off on the sign-in pages."
   prop nav, :boolean, default: true
 
   @doc "Whether to show the masthead's log in / sign up actions."
@@ -27,6 +27,23 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   prop labelledby, :string, default: nil
 
   slot default, required: true
+
+  # what the template reads several times, read once per render
+  def render(assigns) do
+    layout = header_layout()
+    links = if assigns.nav, do: header_links(assigns[:__context__]), else: []
+
+    assigns
+    |> assign(
+      layout: layout,
+      links: links,
+      inline_links?: layout != "minimal" and links != [],
+      announcement: if(assigns.page == :home, do: announcement()),
+      banner: banner_image(),
+      icon: if(layout != "masthead", do: Config.get([:ui, :theme, :instance_icon], nil))
+    )
+    |> render_sface()
+  end
 
   @doc """
   The layout assigns for a view inside the board. For guests the board owns the chrome, so the app sidebars, widgets, page header and mobile dock are off; its header carries the sign in / sign up actions.

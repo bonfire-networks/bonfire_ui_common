@@ -46,8 +46,10 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
   end
 
   def handle_event("remove_link", %{"index" => index}, socket) do
-    index = String.to_integer(index)
-    {:noreply, assign(socket, links: List.delete_at(socket.assigns.links, index))}
+    case Integer.parse(to_string(index)) do
+      {index, ""} -> {:noreply, assign(socket, links: List.delete_at(socket.assigns.links, index))}
+      _ -> {:noreply, socket}
+    end
   end
 
   # keeps typed rows in assigns, so adding or removing one keeps the others
@@ -60,6 +62,12 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
     max = socket.assigns.max
 
     cond do
+      Enum.any?(links, &(&1.name == "")) ->
+        {:noreply,
+         socket
+         |> assign(links: links)
+         |> assign_flash(:error, l("Every link needs a label"))}
+
       not Enum.all?(links, &Bonfire.Common.URIs.safe_link?(&1.url)) ->
         {:noreply,
          socket
@@ -101,13 +109,25 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
     end
   end
 
-  # rows as the form sends them (`links[i][name]`, `links[i][url]`), in order
+  # rows as the form sends them (`links[i][name]`, `links[i][url]`), in order; anything else is skipped
   defp links_from(params, opts \\ []) do
-    params
-    |> Map.get("links", %{})
-    |> Enum.sort_by(fn {k, _v} -> String.to_integer(k) end)
+    case params["links"] do
+      %{} = rows -> rows
+      _ -> %{}
+    end
+    |> Enum.flat_map(fn
+      {i, %{} = link} ->
+        case Integer.parse(i) do
+          {i, ""} -> [{i, link}]
+          _ -> []
+        end
+
+      _ ->
+        []
+    end)
+    |> Enum.sort_by(&elem(&1, 0))
     |> Enum.map(fn {_i, link} ->
-      %{name: String.trim(link["name"] || ""), url: String.trim(link["url"] || "")}
+      %{name: String.trim(to_string(link["name"] || "")), url: String.trim(to_string(link["url"] || ""))}
     end)
     |> then(fn links ->
       if opts[:keep_empty], do: links, else: Enum.reject(links, &(&1.name == "" and &1.url == ""))

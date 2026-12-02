@@ -9,6 +9,8 @@ RadioGroupHooks.RadioGroup = {
 		this.sync = this.sync.bind(this);
 
 		this.onKeydown = (e) => {
+			// Alt+Arrow is Back and Forward on some systems: leave modified keys to the browser
+			if (e.altKey || e.ctrlKey || e.metaKey) return;
 			const radios = this.radios();
 			const current = radios.indexOf(e.target.closest('[role="radio"]'));
 			if (current < 0) return;

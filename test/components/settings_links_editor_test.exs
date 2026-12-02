@@ -11,11 +11,10 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
   use Bonfire.Common.Settings
 
-  doctest Bonfire.UI.Common.GuestBoardLive
-
   @url "/settings/instance/about"
   @keys [:ui, :theme, :instance_welcome, :links]
   @form ~s(form[phx-submit="save_links"])
+  @editor "#instance_welcome_links_editor"
 
   @seed_links [
     %{name: "Forum", url: "https://forum.example.com"},
@@ -54,8 +53,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
       # whatever rows the instance shows now (its config defaults may be merged in), remove them all, then add two
       remove_all_rows(view)
-      view |> element("button", "Add link") |> render_click()
-      view |> element("button", "Add link") |> render_click()
+      add_row(view)
+      add_row(view)
 
       view
       |> form(@form, %{
@@ -70,6 +69,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     end
   end
 
+  defp add_row(view), do: view |> element("#{@editor} [data-role=add_link]") |> render_click()
+
   defp remove_all_rows(view) do
     if has_element?(view, ~s(button[phx-value-index="0"])) do
       view |> element(~s(button[phx-value-index="0"])) |> render_click()
@@ -81,10 +82,63 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     test "all seeded links are shown in the editor", %{conn: conn} do
       {:ok, view, _html} = live(conn, @url)
 
-      html = render(view)
-      assert html =~ "Forum"
-      assert html =~ "Chat"
-      assert html =~ "Docs"
+      # the config default has a Forum and a Chat of its own: check the seed's rows, and only those
+      for {link, i} <- Enum.with_index(@seed_links) do
+        assert has_element?(view, "#{@editor}-name-#{i}[value='#{link.name}']")
+        assert has_element?(view, "#{@editor}-url-#{i}[value='#{link.url}']")
+      end
+
+      refute has_element?(view, "#{@editor}-row-3")
+    end
+  end
+
+  describe "editing rows" do
+    test "adding a row keeps what was typed in the others", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @url)
+
+      view
+      |> form(@form, %{"links" => %{"0" => %{"name" => "Forum, renamed", "url" => "https://forum.example.com"}}})
+      |> render_change()
+
+      add_row(view)
+
+      assert has_element?(view, "#{@editor}-name-0[value='Forum, renamed']")
+      assert has_element?(view, "#{@editor}-row-3")
+    end
+
+    test "a link without a label isn't saved", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @url)
+
+      view
+      |> form(@form, %{"links" => %{"0" => %{"name" => "", "url" => "https://forum.example.com"}}})
+      |> render_submit()
+
+      assert render(view) =~ "Every link needs a label"
+      assert names(stored_links()) == ["Forum", "Chat", "Docs"]
+    end
+
+    test "addresses that would leave the instance or run script are refused", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @url)
+
+      for bad <- ["javascript:alert(1)", "//evil.example", "/\\evil.example"] do
+        view
+        |> form(@form, %{"links" => %{"0" => %{"name" => "Bad", "url" => bad}}})
+        |> render_submit()
+
+        assert render(view) =~ "A link must go to an address"
+      end
+
+      assert names(stored_links()) == ["Forum", "Chat", "Docs"]
+    end
+
+    test "a hand-made event with rows it doesn't expect is ignored, not a crash", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @url)
+
+      view
+      |> element(@form)
+      |> render_change(%{"links" => %{"x" => %{"name" => "No index"}, "1" => "not a row"}})
+
+      assert has_element?(view, @editor)
     end
   end
 
@@ -93,15 +147,14 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
       {:ok, view, _html} = live(conn, @url)
 
       view
-      |> element(~s(button[phx-value-index="0"]))
+      |> element(~s(#{@editor} button[phx-value-index="0"]))
       |> render_click()
 
       view
       |> form(@form)
       |> render_submit()
 
-      links = stored_links()
-      assert names(links) == ["Chat", "Docs"]
+      assert names(stored_links()) == ["Chat", "Docs"]
     end
 
     test "deleting MULTIPLE rows then saving once removes all of them", %{conn: conn} do
@@ -122,39 +175,13 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     test "removing the LAST remaining row and saving persists an empty list", %{conn: conn} do
       {:ok, view, _html} = live(conn, @url)
 
-      # remove all three rows
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
+      remove_all_rows(view)
 
       view
       |> form(@form)
       |> render_submit()
 
       assert stored_links() == []
-    end
-  end
-
-  describe "add + remove then save" do
-    test "adding a row, removing an existing one, then saving keeps only the new row",
-         %{conn: conn} do
-      {:ok, view, _html} = live(conn, @url)
-
-      # remove all three seeded rows
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
-      view |> element(~s(button[phx-value-index="0"])) |> render_click()
-
-      # add a fresh empty row and fill it via the submit params
-      view |> element(~s(button[phx-click="add_link"])) |> render_click()
-
-      view
-      |> form(@form, %{
-        "links" => %{"0" => %{"name" => "New", "url" => "https://new.example.com"}}
-      })
-      |> render_submit()
-
-      assert names(stored_links()) == ["New"]
     end
   end
 end
