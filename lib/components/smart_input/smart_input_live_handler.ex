@@ -479,6 +479,22 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         (selected_component && primary_smart_input_type(selected_component)) ||
         e(opts, :create_object_type, nil)
 
+    # switching to another type starts from that type's defaults: the person's default boundary (a type with a policy dropdown derives its own default from it, see `SmartInputModule.smart_input_policy/3`) and no policy choice carried over from the previous type
+    type_switched? =
+      not is_nil(selected_component) and
+        to_string(resolved_create_object_type) !=
+          to_string(e(existing_opts, :create_object_type, nil))
+
+    opts =
+      if type_switched?,
+        do: Map.merge(opts, %{type_policy_choice: nil, type_policy_membership: nil}),
+        else: opts
+
+    final_to_boundaries =
+      if type_switched? and is_nil(final_to_boundaries),
+        do: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+        else: final_to_boundaries
+
     # store create_object_type INSIDE smart_input_opts too, since the composer
     # templates resolve per-type UI (title/summary/cw/handler) from
     # `@smart_input_opts.create_object_type`
@@ -592,6 +608,24 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       )
     else
       _ -> {:noreply, assign_error(socket, l("This audience is not available in this group."))}
+    end
+  end
+
+  # a choice in the policy dropdown of the composer's type, or in its boundary modal section: the type's module says what it sets (see `SmartInputModule.smart_input_policy_choose/3`)
+  def handle_event("select_type_policy", params, socket) do
+    opts = e(assigns(socket), :smart_input_opts, %{})
+
+    with module when not is_nil(module) <- type_policy_module(e(opts, :create_object_type, nil)),
+         {:ok, to_boundaries, opts_to_set} <-
+           module.smart_input_policy_choose(params, opts, assigns(socket)) do
+      set_smart_input_opts(socket, opts_to_set)
+
+      case to_boundaries do
+        [{slug, label} | _] -> replace_boundary(socket, to_string(slug), label)
+        _ -> {:noreply, socket}
+      end
+    else
+      _ -> {:noreply, assign_error(socket, l("This choice is not available."))}
     end
   end
 
@@ -1740,6 +1774,19 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
   defp component_by_type(_) do
     nil
+  end
+
+  @doc "The module of a create-object type that declares a policy dropdown (`SmartInputModule.smart_input_policy/3`), or nil."
+  def type_policy_module(type) do
+    type = if is_binary(type) and type != "", do: maybe_to_atom(type), else: type
+
+    with module when is_atom(module) and not is_nil(module) <- component_by_type(type),
+         true <-
+           Code.ensure_loaded?(module) and function_exported?(module, :smart_input_policy, 3) do
+      module
+    else
+      _ -> nil
+    end
   end
 
   defp components_by_type(create_object_types) when is_list(create_object_types) do

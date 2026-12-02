@@ -289,7 +289,8 @@ defmodule Bonfire.UI.Common.Widgets do
     attrs =
       for {key, value} <- [widget: id] ++ opts,
           value not in [nil, ""],
-          do: ~s( data-#{key}="#{value |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()}")
+          do:
+            ~s( data-#{key}="#{value |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()}")
 
     ~s(<script src="#{base_url}/js/widget_embed.js"#{attrs} async></script>)
   end

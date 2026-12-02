@@ -353,6 +353,25 @@ defmodule Bonfire.UI.Common.SmartInputLive do
       :event_target
     ])
     |> Map.put(:replying, replying?(assigns))
+    |> Map.put(:type_policy, type_policy(assigns))
+  end
+
+  @doc "The policy dropdown the composer's create-object type declares (`SmartInputModule.smart_input_policy/3`), or nil. Not for replies or messages, nor in a group or topic, which have their own audience choices."
+  def type_policy(assigns) do
+    smart_input_opts = e(assigns, :smart_input_opts, nil) || %{}
+
+    with false <- replying?(assigns),
+         false <- group_context?(e(assigns, :context_group, nil)),
+         module when not is_nil(module) <-
+           LiveHandler.type_policy_module(e(smart_input_opts, :create_object_type, nil)) do
+      module.smart_input_policy(
+        smart_input_opts,
+        e(assigns, :to_boundaries, nil),
+        e(assigns, :__context__, nil)
+      )
+    else
+      _ -> nil
+    end
   end
 
   @doc """

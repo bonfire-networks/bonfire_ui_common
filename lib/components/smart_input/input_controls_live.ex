@@ -62,7 +62,16 @@ defmodule Bonfire.UI.Common.InputControlsLive do
 
     in_group? = Bonfire.UI.Common.SmartInputLive.group_context?(assigns[:context_group])
 
+    # a type with its own policy dropdown holds the boundary that dropdown shows, and posts its extra fields
+    type_policy = e(assigns[:composer_policy], :type_policy, nil)
+
+    assigns =
+      if type_policy,
+        do: Map.put(assigns, :to_boundaries, type_policy.to_boundaries),
+        else: assigns
+
     assigns
+    |> assign(:type_policy_fields, e(type_policy, :fields, %{}))
     # in a group the title is recommended rather than optional: without one, threadiverse servers (Mbin, Lemmy) list the post as a short post rather than a thread, and a title added later won't change that there
     |> assign(:title_placeholder, if(in_group?, do: l("Recommended"), else: l("Optional")))
     |> assign(

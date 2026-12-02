@@ -17,4 +17,7 @@ defmodule Bonfire.UI.Common.ComposerPolicyControlsLive do
   prop context_id, :any, default: nil
   prop context_group, :any, default: nil
   prop event_target, :any, default: nil
+
+  @doc "The policy dropdown of the composer's type (`SmartInputModule.smart_input_policy/3`), in place of the personal visibility picker."
+  prop type_policy, :any, default: nil
 end

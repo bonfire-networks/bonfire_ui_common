@@ -395,6 +395,8 @@
           value={e(@smart_input_opts, :create_object_type, nil)}
         />
 
+        <input :for={{name, value} <- @type_policy_fields} type="hidden" name={name} value={value}>
+
         <StatelessComponent
           module={maybe_component(Bonfire.UI.Boundaries.BoundariesSelectionLive, @__context__)}
           to_boundaries={@to_boundaries}

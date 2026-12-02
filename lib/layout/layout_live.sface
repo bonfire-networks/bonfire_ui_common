@@ -202,7 +202,10 @@
                   />
                   {!-- nav widgets load data: sketched, the groups list still varies --}
                   <ul class="menu p-0 w-full gap-0 px-0 nav-gutter mt-2">
-                    <li :for={width <- ["w-24", "w-20", "w-16", "w-24", "w-20", "w-16"]} class="m-0 p-0 justify-end !block">
+                    <li
+                      :for={width <- ["w-24", "w-20", "w-16", "w-24", "w-20", "w-16"]}
+                      class="m-0 p-0 justify-end !block"
+                    >
                       <div class="nav-row">
                         <div class="nav-icon"><div class="skeleton size-5 rounded" /></div>
                         <div class={"skeleton h-4 rounded", width} />
@@ -224,7 +227,8 @@
                 "selected_tab" => @selected_tab,
                 "context" => %{
                   sticky: true,
-                  current_view: @__context__[:current_view], # so the nav skips its rows on settings from mount
+                  # so the nav skips its rows on settings from mount
+                  current_view: @__context__[:current_view],
                   current_url: current_url(@__context__),
                   initial_parent_pid: self(),
                   csrf_token: @csrf_token,

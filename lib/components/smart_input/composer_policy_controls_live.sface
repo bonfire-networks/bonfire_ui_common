@@ -80,6 +80,29 @@
         icon_only={SmartInputLive.topic_context?(@context_group)}
         event_target={@event_target}
       />
+    {#elseif @type_policy}
+      <Bonfire.UI.Common.PolicyDropdownLive
+        id="composer_type_policy"
+        label={@type_policy.label}
+        icon={@type_policy.icon}
+        selected_label={@type_policy.selected_label}
+        description={@type_policy.description}
+        options={@type_policy.options}
+        event="Bonfire.UI.Common.SmartInput:select_type_policy"
+        option_attr="data-type-policy"
+        event_target={@event_target}
+      />
+      {!-- the modal with the type's own section and the per-action rules (level 2) --}
+      <StatelessComponent
+        module={maybe_component(Bonfire.UI.Boundaries.CustomBoundaryButtonLive, @__context__)}
+        boundary_preset={@boundary_preset}
+        to_circles={@to_circles}
+        exclude_circles={@exclude_circles}
+        to_boundaries={@type_policy.to_boundaries}
+        verb_permissions={@verb_permissions}
+        setting_boundaries={:create_object}
+        type_policy={@type_policy}
+      />
     {#else}
       <StatelessComponent
         module={maybe_component(Bonfire.UI.Boundaries.SetBoundariesButtonLive, @__context__)}
