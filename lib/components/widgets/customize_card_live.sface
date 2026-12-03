@@ -62,13 +62,7 @@
         keys={[:ui, :theme, :accent]}
         name={l("Accent")}
         description={l("Buttons, links and highlights")}
-        options={[
-          {"blue", l("Blue")},
-          {"ember", l("Ember")},
-          {"moss", l("Moss")},
-          {"plum", l("Plum")},
-          {"ink", l("Ink")}
-        ]}
+        options={Bonfire.UI.Common.ThemeHelper.accent_options()}
         scope={@scope}
       />
     </form>

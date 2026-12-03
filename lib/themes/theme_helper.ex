@@ -9,6 +9,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
 
   @ui_presets ~w(stream typographic)
   @default_ui_preset "stream"
+  # also the values of the `[:ui, :theme, :accent]` declaration in `accent/1`, which can't name this attribute (a declaration is evaluated outside the module): change both
   @accents ~w(blue ember moss plum ink)
 
   @doc """
@@ -64,6 +65,15 @@ defmodule Bonfire.UI.Common.ThemeHelper do
 
   @doc "The accent colours a member can lay over any theme, in swatch order. Each is defined for light and dark in `assets/css/app.css` (`[data-accent]`)."
   def accents, do: @accents
+
+  @doc "The accents as a picker's options, `{value, label}`, in swatch order (Customize and the site design Studio)."
+  def accent_options, do: Enum.map(@accents, &{&1, accent_label(&1)})
+
+  defp accent_label("blue"), do: l("Blue")
+  defp accent_label("ember"), do: l("Ember")
+  defp accent_label("moss"), do: l("Moss")
+  defp accent_label("plum"), do: l("Plum")
+  defp accent_label("ink"), do: l("Ink")
 
   @doc """
   The scope's accent colour (`[:ui, :theme, :accent]`), falling back through user, account and instance settings, or `nil` for the theme's own primary. Unknown values read as `nil`.
