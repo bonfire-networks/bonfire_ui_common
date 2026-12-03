@@ -13,7 +13,8 @@ defmodule Bonfire.UI.Common.SettingsUnreadableRowTest do
 
   setup do
     me = fake_user!(fake_account!())
-    {:ok, _} = Settings.put([:ui, :font_family], "serif", current_user: me)
+    # an undeclared key, so any value is stored as it is (a declared key is checked against its type)
+    {:ok, _} = Settings.put([:ui, :unreadable_row_probe], "serif", current_user: me)
     me = Bonfire.Me.Users.get_current(me.id)
     {:ok, _} = Settings.put([:ui, :language], "en", current_user: me)
     %{me: Bonfire.Me.Users.get_current(me.id)}
@@ -74,7 +75,7 @@ defmodule Bonfire.UI.Common.SettingsUnreadableRowTest do
     refute Map.has_key?(loaded, "bad") or Map.has_key?(loaded, :bad),
            "the unreadable part is dropped, got #{inspect(loaded)}"
 
-    assert loaded.bonfire.ui.font_family == "serif"
+    assert loaded.bonfire.ui.unreadable_row_probe == "serif"
   end
 
   test "saving one setting keeps the other keys of an unreadable row", %{me: me} do
@@ -103,7 +104,7 @@ defmodule Bonfire.UI.Common.SettingsUnreadableRowTest do
        %{me: me} do
     me = merge_into_row(me, ~s({"Bonfire.NotLoaded": {"some_setting": "kept"}}))
 
-    assert Settings.get([:ui, :font_family], nil, current_user: me) == "serif"
+    assert Settings.get([:ui, :unreadable_row_probe], nil, current_user: me) == "serif"
 
     {:ok, _} = Settings.put([:ui, :language], "fr", current_user: me)
     me = Bonfire.Me.Users.get_current(me.id)
@@ -111,6 +112,6 @@ defmodule Bonfire.UI.Common.SettingsUnreadableRowTest do
     raw = raw_json(me)
     assert raw =~ "Bonfire.NotLoaded" and raw =~ "kept", "the unknown key is still there: #{raw}"
     assert raw =~ "serif" and raw =~ "fr"
-    assert Settings.get([:ui, :font_family], nil, current_user: me) == "serif"
+    assert Settings.get([:ui, :unreadable_row_probe], nil, current_user: me) == "serif"
   end
 end

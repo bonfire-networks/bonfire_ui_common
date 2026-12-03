@@ -40,7 +40,21 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       inline_links?: layout != "minimal" and links != [],
       announcement: if(assigns.page == :home, do: announcement()),
       banner: banner_image(),
-      icon: if(layout != "masthead", do: Config.get([:ui, :theme, :instance_icon], nil))
+      icon:
+        if(layout != "masthead",
+          do:
+            Config.declare_and_get(
+              [
+                category: :branding,
+                name: l("Icon"),
+                description: l("A small square image for the instance, shown by its name."),
+                scopes: [:instance],
+                type: :image
+              ],
+              [:ui, :theme, :instance_icon],
+              nil
+            )
+        )
     )
     |> render_sface()
   end
@@ -62,12 +76,33 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
 
   @doc "The configured instance name, falling back to the app name (same fallback as `LogoLive`)."
   def instance_name do
-    Config.get([:ui, :theme, :instance_name], nil) || Bonfire.Application.name_and_flavour()
+    Config.declare_and_get(
+      [
+        category: :branding,
+        name: l("Name"),
+        description: l("The instance's name, shown to visitors and to other instances."),
+        scopes: [:instance],
+        type: :string
+      ],
+      [:ui, :theme, :instance_name],
+      nil
+    ) || Bonfire.Application.name_and_flavour()
   end
 
   @doc "The corners the instance picked for the pages visitors see (`sharp`, `soft` or `round`), if any; `soft` is the theme's own (see `#guest-board[data-corners]` in app.css)."
   def corners do
-    case Config.get([:ui, :theme, :guest_corners], nil) do
+    # as text: see `header_layout/0`
+    case Config.declare_and_get(
+           [
+             category: :branding,
+             name: l("Corners"),
+             description: l("How rounded the corners of the pages visitors see are."),
+             scopes: [:instance],
+             type: {:enum, ~w(sharp soft round)}
+           ],
+           [:ui, :theme, :guest_corners],
+           nil
+         ) do
       nil -> nil
       corners -> to_string(corners)
     end
@@ -75,16 +110,53 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
 
   @doc "The instance's announcement for visitors, if it set one and left it switched on."
   def announcement do
-    text = announcement_on?() && Config.get([:ui, :theme, :guest_announcement], nil)
+    text =
+      announcement_on?() &&
+        Config.declare_and_get(
+          [
+            category: :branding,
+            name: l("Announcement"),
+            description: l("A line shown to visitors above the guest Home."),
+            scopes: [:instance],
+            type: :text
+          ],
+          [:ui, :theme, :guest_announcement],
+          nil
+        )
+
     if is_binary(text) and not Bonfire.Common.Text.blank?(text), do: text
   end
 
   @doc "Whether the announcement is switched on (`[:ui, :theme, :guest_announcement_on]`); on unless switched off, so a line set before the switch existed still shows."
   def announcement_on?,
-    do: Types.maybe_to_boolean(Config.get([:ui, :theme, :guest_announcement_on], true)) != false
+    do:
+      Types.maybe_to_boolean(
+        Config.declare_and_get(
+          [
+            category: :branding,
+            name: l("Show the announcement"),
+            scopes: [:instance],
+            type: :boolean
+          ],
+          [:ui, :theme, :guest_announcement_on],
+          true
+        )
+      ) != false
 
   @doc "The configured instance banner image, if any."
-  def banner_image, do: Config.get([:ui, :theme, :instance_image], nil)
+  def banner_image,
+    do:
+      Config.declare_and_get(
+        [
+          category: :branding,
+          name: l("Banner"),
+          description: l("A wide image at the top of the pages visitors see."),
+          scopes: [:instance],
+          type: :image
+        ],
+        [:ui, :theme, :instance_image],
+        nil
+      )
 
   @doc "Whether guests may browse the people directory (same check as `GuestHeaderLive`)."
   def show_people?(context) do
@@ -108,15 +180,33 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   The header's layout, as the instance picked it in the site design Studio (`[:ui, :theme, :guest_header]`): `"logo_left"`, `"masthead"`, or `"minimal"` (the default: name, actions and the ☰ menu).
   """
   def header_layout do
-    # as text: a saved value comes back as an atom when one of that name exists (`Settings.set/2` turns values into existing atoms)
-    case to_string(Config.get([:ui, :theme, :guest_header], nil)) do
+    # as text: the key is declared as a text enum, so a save stores the text, but a value set in config, or saved before the declaration (when `Settings.set/2` turned values into existing atoms), can be an atom
+    case to_string(
+           Config.declare_and_get(
+             [
+               category: :branding,
+               name: l("Header layout"),
+               description: l("How the header of the pages visitors see is laid out."),
+               scopes: [:instance],
+               type: {:enum, ~w(minimal logo_left masthead)}
+             ],
+             [:ui, :theme, :guest_header],
+             nil
+           )
+         ) do
       layout when layout in ["logo_left", "masthead"] -> layout
       _ -> "minimal"
     end
   end
 
-  @doc "How many links the instance can put in its header, as the links editors allow (the site design Studio's Header tab and the instance's About tab)."
-  def max_header_links, do: 6
+  @doc "How many links the instance can put in its header, as the links editors allow (the site design Studio's Header tab and the instance's About tab): the `max:` that `community_links/0` declares, which every save of the links is checked against."
+  def max_header_links,
+    do:
+      Bonfire.Common.ConfigSettingsRegistry.declaration(
+        Config.keys_tree([:ui, :theme, :instance_welcome, :links])
+      )[:max] ||
+        # the registry is built from a scan of modules on first use: 6 if it holds no declaration for the key
+        6
 
   @doc "The instance's links for the header (its community links): only safe addresses (`Bonfire.Common.URIs.safe_link?/1`, since links stored before that check, or set in config, never went through it), and no link to the people directory when visitors can't see it, as `nav_items/1` does."
   def header_links(context) do
@@ -130,7 +220,18 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
 
   @doc "The instance's configured community links, as `{name, url}` tuples."
   def community_links do
-    Config.get([:ui, :theme, :instance_welcome, :links], [])
+    Config.declare_and_get(
+      [
+        category: :branding,
+        name: l("Header links"),
+        description: l("The instance's own links, in the header of the pages visitors see."),
+        scopes: [:instance],
+        type: {:list, :link},
+        max: 6
+      ],
+      [:ui, :theme, :instance_welcome, :links],
+      []
+    )
     |> Bonfire.UI.Common.WidgetCommunityLinksLive.localised_links()
   end
 

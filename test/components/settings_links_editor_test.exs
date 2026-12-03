@@ -48,10 +48,23 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
       # cleared first: on top of the seed's list a keyword would be appended, not stored as an object
       Settings.delete(@keys, scope: :instance, skip_boundary_check: true)
 
-      Settings.put(@keys, ["Old link": "https://old.example"],
-        scope: :instance,
-        skip_boundary_check: true
+      # stored before the key was declared as a list of links (`GuestBoardLive.community_links/0`), which now refuses this shape: written with the declaration left out of the registry, as `Bonfire.Common.SettingsDeclaredWriteTest` does
+      registry = Bonfire.Common.ConfigSettingsRegistry
+      declared = registry.cached_data()
+      on_exit(fn -> :persistent_term.put(registry, declared) end)
+
+      :persistent_term.put(
+        registry,
+        update_in(declared, [:declared, :exact], &Map.delete(&1, Bonfire.Common.Config.keys_tree(@keys)))
       )
+
+      {:ok, _} =
+        Settings.put(@keys, ["Old link": "https://old.example"],
+          scope: :instance,
+          skip_boundary_check: true
+        )
+
+      :persistent_term.put(registry, declared)
 
       {:ok, view, _html} = live(conn, @url)
 
@@ -119,7 +132,7 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
       |> form(@form, %{"links" => %{"0" => %{"name" => "", "url" => "https://forum.example.com"}}})
       |> render_submit()
 
-      assert render(view) =~ "Every link needs a label"
+      assert render(view) =~ "every link needs a label"
       assert names(stored_links()) == ["Forum", "Chat", "Docs"]
     end
 
@@ -131,7 +144,7 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
         |> form(@form, %{"links" => %{"0" => %{"name" => "Bad", "url" => bad}}})
         |> render_submit()
 
-        assert render(view) =~ "A link must go to an address"
+        assert render(view) =~ "a link must go to an address"
       end
 
       assert names(stored_links()) == ["Forum", "Chat", "Docs"]

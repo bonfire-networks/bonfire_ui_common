@@ -35,7 +35,17 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
 
   @doc "The heading above the guest log in / sign up actions: the instance's tagline, or \"Welcome to <app name>\" when it has none, as `Bonfire.UI.Me.AboutIntroLive` shows on the guest Home."
   def tagline do
-    case Config.get([:ui, :theme, :instance_tagline], nil) do
+    case Config.declare_and_get(
+           [
+             category: :branding,
+             name: l("Headline"),
+             description: l("A short line about the instance, shown to visitors under its name."),
+             scopes: [:instance],
+             type: :string
+           ],
+           [:ui, :theme, :instance_tagline],
+           nil
+         ) do
       tagline when is_binary(tagline) and tagline != "" -> tagline
       _ -> l("Welcome to %{name}", name: Bonfire.Application.name_and_flavour())
     end

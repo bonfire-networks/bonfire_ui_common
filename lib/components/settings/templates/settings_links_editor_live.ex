@@ -2,7 +2,7 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
   @moduledoc """
   Edits a list of links (`[%{name, url}]`) saved under `keys`, eg. the instance's community links.
 
-  Each link is a label and an address: a web address (`https://…`) or a page of this instance (`/about`). Only those two kinds of address are saved (`Bonfire.Common.URIs.safe_link?/1`): whatever is typed here becomes a link on guest pages. With `max`, no more links than that can be added or saved (the site design Studio's Header tab uses 6).
+  Each link is a label and an address: a web address (`https://…`) or a page of this instance (`/about`). What is saved is checked by the type the key is declared with (eg. `{:list, :link}` with `max: 6` for the community links, `Bonfire.UI.Common.GuestBoardLive.community_links/0`): a link without a label, to any other kind of address (`Bonfire.Common.URIs.safe_link?/1`), or past the declared limit refuses the save, and its message shows as an error. With `max`, no more rows than that can be added (the site design Studio's Header tab uses the declared 6).
 
   After a save it pushes `site_studio:reload` for the Studio's preview, and assigns `unpublished: true` on the page (`{:assign, …}`, handled by `Bonfire.UI.Common.LiveHandlers`).
   """
@@ -60,45 +60,13 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
     {:noreply, assign(socket, links: links_from(params, keep_empty: true))}
   end
 
+  # rows left blank are dropped; the rest are checked by the key's declared type when saved (a list type also replaces what is stored rather than merging into it)
   def handle_event("save_links", params, socket) do
     links = links_from(params)
-    max = socket.assigns.max
 
-    cond do
-      Enum.any?(links, &(&1.name == "")) ->
-        {:noreply,
-         socket
-         |> assign(links: links)
-         |> assign_flash(:error, l("Every link needs a label"))}
-
-      not Enum.all?(links, &Bonfire.Common.URIs.safe_link?(&1.url)) ->
-        {:noreply,
-         socket
-         |> assign(links: links)
-         |> assign_flash(
-           :error,
-           l(
-             "A link must go to an address starting with http(s):// or to a page here, like /about"
-           )
-         )}
-
-      max && length(links) > max ->
-        {:noreply,
-         socket
-         |> assign(links: links)
-         |> assign_flash(:error, l("Up to %{max} links", max: max))}
-
-      true ->
-        save(socket, links)
-    end
-  end
-
-  defp save(socket, links) do
-    # `replace: true`: links stored in the config's own shape (a name → address object) would otherwise win the merge over the new list
     case Bonfire.Common.Settings.put(socket.assigns.keys, links,
            scope: socket.assigns.scope,
-           socket: socket,
-           replace: true
+           socket: socket
          ) do
       {:ok, _} ->
         send(self(), {:assign, unpublished: true})
@@ -109,8 +77,11 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
          |> Phoenix.LiveView.push_event("site_studio:reload", %{})
          |> assign_flash(:info, l("Links saved"))}
 
+      {:error, message} when is_binary(message) ->
+        {:noreply, socket |> assign(links: links) |> assign_flash(:error, message)}
+
       _error ->
-        {:noreply, assign_flash(socket, :error, l("Could not save links"))}
+        {:noreply, socket |> assign(links: links) |> assign_flash(:error, l("Could not save links"))}
     end
   end
 

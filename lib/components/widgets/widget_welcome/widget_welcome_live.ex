@@ -35,7 +35,17 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
 
   @doc "The welcome title and text, or `nil` when the instance has written no text."
   def welcome do
-    case Config.get([:ui, :theme, :instance_welcome, :description], nil) do
+    case Config.declare_and_get(
+           [
+             category: :branding,
+             name: l("Welcome text"),
+             description: l("What visitors read about the instance on the guest Home and About."),
+             scopes: [:instance],
+             type: :markdown
+           ],
+           [:ui, :theme, :instance_welcome, :description],
+           nil
+         ) do
       text when is_binary(text) and text != "" ->
         %{title: Config.get([:ui, :theme, :instance_welcome, :title], nil), text: text}
 

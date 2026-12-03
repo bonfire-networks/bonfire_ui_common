@@ -4,6 +4,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   Uses the new OKLCH color format and updated CSS variable naming scheme.
   """
   use Bonfire.Common.Settings
+  use Bonfire.Common.Localise
   import Bonfire.Common.Utils, only: [current_user: 1, current_account: 1]
 
   @ui_presets ~w(stream typographic)
@@ -72,7 +73,18 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   def accent(assigns) do
     context = current_user(assigns) || current_account(assigns) || Map.get(assigns, :conn)
 
-    Settings.get([:ui, :theme, :accent], nil, context)
+    Settings.declare_and_get(
+      [
+        category: :appearance,
+        name: l("Accent"),
+        description: l("The colour laid over the theme, for links and buttons."),
+        scopes: [:user, :instance],
+        type: {:enum, ~w(blue ember moss plum ink)}
+      ],
+      [:ui, :theme, :accent],
+      nil,
+      context
+    )
     |> normalize_accent()
   end
 
@@ -368,7 +380,19 @@ defmodule Bonfire.UI.Common.ThemeHelper do
     # push paths doesn't crash — it simply has no `:conn` key.
     context = current_user(assigns) || Map.get(assigns, :conn)
 
-    preferred = Settings.get([:ui, :theme, :preferred], :system, context)
+    preferred =
+      Settings.declare_and_get(
+        [
+          category: :appearance,
+          name: l("Appearance"),
+          description: l("Light, dark, following the device, or custom colours."),
+          scopes: [:user, :instance],
+          type: {:enum, [:system, :light, :dark, :custom]}
+        ],
+        [:ui, :theme, :preferred],
+        :system,
+        context
+      )
     themes_light = Settings.get([:ui, :themes_light], ["light"], context) |> List.wrap()
     themes_dark = Settings.get([:ui, :themes_dark], ["dark"], context) |> List.wrap()
     # a name is kept if either mode lists it (eg. a flavour using its one light theme as dark too)

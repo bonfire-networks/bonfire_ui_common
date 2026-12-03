@@ -1,5 +1,6 @@
 defmodule Bonfire.UI.Common.FontHelper do
   use Bonfire.Common.Settings
+  use Bonfire.Common.Localise
   alias Bonfire.Common.Text
 
   @default_font "Inter (Latin Languages)"
@@ -13,7 +14,17 @@ defmodule Bonfire.UI.Common.FontHelper do
   CSS variable) and the static path to the font's CSS file (with digest, when applicable).
   """
   def font_for(context) do
-    Settings.get([:ui, :font_family], @default_font, context)
+    Settings.declare_and_get(
+      [
+        category: :appearance,
+        name: l("Typeface"),
+        scopes: [:user, :instance],
+        type: {:enum_from, [:ui, :font_families]}
+      ],
+      [:ui, :font_family],
+      @default_font,
+      context
+    )
     |> resolve()
   end
 

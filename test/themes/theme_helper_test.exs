@@ -530,10 +530,21 @@ defmodule Bonfire.UI.Common.ThemeHelperTest do
     test "reads an unknown accent as none" do
       user = fake_user!()
 
-      assert {:ok, %{__context__: %{current_user: user}}} =
-               Settings.put([:ui, :theme, :accent], "neon", current_user: user, scope: :user)
+      # set in config: a save of an unknown accent is refused by the key's declared type, but config (and values saved before the declaration) can still hold one
+      original = Bonfire.Common.Config.get([:ui, :theme, :accent])
+      on_exit(fn -> Bonfire.Common.Config.put([:ui, :theme, :accent], original) end)
+      Bonfire.Common.Config.put([:ui, :theme, :accent], "neon")
 
       assert ThemeHelper.accent(%{current_user: user}) == nil
+    end
+
+    test "a save of an unknown accent is refused" do
+      user = fake_user!()
+
+      assert {:error, message} =
+               Settings.put([:ui, :theme, :accent], "neon", current_user: user, scope: :user)
+
+      assert message =~ "Accent"
     end
   end
 end

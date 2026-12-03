@@ -18,12 +18,13 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
     %{me: me, other: other, view: view, account: account}
   end
 
+  # an undeclared key, so any value reaches the store: a declared one (eg. `[:ui, :font_family]`) would refuse these values by its type before the checks tested here
   defp stored(me),
-    do: Settings.get([:ui, :font_family], nil, current_user: Bonfire.Me.Users.get_current(me.id))
+    do: Settings.get([:ui, :forged_values_probe], nil, current_user: Bonfire.Me.Users.get_current(me.id))
 
   # the forged value may crash the page when it is rendered after saving: only what was stored matters
   defp send_setting(view, event, value, extra \\ %{}) do
-    render_hook(view, event, Map.merge(%{"ui" => %{"font_family" => value}}, extra))
+    render_hook(view, event, Map.merge(%{"ui" => %{"forged_values_probe" => value}}, extra))
   catch
     :exit, _ -> :ok
   end
@@ -35,7 +36,7 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
         from(s in Bonfire.Data.Identity.Settings, where: s.id == ^me.id, select: s.json)
       )
 
-    {:ok, get_in(json || %{}, [:bonfire, :ui, :font_family])}
+    {:ok, get_in(json || %{}, [:bonfire, :ui, :forged_values_probe])}
   rescue
     e -> {:error, e}
   end
@@ -46,7 +47,7 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
         from(s in Bonfire.Data.Identity.Settings, where: s.id == ^id, select: s.json)
       )
 
-    {:ok, get_in(json || %{}, [:bonfire, :ui, :font_family])}
+    {:ok, get_in(json || %{}, [:bonfire, :ui, :forged_values_probe])}
   end
 
   defp raw_json(me) do
@@ -207,11 +208,11 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
         {:ok, view, _html} = live(conn(user: admin, account: account), "/feed/my")
 
         # instance settings also live in the app config, which outlives the test
-        on_exit(fn -> Bonfire.Common.Config.put([:ui, :font_family], nil) end)
+        on_exit(fn -> Bonfire.Common.Config.put([:ui, :forged_values_probe], nil) end)
 
         send_setting(view, unquote(event), "Instance Sans", %{"scope" => "instance"})
 
-        assert Settings.get([:ui, :font_family], nil, scope: :instance) == "Instance Sans"
+        assert Settings.get([:ui, :forged_values_probe], nil, scope: :instance) == "Instance Sans"
         assert {:ok, nil} = load(admin)
       end
 
@@ -282,7 +283,7 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
         group = Bonfire.Classify.Simulate.fake_group!(other, %{name: "Guest target"})
 
         guest_send(unquote(event), %{
-          "ui" => %{"font_family" => "Fira Sans"},
+          "ui" => %{"forged_values_probe" => "Fira Sans"},
           "scope" => group.id
         })
 
@@ -294,7 +295,7 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
       group = Bonfire.Classify.Simulate.fake_group!(other, %{name: "Server target"})
 
       try do
-        Settings.put([:ui, :font_family], "Fira Sans", scope: group)
+        Settings.put([:ui, :forged_values_probe], "Fira Sans", scope: group)
       rescue
         _ -> :refused
       end
@@ -302,7 +303,7 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
       assert {:ok, nil} = load_id(group.id)
 
       assert {:ok, _} =
-               Settings.put([:ui, :font_family], "Fira Sans",
+               Settings.put([:ui, :forged_values_probe], "Fira Sans",
                  scope: group,
                  skip_boundary_check: true
                )
