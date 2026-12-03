@@ -97,11 +97,20 @@
     <Bonfire.UI.Common.NotificationLive id={:notification} root_flash={@flash} i={2} />
   </.portal>
   {!-- As with the composer, render directly in tests because portals require JavaScript. --}
+  {!-- A plain live component, not a Surface one: the modal's state is set from elsewhere (by `ReusableModalLive.set/3`), and Surface passes every prop's default on each render of this view, which would close the modal (`show: false`) and clear what it shows whenever the composer changes --}
   {#if Bonfire.Common.Config.env() == :test}
-    <Bonfire.UI.Common.ReusableModalLive id="persistent_modal" />
+    <.live_component
+      module={Bonfire.UI.Common.ReusableModalLive}
+      id="persistent_modal"
+      __context__={@__context__}
+    />
   {#else}
     <.portal id="reusable_portal" class="relative z-max" target="body">
-      <Bonfire.UI.Common.ReusableModalLive id="persistent_modal" />
+      <.live_component
+        module={Bonfire.UI.Common.ReusableModalLive}
+        id="persistent_modal"
+        __context__={@__context__}
+      />
     </.portal>
   {/if}
   <Bonfire.UI.Common.ReusableModalLive id="media_player_modal" />

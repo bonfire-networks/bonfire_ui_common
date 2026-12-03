@@ -5,7 +5,12 @@ defmodule Bonfire.UI.Common.RawCodePathsTest do
   use Bonfire.UI.Common.ConnCase, async: false
   @moduletag :ui
 
-  @source_file "extensions/bonfire_ui_common/lib/components/extensions/raw_code_controller.ex"
+  # where the controller's source is, relative to the app: `extensions/…` in a dev checkout, `deps/…` in CI
+  defp source_file do
+    Bonfire.UI.Common.RawCodeController.__info__(:compile)[:source]
+    |> to_string()
+    |> Path.relative_to(File.cwd!())
+  end
 
   setup do
     account = fake_account!()
@@ -16,7 +21,7 @@ defmodule Bonfire.UI.Common.RawCodePathsTest do
 
   # the positive first: an admin gets an extension's source, so the refusals below mean something
   test "an admin can read an extension's source, as text", %{admin_conn: admin_conn} do
-    served = get(admin_conn, "/extensions/code/raw/" <> @source_file)
+    served = get(admin_conn, "/extensions/code/raw/" <> source_file())
 
     assert served.status == 200
     assert served.resp_body =~ "defmodule Bonfire.UI.Common.RawCodeController"
@@ -25,7 +30,7 @@ defmodule Bonfire.UI.Common.RawCodePathsTest do
   end
 
   test "a guest can't read an extension's source" do
-    served = get(conn(), "/extensions/code/raw/" <> @source_file)
+    served = get(conn(), "/extensions/code/raw/" <> source_file())
 
     refute served.status == 200
     refute served.resp_body =~ "defmodule Bonfire.UI.Common.RawCodeController"

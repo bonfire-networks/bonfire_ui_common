@@ -1293,7 +1293,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   defp encode_opts(%{} = opts) when opts != %{}, do: do_encode_opts(opts)
 
   defp encode_opts(_), do: nil
-  defp do_encode_opts(opts), do: Jason.encode!(Map.drop(opts || %{}, [:text]))
+
+  # `invite_picks` stay on the server: its entries are tuples (a circle's has three elements, which cannot be encoded)
+  defp do_encode_opts(opts), do: Jason.encode!(Map.drop(opts || %{}, [:text, :invite_picks]))
 
   # the ids picked so far: the composer's own, else those the button sends as a comma-separated `picked` (a picker tile's can be stale, since its feed's rows don't render again after a pick)
   defp picked_ids(socket, params) do

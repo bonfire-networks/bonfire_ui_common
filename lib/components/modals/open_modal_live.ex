@@ -152,6 +152,10 @@ defmodule Bonfire.UI.Common.OpenModalLive do
     )
   end
 
+  # What this opener gives the shared modal, over the modal's defaults: the modal keeps what an earlier opener put there (a slot, a component) unless this one replaces it, as a modal closed by anything but `close/1` is not reset.
+  defp open_assigns(socket),
+    do: Map.merge(Map.new(ReusableModalLive.default_assigns()), Map.new(assigns(socket)))
+
   # Default event handlers
 
   def handle_event(
@@ -176,7 +180,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
 
     # copy all of this component's assigns to the reusable modal (including slots!). Sent before
     # `hide_main` so the content ships first; the client hook already hid the page.
-    ReusableModalLive.set(assigns(socket))
+    ReusableModalLive.set(open_assigns(socket))
 
     send_self(hide_main: true)
 
@@ -192,7 +196,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
       )
 
     # copy all of this component's assigns to the reusable modal (including slots!)
-    ReusableModalLive.set(assigns(socket))
+    ReusableModalLive.set(open_assigns(socket))
 
     {:noreply, socket}
   end
