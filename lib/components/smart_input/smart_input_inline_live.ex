@@ -112,8 +112,13 @@ defmodule Bonfire.UI.Common.SmartInputInlineLive do
       if current_user = current_user(context) do
         case socket.assigns[:reply_to_id] || socket.assigns[:context_id] do
           # standalone compose (e.g. /write): authoring a top-level post, nothing to check `:reply` against
-          nil -> true
-          reply_to_id -> Bonfire.Boundaries.can?(current_user, :reply, reply_to_id)
+          nil ->
+            true
+
+          reply_to_id ->
+            maybe_apply(Bonfire.Boundaries, :can?, [current_user, :reply, reply_to_id],
+              fallback_return: false
+            )
         end
       end
 

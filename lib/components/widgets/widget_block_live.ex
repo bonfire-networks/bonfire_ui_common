@@ -92,7 +92,10 @@ defmodule Bonfire.UI.Common.WidgetBlockLive do
   def show_reset?(_event, can_reset, _context) when is_boolean(can_reset), do: can_reset
 
   def show_reset?(_event, nil, context),
-    do: Bonfire.Boundaries.can?(context, :mediate, :instance)
+    do:
+      maybe_apply(Bonfire.Boundaries, :can?, [context, :mediate, :instance],
+        fallback_return: false
+      )
 
   @doc """
   The refresh button's click: the widget's own reset event, then, for a `"Module:event"` one, a purge of the widget's embed (see `handle_event("bust_embed", ...)`). A stateful widget's event (sent to its `reset_cache_target`) is left as it is.
@@ -112,7 +115,13 @@ defmodule Bonfire.UI.Common.WidgetBlockLive do
 
   @doc "Purges the saved copies of the embed of the widget whose refresh button sent `event` (`\"Module:event\"`), for moderators only, as the button is."
   def handle_event("bust_embed", %{"event" => event}, socket) do
-    with true <- Bonfire.Boundaries.can?(socket.assigns[:__context__], :mediate, :instance),
+    with true <-
+           maybe_apply(
+             Bonfire.Boundaries,
+             :can?,
+             [socket.assigns[:__context__], :mediate, :instance],
+             fallback_return: false
+           ),
          [module, _] <- String.split(event, ":", parts: 2),
          %{id: id} <-
            Enum.find(Bonfire.UI.Common.Widgets.declared(), &(inspect(&1.module) == module)) do

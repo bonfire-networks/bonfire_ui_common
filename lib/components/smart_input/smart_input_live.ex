@@ -113,7 +113,10 @@ defmodule Bonfire.UI.Common.SmartInputLive do
         %{label: l("Group moderators only"), icon: "ph:shield-check-duotone"}
 
       {[slug], overrides} when is_binary(slug) and map_size(overrides) == 0 ->
-        Bonfire.Boundaries.Presets.dimension_meta(:default_content_visibility, slug)
+        maybe_apply(Bonfire.Boundaries.Presets, :dimension_meta, [
+          :default_content_visibility,
+          slug
+        ])
 
       _ ->
         nil
@@ -207,7 +210,10 @@ defmodule Bonfire.UI.Common.SmartInputLive do
       group_context?(context_group) ->
         group_audience_label(to_boundaries, exclude_circles, verb_permissions)
 
-      name = Bonfire.UI.Boundaries.SetBoundariesButtonLive.clone_context(to_boundaries) ->
+      name =
+          maybe_apply(Bonfire.UI.Boundaries.SetBoundariesButtonLive, :clone_context, [
+            to_boundaries
+          ]) ->
         name
 
       custom_audience?(exclude_circles, verb_permissions) ->
@@ -217,7 +223,13 @@ defmodule Bonfire.UI.Common.SmartInputLive do
         l("Specific circles")
 
       true ->
-        e(Bonfire.Boundaries.Presets.for_preset(List.last(List.wrap(to_boundaries))), :label, nil) ||
+        e(
+          maybe_apply(Bonfire.Boundaries.Presets, :for_preset, [
+            List.last(List.wrap(to_boundaries))
+          ]),
+          :label,
+          nil
+        ) ||
           l("Custom audience")
     end
   end
@@ -242,14 +254,20 @@ defmodule Bonfire.UI.Common.SmartInputLive do
       group_context?(context_group) or custom_audience?(exclude_circles, verb_permissions) ->
         group_audience_icon(to_boundaries, exclude_circles, verb_permissions)
 
-      Bonfire.UI.Boundaries.SetBoundariesButtonLive.clone_context(to_boundaries) ->
+      maybe_apply(Bonfire.UI.Boundaries.SetBoundariesButtonLive, :clone_context, [to_boundaries]) ->
         "ph:shield-check-duotone"
 
       to_circles not in [nil, []] ->
         "ph:circles-three"
 
       true ->
-        e(Bonfire.Boundaries.Presets.for_preset(List.last(List.wrap(to_boundaries))), :icon, nil) ||
+        e(
+          maybe_apply(Bonfire.Boundaries.Presets, :for_preset, [
+            List.last(List.wrap(to_boundaries))
+          ]),
+          :icon,
+          nil
+        ) ||
           "ph:gear-six-duotone"
     end
   end
@@ -278,23 +296,27 @@ defmodule Bonfire.UI.Common.SmartInputLive do
 
   @doc "Reply visibility choices, from the audiences validated when the reply was opened."
   def reply_audience_options(smart_input_opts, to_boundaries) do
+    access_list = maybe_module(Bonfire.UI.Boundaries.GeneralAccessListLive)
+
     for audience <- e(smart_input_opts, :reply_audiences, ["clone_context"]) do
       %{
         id: audience,
         label: reply_audience_label(audience),
-        selected?: Bonfire.UI.Boundaries.GeneralAccessListLive.matches?(to_boundaries, audience)
+        selected?: !!(access_list && access_list.matches?(to_boundaries, audience))
       }
     end
   end
 
   @doc "Visibility choices within the composer's group or topic."
   def group_audience_options(context_group, to_boundaries) do
+    access_list = maybe_module(Bonfire.UI.Boundaries.GeneralAccessListLive)
+
     for audience <- e(context_group, :audiences, []) do
       %{
         id: audience,
         label: group_audience_label([audience], [], %{}),
         icon: group_audience_icon([audience], [], %{}),
-        selected?: Bonfire.UI.Boundaries.GeneralAccessListLive.matches?(to_boundaries, audience)
+        selected?: !!(access_list && access_list.matches?(to_boundaries, audience))
       }
     end
   end

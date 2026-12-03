@@ -148,7 +148,7 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
     else
       {:ok,
        socket
-       |> Bonfire.Boundaries.LiveHandler.prepare_assigns()
+       |> prepare_boundary_assigns()
        |> assign(preserve_reply_state(keep_unless_given(assigns, socket), socket))
        |> assign(:smart_input_opts, merged_opts)
        |> assign(:reset_smart_input, reset_value)
@@ -169,7 +169,7 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
     {:ok,
      socket
      |> assign(preserve_reply_state(keep_unless_given(assigns, socket), socket))
-     |> Bonfire.Boundaries.LiveHandler.prepare_assigns()
+     |> prepare_boundary_assigns()
      |> assign(reset_smart_input: reset_value, custom_emojis: "[]")
      |> maybe_clear_draft(reset_value)}
   end
@@ -227,7 +227,16 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
   end
 
   def handle_event(_action, _attrs, socket) do
-    {:noreply, socket} |> Bonfire.Boundaries.LiveHandler.prepare_assigns()
+    {:noreply, socket} |> prepare_boundary_assigns()
+  end
+
+  # the boundaries extension is optional: without it the socket is left as is
+  defp prepare_boundary_assigns(socket) do
+    if handler = maybe_module(Bonfire.Boundaries.LiveHandler) do
+      handler.prepare_assigns(socket)
+    else
+      socket
+    end
   end
 
   # Removed the handle_info handler to avoid conflicts with PersistentLive

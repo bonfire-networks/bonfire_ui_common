@@ -8,8 +8,8 @@
     opts={[id: @login_id]}
   >{l("Sign in")}</LinkLive>
   {!-- on log in the form's button is the main action, so Sign up is quieter --}
-  {#case if(Bonfire.Me.Accounts.instance_is_invite_only?(),
-      do: Bonfire.UI.Me.InviteRequestLive.action(),
+  {#case if(maybe_apply(Bonfire.Me.Accounts, :instance_is_invite_only?, []),
+      do: maybe_apply(Bonfire.UI.Me.InviteRequestLive, :action, []),
       else: {path(:signup), l("Sign up")}
     )}
     {#match {link, label}}

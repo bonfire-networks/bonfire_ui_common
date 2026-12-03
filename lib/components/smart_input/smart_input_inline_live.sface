@@ -81,7 +81,9 @@
               context_id={@context_id}
               composer_dom_id={@composer_dom_id}
               smart_input_component={@smart_input_component}
-              to_boundaries={Bonfire.Boundaries.Presets.boundaries_or_default(@to_boundaries, @__context__)}
+              to_boundaries={maybe_apply(Bonfire.Boundaries.Presets, :boundaries_or_default, [@to_boundaries, @__context__],
+                fallback_return: @to_boundaries
+              )}
               to_circles={@to_circles}
               exclude_circles={@exclude_circles}
               verb_permissions={@verb_permissions}
@@ -154,7 +156,7 @@
             {l("Join %{instance_name} to leave comments",
               instance_name:
                 Config.get([:ui, :theme, :instance_name]) ||
-                  Bonfire.Application.name_and_flavour()
+                  Config.app_module().name_and_flavour()
             )}
           </span>
           <!-- <div class="flex items-center gap-1 text-sm text-muted">

@@ -46,7 +46,7 @@ defmodule Bonfire.UI.Common.ErrorView do
 
   def render("401.html", %{reason: %{code: :needs_login, message: message} = _reason} = _assigns) do
     debug("show login form")
-    assigns = %{form: Bonfire.UI.Me.LoginController.form_cs(), title: message}
+    assigns = %{form: maybe_apply(Bonfire.UI.Me.LoginController, :form_cs, []), title: message}
     # Bonfire.UI.Me.LoginLive.custom_render()
     # Bonfire.UI.Me.LoginViewLive.render(assigns)
     ~H"""

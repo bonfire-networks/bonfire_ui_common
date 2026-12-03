@@ -140,6 +140,12 @@ defmodule Bonfire.UI.Common.PageTimingStorage do
     {:reply, :ok, %{state | enabled: false}}
   end
 
+  @impl true
+  def handle_call(:clear, _from, state) do
+    :ets.delete_all_objects(@table_name)
+    {:reply, :ok, %{state | insertion_order: :queue.new()}}
+  end
+
   defp attach_handlers do
     Bonfire.UI.Common.ServerTimingTelemetry.setup(Bonfire.Common.Config.repo())
     Bonfire.UI.Common.PageTimingTelemetry.setup()
@@ -148,12 +154,6 @@ defmodule Bonfire.UI.Common.PageTimingStorage do
   defp detach_handlers do
     Bonfire.UI.Common.ServerTimingTelemetry.detach()
     Bonfire.UI.Common.PageTimingTelemetry.detach()
-  end
-
-  @impl true
-  def handle_call(:clear, _from, state) do
-    :ets.delete_all_objects(@table_name)
-    {:reply, :ok, %{state | insertion_order: :queue.new()}}
   end
 
   @impl true

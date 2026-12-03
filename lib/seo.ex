@@ -82,7 +82,10 @@ defmodule Bonfire.UI.Common.SEO do
   end
 
   def site_config(_conn \\ nil) do
-    name = Config.get([:ui, :theme, :instance_name]) || Bonfire.Application.name_and_flavour()
+    name =
+      Config.get([:ui, :theme, :instance_name]) ||
+        Config.app_module().name_and_flavour()
+
     description = Config.get([:ui, :theme, :instance_description])
 
     SEO.Site.build(
@@ -98,7 +101,10 @@ defmodule Bonfire.UI.Common.SEO do
   end
 
   def open_graph_config(_conn \\ nil) do
-    name = Config.get([:ui, :theme, :instance_name]) || Bonfire.Application.name_and_flavour()
+    name =
+      Config.get([:ui, :theme, :instance_name]) ||
+        Config.app_module().name_and_flavour()
+
     description = Config.get([:ui, :theme, :instance_description])
 
     image = Bonfire.UI.Common.SEOImage.instance_icon_url()

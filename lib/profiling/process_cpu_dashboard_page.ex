@@ -250,10 +250,10 @@ defmodule Bonfire.UI.Common.ProcessCpuDashboardPage do
     |> Enum.take(limit)
   end
 
+  defp limit_rows(rows, _params), do: rows
+
   # every sortable column is a number or nil, and nil sorts above numbers in term order, so an unknown CPU% would otherwise outrank a measured one in a highest-first sort
   defp sort_key(row, sort_by), do: Map.get(row, sort_by) || -1
-
-  defp limit_rows(rows, _params), do: rows
 
   defp sample do
     for pid <- Process.list(),

@@ -30,7 +30,7 @@
         {#case socket_connected?(@__context__)}
           {#match true}
             {!-- Only use cached blurhash (generated during upload in build_metadata) --}
-            {#case Bonfire.Files.Blurred.blurhash_cached(@media)}
+            {#case maybe_apply(Bonfire.Files.Blurred, :blurhash_cached, [@media])}
               {#match blurhash when is_binary(blurhash)}
                 <!-- Path A: Full blurhash experience for logged-in users -->
                 <div

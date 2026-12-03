@@ -246,24 +246,6 @@ defmodule Bonfire.UI.Common.LinkLive do
     end
   end
 
-  # Local path when the URL is on this instance, else nil. The base prefix must
-  # end at a path/query/fragment boundary so `https://myhost.evil.com` isn't
-  # treated as local when base is `https://myhost`.
-  defp local_path(url) do
-    base = Bonfire.Common.URIs.base_url()
-
-    if base != "" do
-      case String.replace_prefix(url, base, "") do
-        ^url -> nil
-        "" -> "/"
-        "/" <> _ = path -> path
-        "?" <> _ = rest -> "/" <> rest
-        "#" <> _ = rest -> "/" <> rest
-        _ -> nil
-      end
-    end
-  end
-
   # Fragment links scroll the current document — never give them a `target`
   # (in an embed it would open a new tab / navigate _top instead of scrolling).
   defp render_link(%{to: "#" <> _} = assigns) do
@@ -301,6 +283,24 @@ defmodule Bonfire.UI.Common.LinkLive do
   end
 
   defp render_link(assigns), do: render_no_link(assigns)
+
+  # Local path when the URL is on this instance, else nil. The base prefix must
+  # end at a path/query/fragment boundary so `https://myhost.evil.com` isn't
+  # treated as local when base is `https://myhost`.
+  defp local_path(url) do
+    base = Bonfire.Common.URIs.base_url()
+
+    if base != "" do
+      case String.replace_prefix(url, base, "") do
+        ^url -> nil
+        "" -> "/"
+        "/" <> _ = path -> path
+        "?" <> _ = rest -> "/" <> rest
+        "#" <> _ = rest -> "/" <> rest
+        _ -> nil
+      end
+    end
+  end
 
   defp scheme_of(to) do
     case URI.parse(to) do

@@ -17,7 +17,9 @@ defmodule Bonfire.UI.Common.ExtraDepsLive do
       assigns
       |> assign_new(:data, fn -> cached_data() end)
       |> assign_new(:can_instance_wide, fn ->
-        Bonfire.Boundaries.can?(assigns[:__context__], :toggle, :instance)
+        maybe_apply(Bonfire.Boundaries, :can?, [assigns[:__context__], :toggle, :instance],
+          fallback_return: false
+        )
       end)
       |> render_sface()
     else

@@ -167,7 +167,7 @@
           class="inline-flex min-h-11 items-center gap-1 underline-offset-3 hover:text-base-content hover:underline"
         >{label}</LinkLive></li>
       {!-- the instance's own links are in the header (site design Studio, Header tab) --}
-      <li :if={is_nil(Bonfire.Application.flavour_version())}>
+      <li :if={is_nil(Config.app_module().flavour_version())}>
         <a
           href={Bonfire.UI.Common.ImpressumLive.powered_by_url()}
           target="_blank"

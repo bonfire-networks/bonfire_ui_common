@@ -17,7 +17,7 @@
     </:trigger>
 
     <li><LinkLive to={path(:login, :index)}>{l("Sign in")}</LinkLive></li>
-    <li :if={!Bonfire.Me.Accounts.instance_is_invite_only?()}><LinkLive to={path(:signup)}>{l("Sign up")}</LinkLive></li>
+    <li :if={!maybe_apply(Bonfire.Me.Accounts, :instance_is_invite_only?, [])}><LinkLive to={path(:signup)}>{l("Sign up")}</LinkLive></li>
     <li><LinkLive to="/about" class="text-base-content" parent_id="guest_actions">{l("About")}</LinkLive></li>
     <li><LinkLive class="text-base-content" to="/conduct" parent_id="guest_actions">{l("Code of conduct")}</LinkLive></li>
     <li><LinkLive class="text-base-content" to="/privacy" parent_id="guest_actions">{l("Privacy")}</LinkLive></li>

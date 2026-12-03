@@ -86,7 +86,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       ],
       [:ui, :theme, :instance_name],
       nil
-    ) || Bonfire.Application.name_and_flavour()
+    ) || Config.app_module().name_and_flavour()
   end
 
   @doc "The corners the instance picked for the pages visitors see (`sharp`, `soft` or `round`), if any; `soft` is the theme's own (see `#guest-board[data-corners]` in app.css)."

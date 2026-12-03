@@ -436,18 +436,18 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
   def assert_flash_message(flash, bin) when is_binary(bin),
     do: assert(Floki.text(flash) =~ bin)
 
-  @deprecated
+  @doc deprecated: "Use find_form_field_error/2 instead"
   def find_form_error(doc, name),
     do: Floki.find(doc, "span.invalid-feedback[phx-feedback-for='#{name}']")
 
-  @deprecated
+  @doc deprecated: "Use assert_form_field_error/3 instead"
   def assert_field_good(doc, name) do
     assert [field] = Floki.find(doc, "#" <> name)
     assert [] == find_form_error(doc, name)
     field
   end
 
-  @deprecated
+  @doc deprecated: "Use assert_form_field_error/3 instead"
   def assert_field_error(doc, name, error) do
     assert [field] = Floki.find(doc, "#" <> name)
     assert [err] = find_form_error(doc, name)

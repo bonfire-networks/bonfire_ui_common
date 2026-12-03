@@ -125,10 +125,10 @@ defmodule Bonfire.UI.Common.PersistentLive do
       current_user(socket) ||
         if current_user_id,
           do:
-            Bonfire.UI.Me.LivePlugs.LoadCurrentUser.get_current(
+            maybe_apply(Bonfire.UI.Me.LivePlugs.LoadCurrentUser, :get_current, [
               current_user_id,
               assigns(socket)[:current_account_id]
-            )
+            ])
 
     socket
     |> assign_global(:current_user, current_user)

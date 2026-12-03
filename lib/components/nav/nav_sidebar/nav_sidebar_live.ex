@@ -47,7 +47,7 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
            nil
          ) do
       tagline when is_binary(tagline) and tagline != "" -> tagline
-      _ -> l("Welcome to %{name}", name: Bonfire.Application.name_and_flavour())
+      _ -> l("Welcome to %{name}", name: Config.app_module().name_and_flavour())
     end
   end
 end

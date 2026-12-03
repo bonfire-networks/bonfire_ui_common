@@ -39,8 +39,9 @@ defmodule Bonfire.UI.Common.Plugs.MaybeCSRFPlug do
   end
 
   defp embed_token_authenticated?(conn) do
-    if Code.ensure_loaded?(Bonfire.UI.Me.LivePlugs.LoadCurrentUserFromEmbedToken) do
-      Bonfire.UI.Me.LivePlugs.LoadCurrentUserFromEmbedToken.valid_token?(conn)
+    if plug =
+         Bonfire.Common.Extend.maybe_module(Bonfire.UI.Me.LivePlugs.LoadCurrentUserFromEmbedToken) do
+      plug.valid_token?(conn)
     else
       false
     end

@@ -13,7 +13,7 @@
       <mj-column>
         <mj-image :if={icon()} src={icon()} alt="" width="40px" height="40px" padding="0 0 8px" />
         <mj-text align="center" font-size="20px" font-weight="800" color={theme()[:primary]}>
-          {Bonfire.Mailer.app_name()}
+          {maybe_apply(Bonfire.Mailer, :app_name, [])}
         </mj-text>
       </mj-column>
     </mj-section>

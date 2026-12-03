@@ -49,12 +49,15 @@ defmodule Bonfire.UI.Common.Web do
   end
 
   def controller(caller, opts \\ []) do
-    opts =
-      Keyword.put_new(
-        opts,
-        :namespace,
+    {namespace, opts} =
+      Keyword.pop_lazy(opts, :namespace, fn ->
         Bonfire.Common.Config.get(:default_web_namespace, Bonfire.UI.Common)
-      )
+      end)
+
+    opts =
+      opts
+      |> Keyword.put_new(:formats, html: "View", json: "View")
+      |> Keyword.put_new(:layouts, html: Module.concat(namespace, "LayoutView"))
 
     quote do
       @moduledoc false

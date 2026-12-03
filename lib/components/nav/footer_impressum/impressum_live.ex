@@ -4,7 +4,8 @@ defmodule Bonfire.UI.Common.ImpressumLive do
   prop links, :list, default: nil
 
   def powered_by_name do
-    Config.get([:ui, :theme, :powered_by, :name]) || Bonfire.Application.name_and_flavour()
+    Config.get([:ui, :theme, :powered_by, :name]) ||
+      Config.app_module().name_and_flavour()
   end
 
   def powered_by_url do

@@ -53,29 +53,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  defp admin?(socket) do
-    Bonfire.Common.Utils.maybe_apply(
-      Bonfire.Me.Accounts,
-      :is_admin?,
-      [current_account(socket)],
-      fallback_return: false
-    ) == true
-  end
-
-  # a param names a module only if that module already exists, implements Calm, and opts into being resettable, anything else resolves to nil
-  defp calm_consumer(name) do
-    with mod when is_atom(mod) and not is_nil(mod) <- Types.maybe_to_module(name),
-         true <- Code.ensure_loaded?(mod),
-         behaviours =
-           mod.module_info(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten(),
-         true <- Bonfire.Common.Settings.Calm in behaviours,
-         true <- function_exported?(mod, :reset_to_defaults, 0) do
-      mod
-    else
-      _ -> nil
-    end
-  end
-
   def handle_event("set", attrs, socket) when is_map(attrs) do
     with {:ok, settings} <-
            Map.drop(attrs, ["_target", "_quiet"])
@@ -91,90 +68,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
        |> maybe_push_own_look(attrs)
        |> maybe_push_theme(attrs)
        |> maybe_flash_saved(attrs)}
-    end
-  end
-
-  # instance settings set the instance's look (what visitors get, members' defaults), not the admin's own screen, so their font, icons, style and accent aren't pushed to the admin's page (site design Studio, instance Preferences); the theme push resolves the admin's own anyway
-  defp maybe_push_own_look(socket, attrs) do
-    if to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) == "instance" do
-      socket
-    else
-      socket
-      |> maybe_push_font(attrs)
-      |> maybe_push_icon_weight(attrs)
-      |> maybe_push_ui_preset(attrs)
-      |> maybe_push_accent(attrs)
-    end
-  end
-
-  defp maybe_push_ui_preset(socket, %{
-         "_target" => ["ui", "theme", "ui_preset"],
-         "ui" => %{"theme" => %{"ui_preset" => preset}}
-       }) do
-    socket
-    |> Bonfire.UI.Common.ThemeHelper.push_ui_preset(preset)
-    # a scope with no icon weight of its own follows the preset's pairing, so the icons change with it
-    |> Bonfire.UI.Common.ThemeHelper.push_current_icon_weight()
-  end
-
-  defp maybe_push_ui_preset(socket, _attrs), do: socket
-
-  # a form that saves as you click (Customize) sends `_quiet` so each click doesn't flash; so does Customize's reset, which deletes several keys in a row
-  defp maybe_flash_saved(socket, %{"_quiet" => "true"}), do: socket
-  defp maybe_flash_saved(socket, _attrs), do: assign_flash(socket, :info, l("Settings saved"))
-
-  # the theme mode chosen from a form (eg. Customize's Look tab) applies live, as `put_theme` does
-  defp maybe_push_theme(socket, %{"_target" => ["ui", "theme", "preferred"]}),
-    do: Bonfire.UI.Common.ThemeHelper.push_current_theme(socket)
-
-  defp maybe_push_theme(socket, _attrs), do: socket
-
-  defp maybe_push_accent(socket, %{
-         "_target" => ["ui", "theme", "accent"],
-         "ui" => %{"theme" => %{"accent" => accent}}
-       }),
-       do: Bonfire.UI.Common.ThemeHelper.push_accent(socket, accent)
-
-  defp maybe_push_accent(socket, _attrs), do: socket
-
-  defp maybe_push_icon_weight(socket, %{
-         "_target" => ["ui", "theme", "icon_weight"],
-         "ui" => %{"theme" => %{"icon_weight" => weight}}
-       }),
-       do: Bonfire.UI.Common.ThemeHelper.push_icon_weight(socket, weight)
-
-  defp maybe_push_icon_weight(socket, _attrs), do: socket
-
-  defp maybe_push_font(socket, %{
-         "_target" => ["ui", "font_family"],
-         "ui" => %{"font_family" => font}
-       })
-       when is_binary(font) and font != "",
-       do: Bonfire.UI.Common.FontHelper.push_font(socket, font)
-
-  defp maybe_push_font(socket, _attrs), do: socket
-
-  # LiveView's client appends `_unused_<field>` markers for form inputs the user
-  # didn't touch (see `Phoenix.Component.used_input?/1`). These are form-tracking
-  # artifacts, not settings: if persisted they pollute stored config (e.g. a stray
-  # `"_unused_reject_unsigned"` string key breaks `Keyword.keyword?` reads of the
-  # whole branch). Strip them recursively before handing params to `Settings.set`.
-  defp drop_unused_form_keys(attrs) when is_map(attrs) and not is_struct(attrs) do
-    attrs
-    |> Enum.reject(fn {k, _v} -> is_binary(k) and String.starts_with?(k, "_unused_") end)
-    |> Map.new(fn {k, v} -> {k, drop_unused_form_keys(v)} end)
-  end
-
-  defp drop_unused_form_keys(other), do: other
-
-  # the scope from the browser is only a selector (`user`, `account`, `instance` or an object id): anything else is ignored, and `Settings.check_scope/2` checks the permission
-  defp maybe_put_scope(attrs, nil), do: attrs
-  defp maybe_put_scope(attrs, scope), do: Map.put(attrs, "scope", scope)
-
-  defp scope_selector(attrs) do
-    case e(attrs, "scope", nil) do
-      scope when is_binary(scope) and scope != "" -> scope
-      _ -> nil
     end
   end
 
@@ -430,6 +323,113 @@ defmodule Bonfire.Common.Settings.LiveHandler do
         :noreply,
         socket |> maybe_assign_context(settings)
       }
+    end
+  end
+
+  defp admin?(socket) do
+    Bonfire.Common.Utils.maybe_apply(
+      Bonfire.Me.Accounts,
+      :is_admin?,
+      [current_account(socket)],
+      fallback_return: false
+    ) == true
+  end
+
+  # a param names a module only if that module already exists, implements Calm, and opts into being resettable, anything else resolves to nil
+  defp calm_consumer(name) do
+    with mod when is_atom(mod) and not is_nil(mod) <- Types.maybe_to_module(name),
+         true <- Code.ensure_loaded?(mod),
+         behaviours =
+           mod.module_info(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten(),
+         true <- Bonfire.Common.Settings.Calm in behaviours,
+         true <- function_exported?(mod, :reset_to_defaults, 0) do
+      mod
+    else
+      _ -> nil
+    end
+  end
+
+  # instance settings set the instance's look (what visitors get, members' defaults), not the admin's own screen, so their font, icons, style and accent aren't pushed to the admin's page (site design Studio, instance Preferences); the theme push resolves the admin's own anyway
+  defp maybe_push_own_look(socket, attrs) do
+    if to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) == "instance" do
+      socket
+    else
+      socket
+      |> maybe_push_font(attrs)
+      |> maybe_push_icon_weight(attrs)
+      |> maybe_push_ui_preset(attrs)
+      |> maybe_push_accent(attrs)
+    end
+  end
+
+  defp maybe_push_ui_preset(socket, %{
+         "_target" => ["ui", "theme", "ui_preset"],
+         "ui" => %{"theme" => %{"ui_preset" => preset}}
+       }) do
+    socket
+    |> Bonfire.UI.Common.ThemeHelper.push_ui_preset(preset)
+    # a scope with no icon weight of its own follows the preset's pairing, so the icons change with it
+    |> Bonfire.UI.Common.ThemeHelper.push_current_icon_weight()
+  end
+
+  defp maybe_push_ui_preset(socket, _attrs), do: socket
+
+  # a form that saves as you click (Customize) sends `_quiet` so each click doesn't flash; so does Customize's reset, which deletes several keys in a row
+  defp maybe_flash_saved(socket, %{"_quiet" => "true"}), do: socket
+  defp maybe_flash_saved(socket, _attrs), do: assign_flash(socket, :info, l("Settings saved"))
+
+  # the theme mode chosen from a form (eg. Customize's Look tab) applies live, as `put_theme` does
+  defp maybe_push_theme(socket, %{"_target" => ["ui", "theme", "preferred"]}),
+    do: Bonfire.UI.Common.ThemeHelper.push_current_theme(socket)
+
+  defp maybe_push_theme(socket, _attrs), do: socket
+
+  defp maybe_push_accent(socket, %{
+         "_target" => ["ui", "theme", "accent"],
+         "ui" => %{"theme" => %{"accent" => accent}}
+       }),
+       do: Bonfire.UI.Common.ThemeHelper.push_accent(socket, accent)
+
+  defp maybe_push_accent(socket, _attrs), do: socket
+
+  defp maybe_push_icon_weight(socket, %{
+         "_target" => ["ui", "theme", "icon_weight"],
+         "ui" => %{"theme" => %{"icon_weight" => weight}}
+       }),
+       do: Bonfire.UI.Common.ThemeHelper.push_icon_weight(socket, weight)
+
+  defp maybe_push_icon_weight(socket, _attrs), do: socket
+
+  defp maybe_push_font(socket, %{
+         "_target" => ["ui", "font_family"],
+         "ui" => %{"font_family" => font}
+       })
+       when is_binary(font) and font != "",
+       do: Bonfire.UI.Common.FontHelper.push_font(socket, font)
+
+  defp maybe_push_font(socket, _attrs), do: socket
+
+  # LiveView's client appends `_unused_<field>` markers for form inputs the user
+  # didn't touch (see `Phoenix.Component.used_input?/1`). These are form-tracking
+  # artifacts, not settings: if persisted they pollute stored config (e.g. a stray
+  # `"_unused_reject_unsigned"` string key breaks `Keyword.keyword?` reads of the
+  # whole branch). Strip them recursively before handing params to `Settings.set`.
+  defp drop_unused_form_keys(attrs) when is_map(attrs) and not is_struct(attrs) do
+    attrs
+    |> Enum.reject(fn {k, _v} -> is_binary(k) and String.starts_with?(k, "_unused_") end)
+    |> Map.new(fn {k, v} -> {k, drop_unused_form_keys(v)} end)
+  end
+
+  defp drop_unused_form_keys(other), do: other
+
+  # the scope from the browser is only a selector (`user`, `account`, `instance` or an object id): anything else is ignored, and `Settings.check_scope/2` checks the permission
+  defp maybe_put_scope(attrs, nil), do: attrs
+  defp maybe_put_scope(attrs, scope), do: Map.put(attrs, "scope", scope)
+
+  defp scope_selector(attrs) do
+    case e(attrs, "scope", nil) do
+      scope when is_binary(scope) and scope != "" -> scope
+      _ -> nil
     end
   end
 

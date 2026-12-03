@@ -23,7 +23,7 @@
     </li>
     <li :for={{name, link} <- @links}>
       <a href={link} target="_blank">
-        {#case Bonfire.Files.FaviconStore.favicon_url(link)}
+        {#case maybe_apply(Bonfire.Files.FaviconStore, :favicon_url, [link])}
           {#match nil}
             <#Icon solid="Link" class="size-4" />
           {#match image}

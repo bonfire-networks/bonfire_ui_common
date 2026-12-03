@@ -36,7 +36,7 @@
 
   <div class="tabs tabs-boxed mb-4">
     <a
-      class={"tab #{if @current_tab == :settings, do: 'tab-active'}"}
+      class={"tab #{if @current_tab == :settings, do: ~c"tab-active"}"}
       phx-click="tab_change"
       phx-target={@myself}
       phx-value-tab="settings"
@@ -45,7 +45,7 @@
     </a>
 
     <a
-      class={"tab #{if @current_tab == :config, do: 'tab-active'}"}
+      class={"tab #{if @current_tab == :config, do: ~c"tab-active"}"}
       phx-click="tab_change"
       phx-target={@myself}
       phx-value-tab="config"
@@ -79,7 +79,10 @@
           type={:instance_config}
           settings={@filtered_config}
           editable?={@scope == :instance && current_user_id(@__context__) != nil &&
-            Bonfire.Boundaries.can?(@__context__, :configure, :instance_wide) |> debug("scooo")}
+            maybe_apply(Bonfire.Boundaries, :can?, [@__context__, :configure, :instance_wide],
+              fallback_return: false
+            )
+            |> debug("scooo")}
         />
       {/if}
     {#else}

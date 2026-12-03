@@ -190,7 +190,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     reset =
       if is_nil(e(assigns(socket), :context_id, nil)) do
         audience = %{
-          to_boundaries: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+          to_boundaries:
+            maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
           to_circles: [],
           exclude_circles: [],
           verb_permissions: %{}
@@ -255,101 +256,6 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     set(socket, clear_assigns)
 
     {:noreply, socket |> assign(clear_assigns) |> do_extra_reset_input()}
-  end
-
-  defp reset_to_default_assigns(socket) do
-    [
-      reset_smart_input: true,
-      # the caller pushes the reset itself (do_extra_reset_input/1, or the thread_embed clause)
-      reset_events_pushed: true,
-      activity: nil,
-      object: nil,
-      context_id: nil,
-      to_circles: [],
-      exclude_circles: [],
-      verb_permissions: %{},
-      reply_to_id: e(assigns(socket), :thread_id, nil),
-      to_boundaries: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
-      smart_input_opts:
-        default_smart_input_opts(%{create_object_type: nil, recipients_editable: false}),
-      clear_reply_data: true
-    ]
-  end
-
-  def close_smart_input(js \\ %JS{}) do
-    js
-    |> JS.hide(to: ".smart_input_show_on_open")
-    |> JS.push("Bonfire.UI.Common.SmartInput:select_smart_input",
-      value: %{
-        opts: encode_opts(%{open: false})
-      }
-    )
-  end
-
-  # confirm_close_smart_input is used with modals
-  def confirm_close_smart_input(js \\ %JS{}, reusable_modal_id) do
-    # First close the modal, then reset the smart input state
-    js
-    |> JS.push("close",
-      target: "##{reusable_modal_id || "modal"}"
-    )
-    # Reset state after closing modal
-    |> close_smart_input()
-  end
-
-  def submitting(js \\ %JS{}) do
-    js
-    |> JS.add_class("!hidden", to: "#main_smart_input_button .toggle_button")
-    |> JS.remove_class("!hidden", to: "#main_smart_input_button .submitting_icon")
-    |> JS.add_class("btn-disabled", to: "#main_smart_input_button")
-    |> JS.set_attribute({"disabled", "true"}, to: "#main_smart_input_button")
-  end
-
-  def reset_submitting(js \\ %JS{}, to \\ "#main_smart_input_button") do
-    js
-    |> JS.remove_class("!hidden", to: "#{to} .toggle_button")
-    |> JS.add_class("!hidden", to: "#{to} .submitting_icon")
-    |> JS.remove_class("btn-disabled", to: to)
-    |> JS.remove_attribute("disabled", to: to)
-  end
-
-  def minimize(js \\ %JS{}, opts \\ %{}) do
-    js
-    # CSS handles the elegant transition animation
-    |> JS.add_class("translate-y-100", to: "#smart_input_container")
-    # Scroll lock is now handled by the smart_input_container hook via MutationObserver
-    # |> JS.show(to: ".smart_input_show_on_minimize")
-    |> maybe_push_opts(
-      "Bonfire.UI.Common.SmartInput:select_smart_input",
-      Map.merge(opts, %{open: false, media_picker_open: false})
-    )
-  end
-
-  def maximize(js \\ %JS{}) do
-    js
-    # CSS handles the elegant transition animation
-    |> JS.remove_class("translate-y-100", to: "#smart_input_container")
-  end
-
-  def inline_expand(js \\ %JS{}, dom_id) do
-    js
-    |> JS.remove_class("grid-rows-[1fr]", to: "#inline_pill_slot_#{dom_id}")
-    |> JS.add_class("grid-rows-[0fr]", to: "#inline_pill_slot_#{dom_id}")
-    |> JS.remove_class("grid-rows-[0fr]", to: "#inline_full_slot_#{dom_id}")
-    |> JS.add_class("grid-rows-[1fr]", to: "#inline_full_slot_#{dom_id}")
-    |> JS.focus_first(to: "#inline_full_#{dom_id} textarea")
-  end
-
-  def inline_focus(js \\ %JS{}, dom_id) do
-    JS.focus_first(js, to: "#inline_full_#{dom_id} textarea")
-  end
-
-  def inline_collapse(js \\ %JS{}, dom_id) do
-    js
-    |> JS.remove_class("grid-rows-[1fr]", to: "#inline_full_slot_#{dom_id}")
-    |> JS.add_class("grid-rows-[0fr]", to: "#inline_full_slot_#{dom_id}")
-    |> JS.remove_class("grid-rows-[0fr]", to: "#inline_pill_slot_#{dom_id}")
-    |> JS.add_class("grid-rows-[1fr]", to: "#inline_pill_slot_#{dom_id}")
   end
 
   # def handle_event("set", %{"smart_input_as" => smart_input_as}, socket) do
@@ -492,7 +398,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
     final_to_boundaries =
       if type_switched? and is_nil(final_to_boundaries),
-        do: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+        do: maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
         else: final_to_boundaries
 
     # store create_object_type INSIDE smart_input_opts too, since the composer
@@ -555,13 +461,19 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   def handle_event("select_audience_group", %{"id" => group_id}, socket) do
     current_user = current_user(socket)
 
-    with true <- module_enabled?(Bonfire.Classify.Categories, socket),
+    with categories when not is_nil(categories) <-
+           maybe_module(Bonfire.Classify.Categories, socket),
          {:ok, %{type: :group} = group} <-
-           Bonfire.Classify.Categories.get(group_id,
+           categories.get(group_id,
              current_user: current_user,
              verbs: [:create]
            ) do
-      boundaries = group |> Bonfire.Classify.Boundaries.list_post_audiences() |> Enum.take(1)
+      boundaries =
+        maybe_apply(Bonfire.Classify.Boundaries, :list_post_audiences, [group],
+          fallback_return: []
+        )
+        |> Enum.take(1)
+
       context = load_context_group(group_id, boundaries, [], [group_id], current_user)
       select_audience_context(socket, group_id, context, boundaries, [group_id])
     else
@@ -581,7 +493,10 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
              "message"
            ],
          reply_id when is_binary(reply_id) <- reply_id,
-         true <- Bonfire.Boundaries.can?(current_user, :reply, reply_id),
+         true <-
+           maybe_apply(Bonfire.Boundaries, :can?, [current_user, :reply, reply_id],
+             fallback_return: false
+           ),
          true <- audience_id in reply_audiences(category, reply_id, current_user) do
       replace_boundary(
         socket,
@@ -596,11 +511,15 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   def handle_event("select_group_audience", %{"id" => audience_id}, socket) do
     with true <- e(assigns(socket), :reply_to_id, nil) in [nil, ""],
          {:ok, category} <-
-           Bonfire.Classify.Categories.get(e(assigns(socket), :context_id, nil),
-             current_user: current_user(socket),
-             verbs: [:create]
-           ),
-         true <- audience_id in Bonfire.Classify.Boundaries.list_post_audiences(category) do
+           maybe_apply(Bonfire.Classify.Categories, :get, [
+             e(assigns(socket), :context_id, nil),
+             [current_user: current_user(socket), verbs: [:create]]
+           ]),
+         true <-
+           audience_id in maybe_apply(
+             Bonfire.Classify.Boundaries,
+             :list_post_audiences,
+             [category], fallback_return: []) do
       replace_boundary(
         socket,
         audience_id,
@@ -635,7 +554,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         socket,
         nil,
         nil,
-        Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+        maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
         []
       )
     else
@@ -645,8 +564,11 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
   def handle_event("toggle_audience_circle", %{"id" => circle_id}, socket) do
     circle =
-      Bonfire.Boundaries.Circles.list_my_for_sidebar(current_user(socket),
-        exclude_stereotypes: true
+      maybe_apply(
+        Bonfire.Boundaries.Circles,
+        :list_my_for_sidebar,
+        [current_user(socket), [exclude_stereotypes: true]],
+        fallback_return: []
       )
       |> Enum.find(&(id(&1) == circle_id))
 
@@ -656,10 +578,18 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       circles = e(assigns(socket), :to_circles, [])
 
       circles =
-        if Bonfire.UI.Boundaries.AudiencePickerLive.circle_selected?(circles, circle_id),
-          do:
-            Bonfire.Boundaries.Circles.LiveHandler.remove_from_circle_tuples([circle_id], circles),
-          else: circles ++ [{circle_id, "participate"}]
+        if maybe_apply(Bonfire.UI.Boundaries.AudiencePickerLive, :circle_selected?, [
+             circles,
+             circle_id
+           ]),
+           do:
+             maybe_apply(
+               Bonfire.Boundaries.Circles.LiveHandler,
+               :remove_from_circle_tuples,
+               [[circle_id], circles],
+               fallback_return: circles
+             ),
+           else: circles ++ [{circle_id, "participate"}]
 
       # Keep an empty selection private too: removing recipients must never broaden access.
       updates = %{to_boundaries: [{"private", l("Private")}], to_circles: circles}
@@ -679,11 +609,15 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
   def handle_event("select_audience", %{"id" => audience_id}, socket) do
     label =
-      if audience_id in Bonfire.Boundaries.Presets.preset_order() do
-        Bonfire.Boundaries.Presets.for_preset(audience_id) |> e(:label, audience_id)
+      if audience_id in maybe_apply(Bonfire.Boundaries.Presets, :preset_order, [],
+           fallback_return: []
+         ) do
+        maybe_apply(Bonfire.Boundaries.Presets, :for_preset, [audience_id])
+        |> e(:label, audience_id)
       else
-        current_user_id(socket)
-        |> Bonfire.Boundaries.LiveHandler.my_acls()
+        maybe_apply(Bonfire.Boundaries.LiveHandler, :my_acls, [current_user_id(socket)],
+          fallback_return: []
+        )
         |> Enum.find_value(fn {id, meta} -> if id == audience_id, do: meta.name end)
       end
 
@@ -769,7 +703,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         [
           smart_input_component: nil,
           create_object_type: nil,
-          to_boundaries: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+          to_boundaries:
+            maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
           mentions: []
         ],
         create_object_type: nil,
@@ -809,7 +744,10 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     body = draft_body(params)
 
     if is_binary(text) and text != "",
-      do: Task.start(fn -> Bonfire.Tag.TextContent.Formatter.prefetch_mentions(text) end)
+      do:
+        Task.start(fn ->
+          maybe_apply(Bonfire.Tag.TextContent.Formatter, :prefetch_mentions, [text])
+        end)
 
     # text_suggestion = e(socket.assigns.smart_input_opts, :text_suggestion, "")
 
@@ -886,39 +824,6 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     {:noreply, send_draft_status(socket)}
   end
 
-  # A type form that validates on its own component (Surface's `<Form change=…>`, eg. a task or an
-  # offer) hands the draft status to the composer that owns it, which passes itself down as `event_target`
-  defp send_draft_status(socket) do
-    if owner = draft_owner(socket),
-      do:
-        Phoenix.LiveView.send_update(owner,
-          draft_status: Map.take(assigns(socket), [:input_status, :has_draft_content])
-        )
-
-    socket
-  end
-
-  # the composer that owns the draft, when this socket is another component's (nil on the owner itself)
-  defp draft_owner(socket) do
-    assigns = assigns(socket)
-    myself = assigns[:myself]
-
-    case assigns[:event_target] do
-      %Phoenix.LiveComponent.CID{} = owner when owner != myself -> owner
-      _ -> nil
-    end
-  end
-
-  # `choices[N][name]` fields (e.g. poll options) live outside `post[post_content]`
-  defp has_choice_content?(params) do
-    (e(params, "choices", nil) || %{})
-    |> Enum.any?(fn
-      {_index, choice} -> not is_nil(e(choice, "name", nil))
-      choice when is_map(choice) -> not is_nil(e(choice, "name", nil))
-      _ -> false
-    end)
-  end
-
   # # Helper function to update a component's property without replacing the entire component state
   # defp maybe_update_smart_input_component(component, id, property, update_fn) do
   #   try do
@@ -959,7 +864,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   # end
 
   def handle_event("select", params, socket) do
-    Bonfire.Boundaries.LiveHandler.handle_event("select", params, socket)
+    maybe_apply(Bonfire.Boundaries.LiveHandler, :handle_event, ["select", params, socket],
+      fallback_return: {:noreply, socket}
+    )
   end
 
   def handle_event("cancel-upload", %{"ref" => ref}, socket) do
@@ -1020,6 +927,146 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     {:noreply, assign(socket, selected_cover: new_cover)}
   end
 
+  def handle_event("reset", _params, socket) do
+    {:noreply, reset_input(socket)}
+  end
+
+  def handle_event(_, _params, socket) do
+    {:noreply,
+     socket
+     # to avoid un-reset the input
+     |> assign(reset_smart_input: false)}
+  end
+
+  defp reset_to_default_assigns(socket) do
+    [
+      reset_smart_input: true,
+      # the caller pushes the reset itself (do_extra_reset_input/1, or the thread_embed clause)
+      reset_events_pushed: true,
+      activity: nil,
+      object: nil,
+      context_id: nil,
+      to_circles: [],
+      exclude_circles: [],
+      verb_permissions: %{},
+      reply_to_id: e(assigns(socket), :thread_id, nil),
+      to_boundaries:
+        maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
+      smart_input_opts:
+        default_smart_input_opts(%{create_object_type: nil, recipients_editable: false}),
+      clear_reply_data: true
+    ]
+  end
+
+  def close_smart_input(js \\ %JS{}) do
+    js
+    |> JS.hide(to: ".smart_input_show_on_open")
+    |> JS.push("Bonfire.UI.Common.SmartInput:select_smart_input",
+      value: %{
+        opts: encode_opts(%{open: false})
+      }
+    )
+  end
+
+  # confirm_close_smart_input is used with modals
+  def confirm_close_smart_input(js \\ %JS{}, reusable_modal_id) do
+    # First close the modal, then reset the smart input state
+    js
+    |> JS.push("close",
+      target: "##{reusable_modal_id || "modal"}"
+    )
+    # Reset state after closing modal
+    |> close_smart_input()
+  end
+
+  def submitting(js \\ %JS{}) do
+    js
+    |> JS.add_class("!hidden", to: "#main_smart_input_button .toggle_button")
+    |> JS.remove_class("!hidden", to: "#main_smart_input_button .submitting_icon")
+    |> JS.add_class("btn-disabled", to: "#main_smart_input_button")
+    |> JS.set_attribute({"disabled", "true"}, to: "#main_smart_input_button")
+  end
+
+  def reset_submitting(js \\ %JS{}, to \\ "#main_smart_input_button") do
+    js
+    |> JS.remove_class("!hidden", to: "#{to} .toggle_button")
+    |> JS.add_class("!hidden", to: "#{to} .submitting_icon")
+    |> JS.remove_class("btn-disabled", to: to)
+    |> JS.remove_attribute("disabled", to: to)
+  end
+
+  def minimize(js \\ %JS{}, opts \\ %{}) do
+    js
+    # CSS handles the elegant transition animation
+    |> JS.add_class("translate-y-100", to: "#smart_input_container")
+    # Scroll lock is now handled by the smart_input_container hook via MutationObserver
+    # |> JS.show(to: ".smart_input_show_on_minimize")
+    |> maybe_push_opts(
+      "Bonfire.UI.Common.SmartInput:select_smart_input",
+      Map.merge(opts, %{open: false, media_picker_open: false})
+    )
+  end
+
+  def maximize(js \\ %JS{}) do
+    js
+    # CSS handles the elegant transition animation
+    |> JS.remove_class("translate-y-100", to: "#smart_input_container")
+  end
+
+  def inline_expand(js \\ %JS{}, dom_id) do
+    js
+    |> JS.remove_class("grid-rows-[1fr]", to: "#inline_pill_slot_#{dom_id}")
+    |> JS.add_class("grid-rows-[0fr]", to: "#inline_pill_slot_#{dom_id}")
+    |> JS.remove_class("grid-rows-[0fr]", to: "#inline_full_slot_#{dom_id}")
+    |> JS.add_class("grid-rows-[1fr]", to: "#inline_full_slot_#{dom_id}")
+    |> JS.focus_first(to: "#inline_full_#{dom_id} textarea")
+  end
+
+  def inline_focus(js \\ %JS{}, dom_id) do
+    JS.focus_first(js, to: "#inline_full_#{dom_id} textarea")
+  end
+
+  def inline_collapse(js \\ %JS{}, dom_id) do
+    js
+    |> JS.remove_class("grid-rows-[1fr]", to: "#inline_full_slot_#{dom_id}")
+    |> JS.add_class("grid-rows-[0fr]", to: "#inline_full_slot_#{dom_id}")
+    |> JS.remove_class("grid-rows-[0fr]", to: "#inline_pill_slot_#{dom_id}")
+    |> JS.add_class("grid-rows-[1fr]", to: "#inline_pill_slot_#{dom_id}")
+  end
+
+  # A type form that validates on its own component (Surface's `<Form change=…>`, eg. a task or an
+  # offer) hands the draft status to the composer that owns it, which passes itself down as `event_target`
+  defp send_draft_status(socket) do
+    if owner = draft_owner(socket),
+      do:
+        Phoenix.LiveView.send_update(owner,
+          draft_status: Map.take(assigns(socket), [:input_status, :has_draft_content])
+        )
+
+    socket
+  end
+
+  # the composer that owns the draft, when this socket is another component's (nil on the owner itself)
+  defp draft_owner(socket) do
+    assigns = assigns(socket)
+    myself = assigns[:myself]
+
+    case assigns[:event_target] do
+      %Phoenix.LiveComponent.CID{} = owner when owner != myself -> owner
+      _ -> nil
+    end
+  end
+
+  # `choices[N][name]` fields (e.g. poll options) live outside `post[post_content]`
+  defp has_choice_content?(params) do
+    (e(params, "choices", nil) || %{})
+    |> Enum.any?(fn
+      {_index, choice} -> not is_nil(e(choice, "name", nil))
+      choice when is_map(choice) -> not is_nil(e(choice, "name", nil))
+      _ -> false
+    end)
+  end
+
   @doc """
   Cancel all pending uploads for the smart input
   This is useful when closing the composer or resetting it
@@ -1051,17 +1098,6 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     end
   end
 
-  def handle_event("reset", _params, socket) do
-    {:noreply, reset_input(socket)}
-  end
-
-  def handle_event(_, _params, socket) do
-    {:noreply,
-     socket
-     # to avoid un-reset the input
-     |> assign(reset_smart_input: false)}
-  end
-
   @doc "The audiences a reply to `reply_to` may choose, falling back to the personal choices when groups are not enabled."
   def reply_audiences(category, reply_to, current_user) do
     maybe_apply(
@@ -1089,10 +1125,11 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   end
 
   defp replace_boundary(socket, audience_id, label) do
-    Bonfire.Boundaries.LiveHandler.handle_event(
-      "replace_boundary",
-      %{"id" => audience_id, "name" => label},
-      socket
+    maybe_apply(
+      Bonfire.Boundaries.LiveHandler,
+      :handle_event,
+      ["replace_boundary", %{"id" => audience_id, "name" => label}, socket],
+      fallback_return: {:noreply, socket}
     )
   end
 
@@ -1147,7 +1184,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         switch_context(
           existing_group,
           context_id,
-          Bonfire.Classify.Web.Preview.CategoryLive.name(matching_topic, l("topic")),
+          category_name(matching_topic, l("topic")),
           :topic
         )
 
@@ -1156,16 +1193,19 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     end
   end
 
+  defp maybe_load_context_group(_, _, _, _, _, _), do: nil
+
   defp switch_context(existing_group, id, name, type) do
     Map.merge(existing_group, %{id: id, name: name, type: type})
   end
 
-  defp maybe_load_context_group(_, _, _, _, _, _), do: nil
-
   defp load_context_group(context_id, to_boundaries, to_circles, mentions, user) do
-    case Bonfire.Classify.Categories.get(context_id, [[:default], current_user: user]) do
+    case maybe_apply(Bonfire.Classify.Categories, :get, [
+           context_id,
+           [[:default], current_user: user]
+         ]) do
       {:ok, %{type: :group} = group} ->
-        name = Bonfire.Classify.Web.Preview.CategoryLive.name(group, l("Group"))
+        name = category_name(group, l("Group"))
 
         %{
           id: context_id,
@@ -1176,7 +1216,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
           to_boundaries: to_boundaries,
           to_circles: to_circles,
           mentions: mentions,
-          audiences: Bonfire.Classify.Boundaries.list_post_audiences(group),
+          audiences: list_post_audiences(group),
           topics: list_subtopics(context_id, user)
         }
 
@@ -1190,15 +1230,14 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
         %{
           id: context_id,
-          name: Bonfire.Classify.Web.Preview.CategoryLive.name(topic, l("topic")),
+          name: category_name(topic, l("topic")),
           type: :topic,
           group_id: parent_id,
-          group_name:
-            parent_id && Bonfire.Classify.Web.Preview.CategoryLive.name(parent, l("Group")),
+          group_name: parent_id && category_name(parent, l("Group")),
           to_boundaries: to_boundaries,
           to_circles: to_circles,
           mentions: mentions,
-          audiences: Bonfire.Classify.Boundaries.list_post_audiences(topic),
+          audiences: list_post_audiences(topic),
           topics: list_subtopics(parent_id, user)
         }
 
@@ -1207,15 +1246,27 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     end
   end
 
+  # the classify extension is optional: without it a category shows its fallback name and has no audiences
+  defp category_name(category, default) do
+    maybe_apply(Bonfire.Classify.Web.Preview.CategoryLive, :name, [category, default],
+      fallback_return: default
+    )
+  end
+
+  defp list_post_audiences(category) do
+    maybe_apply(Bonfire.Classify.Boundaries, :list_post_audiences, [category],
+      fallback_return: []
+    )
+  end
+
   # Capped at 50 to keep the picker dropdown manageable for groups with many topics.
   defp list_subtopics(nil, _user), do: []
 
   defp list_subtopics(parent_id, user) do
-    Bonfire.Classify.Categories.list_tree(
+    maybe_apply(Bonfire.Classify.Categories, :list_tree, [
       [:default, parent_category: parent_id, type: :topic, tree_max_depth: 1],
-      current_user: user,
-      pagination: %{limit: 50}
-    )
+      [current_user: user, pagination: %{limit: 50}]
+    ])
     |> e(:edges, [])
   end
 
@@ -1390,7 +1441,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         loaded
 
       _ ->
-        Bonfire.Boundaries.boundaries_on_objects([id(object)], current_user)
+        maybe_apply(Bonfire.Boundaries, :boundaries_on_objects, [[id(object)], current_user],
+          fallback_return: %{}
+        )
         |> Map.get(id(object))
     end
   end
@@ -1510,7 +1563,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       exclude_circles: [],
       verb_permissions: %{},
       reply_to_id: e(assigns(socket), :thread_id, nil),
-      to_boundaries: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+      to_boundaries:
+        maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
       smart_input_opts: default_smart_input_opts(),
       # Tell preserve_reply_state to allow clearing activity/object/reply_to_id
       clear_reply_data: true
@@ -1559,7 +1613,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       verb_permissions: %{},
       reply_to_id: e(assigns(socket), :thread_id, nil),
       thread_id: nil,
-      to_boundaries: Bonfire.Boundaries.Presets.default_boundaries(assigns(socket)),
+      to_boundaries:
+        maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
       smart_input_opts: default_smart_input_opts(%{create_object_type: nil}),
       # Tell preserve_reply_state to allow clearing activity/object/reply_to_id
       clear_reply_data: true

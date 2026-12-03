@@ -216,7 +216,7 @@
                   thread_mode={:nested}
                   class={@replied_activity_class}
                   hide_activity="subject"
-                  show_minimal_subject_and_note={Bonfire.UI.Social.ActivityLive.name_or_text(@object) || true}
+                  show_minimal_subject_and_note={maybe_apply(Bonfire.UI.Social.ActivityLive, :name_or_text, [@object]) || true}
                   showing_within={:smart_input}
                   activity_inception={@activity_inception}
                   object_boundary={@reply_to_boundary}
@@ -373,7 +373,7 @@
                 object={@quoted_object}
                 thread_mode={:nested}
                 class="quoted_activity"
-                show_minimal_subject_and_note={Bonfire.UI.Social.ActivityLive.name_or_text(@quoted_object) ||
+                show_minimal_subject_and_note={maybe_apply(Bonfire.UI.Social.ActivityLive, :name_or_text, [@quoted_object]) ||
                   true}
                 hide_actions
                 showing_within={:smart_input}
@@ -385,9 +385,8 @@
 
         <div
           :if={e(@activity, :subject, nil) != nil and
-            !Bonfire.Social.is_local?(
-              e(@activity, :subject, nil),
-              false
+            !maybe_apply(Bonfire.Social, :is_local?, [e(@activity, :subject, nil), false],
+              fallback_return: true
             ) and
             !maybe_apply(Bonfire.Federate.ActivityPub, :federating?, current_user(@__context__),
               context: @__context__,

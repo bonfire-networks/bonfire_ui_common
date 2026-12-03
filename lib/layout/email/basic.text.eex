@@ -1,4 +1,4 @@
-<%= Bonfire.Mailer.app_name() %>
+<%= maybe_apply(Bonfire.Mailer, :app_name, []) %>
 ----------------
 
 <%= @inner_content %>

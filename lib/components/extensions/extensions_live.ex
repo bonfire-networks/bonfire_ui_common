@@ -21,7 +21,9 @@ defmodule Bonfire.UI.Common.ExtensionsLive do
     # computed on the disconnected render too, so admins don't see the non-admin toggle before the socket connects
     {:ok,
      assign_new(socket, :can_instance_wide, fn ->
-       Bonfire.Boundaries.can?(socket, :toggle, :instance)
+       maybe_apply(Bonfire.Boundaries, :can?, [socket, :toggle, :instance],
+         fallback_return: false
+       )
      end)}
   end
 

@@ -54,19 +54,6 @@ defmodule Bonfire.UI.Common.NotificationLive do
      |> maybe_apply_root_flash()}
   end
 
-  # A notification that arrives while push works on this device is already on screen, shown by the service worker, so a toast would be the same thing twice. Dropped here rather than never sent, because this socket receives it through whatever the page subscribes to (a notifications feed view subscribes to the very topic notifications are broadcast on), so the only place that can decide is the one that knows about push. Unknown counts as "no push": a toast somebody did not need costs less than a notification they never saw.
-  defp without_duplicate_toast(%{notification: notification} = assigns, socket)
-       when not is_nil(notification) do
-    if push_active?(socket) do
-      debug("push works on this device, so the service worker shows this rather than a toast")
-      Map.drop(assigns, [:notification])
-    else
-      assigns
-    end
-  end
-
-  defp without_duplicate_toast(assigns, _socket), do: assigns
-
   def update(assigns, socket) do
     # debug(assigns, "assigns")
     current_user = current_user(socket) || current_user(assigns)
@@ -90,6 +77,19 @@ defmodule Bonfire.UI.Common.NotificationLive do
      |> assign(subscribed: subscribed?)
      |> maybe_apply_root_flash()}
   end
+
+  # A notification that arrives while push works on this device is already on screen, shown by the service worker, so a toast would be the same thing twice. Dropped here rather than never sent, because this socket receives it through whatever the page subscribes to (a notifications feed view subscribes to the very topic notifications are broadcast on), so the only place that can decide is the one that knows about push. Unknown counts as "no push": a toast somebody did not need costs less than a notification they never saw.
+  defp without_duplicate_toast(%{notification: notification} = assigns, socket)
+       when not is_nil(notification) do
+    if push_active?(socket) do
+      debug("push works on this device, so the service worker shows this rather than a toast")
+      Map.drop(assigns, [:notification])
+    else
+      assigns
+    end
+  end
+
+  defp without_duplicate_toast(assigns, _socket), do: assigns
 
   # What this socket currently believes about push here: its hook's own report wins, and until that arrives the connect param the browser cached last time stands in. Absent from both means a first visit, which counts as no push, since a message nobody needed costs less than a notification nobody saw.
   defp push_active?(socket, assigns \\ %{}) do
@@ -146,39 +146,6 @@ defmodule Bonfire.UI.Common.NotificationLive do
      |> update_fallback_subscription(push_active?, user)}
   end
 
-  # A subscription can start or stop being needed while somebody is looking at the page: they turn push on from the settings panel, or clear site data, or another tab unsubscribes the browser. The hook announces each of those, so this follows rather than waiting for a reload.
-  defp update_fallback_subscription(socket, true, _user) do
-    if socket.assigns[:subscribed] do
-      unsubscribe_from_own_notifications(socket)
-      assign(socket, subscribed: false)
-    else
-      socket
-    end
-  end
-
-  defp update_fallback_subscription(socket, false, user) do
-    if socket.assigns[:subscribed] or is_nil(user) or socket.assigns[:i] != 2 do
-      socket
-    else
-      assign(socket, subscribed: subscribe_to_own_notifications(user, socket))
-    end
-  end
-
-  defp unsubscribe_from_own_notifications(socket) do
-    feed_id =
-      maybe_apply(
-        Bonfire.Social.Feeds,
-        :my_feed_id,
-        [:notifications, current_user(socket)],
-        fallback_return: nil
-      )
-
-    if feed_id do
-      debug(feed_id, "push works here now, so the fallback subscription goes")
-      PubSub.unsubscribe(feed_id)
-    end
-  end
-
   # def show(js \\ %JS{}, selector) do
   #   JS.show(js,
   #     to: selector,
@@ -218,6 +185,39 @@ defmodule Bonfire.UI.Common.NotificationLive do
 
   def handle_event("click_away", _, socket) do
     {:noreply, socket}
+  end
+
+  # A subscription can start or stop being needed while somebody is looking at the page: they turn push on from the settings panel, or clear site data, or another tab unsubscribes the browser. The hook announces each of those, so this follows rather than waiting for a reload.
+  defp update_fallback_subscription(socket, true, _user) do
+    if socket.assigns[:subscribed] do
+      unsubscribe_from_own_notifications(socket)
+      assign(socket, subscribed: false)
+    else
+      socket
+    end
+  end
+
+  defp update_fallback_subscription(socket, false, user) do
+    if socket.assigns[:subscribed] or is_nil(user) or socket.assigns[:i] != 2 do
+      socket
+    else
+      assign(socket, subscribed: subscribe_to_own_notifications(user, socket))
+    end
+  end
+
+  defp unsubscribe_from_own_notifications(socket) do
+    feed_id =
+      maybe_apply(
+        Bonfire.Social.Feeds,
+        :my_feed_id,
+        [:notifications, current_user(socket)],
+        fallback_return: nil
+      )
+
+    if feed_id do
+      debug(feed_id, "push works here now, so the fallback subscription goes")
+      PubSub.unsubscribe(feed_id)
+    end
   end
 
   def handle_info(:clear_flash, socket) do

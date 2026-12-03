@@ -9,7 +9,7 @@
   <div class="group/card hidden has-[[data-app-banner-row]]:block pointer-events-auto mx-auto max-w-md rounded-box bg-base-100 ring-1 ring-primary/80 shadow-xl">
     {!-- the offers (install, and eg. push) share a title; the reload row speaks for itself --}
     <p class="hidden group-has-[[data-app-banner-offer]]/card:block px-4 pt-3 text-xs font-medium text-muted truncate">{l("Get more from %{name}",
-        name: Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())
+        name: Config.get([:ui, :theme, :instance_name], Config.app_module().name_and_flavour())
       )}</p>
 
     {!-- a line between rows; an extension row that doesn't apply renders no `data-app-banner-row`, so it neither shows nor draws one --}
@@ -22,7 +22,7 @@
       >
         <div class="flex-1 min-w-0">
           <p class="text-sm font-medium truncate">{l("%{name} has been updated",
-              name: Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())
+              name: Config.get([:ui, :theme, :instance_name], Config.app_module().name_and_flavour())
             )}</p>
           <p class="text-xs text-muted">{l("Please reload this page to use the latest improvements.")}</p>
         </div>

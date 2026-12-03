@@ -4,7 +4,7 @@
       :if={Config.get([:ui, :theme, :instance_image], nil)}
       src={Config.get([:ui, :theme, :instance_image], nil)}
       alt={l("Banner for %{instance}",
-        instance: Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())
+        instance: Config.get([:ui, :theme, :instance_name], Config.app_module().name_and_flavour())
       )}
       loading="lazy"
       class="h-[200px] object-cover rounded w-full bg-base-300"
@@ -14,7 +14,7 @@
         class="type-heading link link-hover text-base-content"
         to={path(Config.get(:home_page, :home))}
       >
-        {Config.get([:ui, :theme, :instance_name], Bonfire.Application.name_and_flavour())}
+        {Config.get([:ui, :theme, :instance_name], Config.app_module().name_and_flavour())}
       </LinkLive>
       <div :if={Config.get([:ui, :theme, :instance_description], nil)} class="mt-0.5 prose">
         {Config.get([:ui, :theme, :instance_description], "")}

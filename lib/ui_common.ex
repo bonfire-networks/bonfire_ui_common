@@ -1585,6 +1585,10 @@ defmodule Bonfire.UI.Common do
     |> debug()
   end
 
+  defp go_where?(session_go, %Ecto.Changeset{} = cs, default, current_path) do
+    go_where?(session_go, cs.changes, default, current_path)
+  end
+
   # Callers (`go_where?`) only reach here for internal paths or allow-listed
   # external origins, so an `external:` redirect here is already vetted.
   defp go_redirect_opt("http" <> _ = url), do: [external: url]
@@ -1614,10 +1618,6 @@ defmodule Bonfire.UI.Common do
   end
 
   def internal_go_path?(_), do: false
-
-  defp go_where?(session_go, %Ecto.Changeset{} = cs, default, current_path) do
-    go_where?(session_go, cs.changes, default, current_path)
-  end
 
   @doc """
   Whether this instance has a code of conduct at all.
@@ -2468,7 +2468,7 @@ defmodule Bonfire.UI.Common do
     :ok = Bonfire.Common.Config.put([otp_app, :host], new_config[:host])
 
     # Use Phoenix's config_change for hot reload with correct keyword list format
-    Bonfire.Application.config_change(
+    Bonfire.Common.Config.app_module().config_change(
       [{endpoint, [url: new_config]}],
       [{endpoint, [url: current]}],
       []

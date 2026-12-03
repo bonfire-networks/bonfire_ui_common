@@ -69,12 +69,12 @@
     <div class="text-xs tabular-nums">
       {!-- VersionLive credits Bonfire itself when the flavour shows its own version --}
       <a
-        :if={is_nil(Bonfire.Application.flavour_version())}
+        :if={is_nil(Config.app_module().flavour_version())}
         href={powered_by_url()}
         target="_top"
         class="link-hover"
       >{powered_by_name()}</a>
-      {#case Bonfire.Application.version()}
+      {#case Config.app_module().version()}
         {#match version}
           <Bonfire.UI.Common.VersionLive
             parent_id="impressum_version"

@@ -43,8 +43,8 @@ defmodule Bonfire.UI.Common.LiveHandlers.GracefulDegradation.Controller do
     with {:noreply, conn} <-
            LiveHandlers.handle_event(action, attrs, conn, __MODULE__)
            |> debug() do
-      msg = get_flash(conn, :error) || get_flash(conn, :info)
-      # TODO: use `Phoenix.Flash.get(@flash, key)` instead
+      flash = Phoenix.Flash.get(conn.assigns.flash, :error)
+      msg = flash || Phoenix.Flash.get(conn.assigns.flash, :info)
 
       %{
         conn: conn,
