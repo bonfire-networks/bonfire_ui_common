@@ -66,7 +66,12 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   end
 
   @doc "The corners the instance picked for the pages visitors see (`sharp`, `soft` or `round`), if any; `soft` is the theme's own (see `#guest-board[data-corners]` in app.css)."
-  def corners, do: Config.get([:ui, :theme, :guest_corners], nil)
+  def corners do
+    case Config.get([:ui, :theme, :guest_corners], nil) do
+      nil -> nil
+      corners -> to_string(corners)
+    end
+  end
 
   @doc "The instance's announcement for visitors, if it set one and left it switched on."
   def announcement do
@@ -103,7 +108,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   The header's layout, as the instance picked it in the site design Studio (`[:ui, :theme, :guest_header]`): `"logo_left"`, `"masthead"`, or `"minimal"` (the default: name, actions and the ☰ menu).
   """
   def header_layout do
-    case Config.get([:ui, :theme, :guest_header], nil) do
+    # as text: a saved value comes back as an atom when one of that name exists (`Settings.set/2` turns values into existing atoms)
+    case to_string(Config.get([:ui, :theme, :guest_header], nil)) do
       layout when layout in ["logo_left", "masthead"] -> layout
       _ -> "minimal"
     end
