@@ -109,6 +109,9 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     end
   end
 
+  @doc "How many links the instance can put in its header, as the links editors allow (the site design Studio's Header tab and the instance's About tab)."
+  def max_header_links, do: 6
+
   @doc "The instance's links for the header (its community links): only safe addresses (`Bonfire.Common.URIs.safe_link?/1`, since links stored before that check, or set in config, never went through it), and no link to the people directory when visitors can't see it, as `nav_items/1` does."
   def header_links(context) do
     show_people? = show_people?(context)
