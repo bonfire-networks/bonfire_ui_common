@@ -792,7 +792,7 @@ defmodule Bonfire.UI.Common do
   def cast_self(socket, assigns_to_broadcast) do
     assign_target_ids = current_account_and_or_user_ids(socket)
 
-    if assign_target_ids do
+    if assign_target_ids != [] do
       assign_and_broadcast(socket, assigns_to_broadcast, assign_target_ids)
     else
       debug(
@@ -1583,10 +1583,6 @@ defmodule Bonfire.UI.Common do
            else: [to: default]
     end
     |> debug()
-  end
-
-  defp go_where?(session_go, %Ecto.Changeset{} = cs, default, current_path) do
-    go_where?(session_go, cs.changes, default, current_path)
   end
 
   # Callers (`go_where?`) only reach here for internal paths or allow-listed

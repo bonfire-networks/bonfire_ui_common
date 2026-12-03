@@ -1,6 +1,6 @@
 <div>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-    {#for t <- @themes || []}
+    {#for t <- @themes}
       <div class={
         "bg-base-100",
         "ring-2 ring-primary": to_string(t) == to_string(@theme)

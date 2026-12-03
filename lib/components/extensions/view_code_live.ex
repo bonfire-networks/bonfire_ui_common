@@ -65,7 +65,7 @@ defmodule Bonfire.UI.Common.ViewCodeLive do
         |> String.replace(".Ui.", ".UI.")
         |> Types.maybe_to_module() || List.first(modules)
 
-    if module || modules do
+    if module do
       do_load_code(from_beam?, maybe_to_atom!(function), module, modules, app)
     end
   end

@@ -400,7 +400,11 @@ defmodule Bonfire.UI.Common.Routes do
         get("/:id", Bonfire.UI.Common.EmbedWidgetController, :show)
       end
 
+      # source of the instance's extensions, for admins (`RawCodeController` limits it to source folders and file types)
       scope "/extensions/code/raw" do
+        pipe_through(:browser)
+        pipe_through(:admin_required)
+
         match(
           :*,
           "/*path",

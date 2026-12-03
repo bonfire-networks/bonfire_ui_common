@@ -39,7 +39,7 @@
           </option>
         {/if}
       {/for}
-      {#for val when is_binary(val) or is_atom(val) <- @options || []}
+      {#for val when is_binary(val) or is_atom(val) <- @options}
         <option
           value={to_string(val)}
           selected={if @current_value == val or to_string(@current_value) == to_string(val), do: "selected"}
