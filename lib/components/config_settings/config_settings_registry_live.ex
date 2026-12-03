@@ -4,6 +4,7 @@ defmodule Bonfire.UI.Common.ConfigSettingsRegistryLive do
   """
   use Bonfire.UI.Common.Web, :stateful_component
   alias Bonfire.Common.ConfigSettingsRegistry
+  alias Bonfire.UI.Common.ConfigSettingsListLive
 
   prop scope, :any, default: nil
 
@@ -60,7 +61,7 @@ defmodule Bonfire.UI.Common.ConfigSettingsRegistryLive do
   defp filter_items(items, term) do
     Enum.filter(items, fn item ->
       keys_str = ConfigSettingsListLive.format_key_for_display(item.keys)
-      default_str = ConfigSettingsListLive.format_value(item.default)
+      default_str = ConfigSettingsListLive.format_value(item.default) |> to_string()
 
       # Check if the term appears in the keys or default value
       keys_match = String.contains?(String.downcase(keys_str), String.downcase(term))

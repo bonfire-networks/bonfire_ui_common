@@ -32,4 +32,7 @@ defmodule Bonfire.UI.Common.PolicyDropdownLive do
 
   @doc "Shows only the icon in the trigger; the choice stays as screen-reader text and tooltip, e.g. when the header is crowded."
   prop icon_only, :boolean, default: false
+
+  @doc "Extra entries below the choices, e.g. a button opening the custom boundaries editor."
+  slot default
 end

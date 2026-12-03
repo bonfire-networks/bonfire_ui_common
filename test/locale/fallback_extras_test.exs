@@ -276,6 +276,39 @@ defmodule Bonfire.UI.Common.FallbackExtrasTest do
       assert Gettext.get_locale(Bonfire.Common.Localise.Gettext) == "it"
     end
 
+    test "the home page of an account with no user uses the account's language" do
+      account = account_with("fr_FR", [])
+      Localise.put_locale("en")
+
+      conn(account: account)
+      |> Conn.put_req_header("accept-language", "it")
+      |> visit("/")
+      |> assert_has("span[data-role=locale]", text: "fr")
+    end
+
+    test "a static mount that knows only the account id uses the account's language and looks up no id as scope" do
+      account = account_with("fr_FR", [])
+      conn = account_only_request(account, "es")
+
+      socket = %Phoenix.LiveView.Socket{
+        assigns: %{
+          __changed__: %{},
+          __context__: %{current_account_id: account.id},
+          current_account_id: account.id
+        }
+      }
+
+      Localise.put_locale("en")
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {:ok, _} = Locale.mount(%{}, session_of(conn), socket)
+        end)
+
+      refute log =~ "ID was provided as scope"
+      assert Gettext.get_locale(Bonfire.Common.Localise.Gettext) == "fr_FR"
+    end
+
     test "a LiveView page uses the account's language" do
       account = account_with("fr_FR", ["it"])
       conn = account_only_request(account, "es")

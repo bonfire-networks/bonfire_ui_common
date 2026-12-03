@@ -68,14 +68,15 @@ defmodule Bonfire.UI.Common.Plugs.MaybeActivityRedirectPlug do
   def maybe_redirect(%{params: params} = conn) when not is_nil(params) do
     request_url = request_url(conn)
 
-    case Bonfire.Common.URIs.canonical_url(page_object(params) || params) do
-      url when is_binary(url) and url != request_url ->
-        conn
-        |> Phoenix.Controller.redirect(external: url)
-        |> halt()
-
-      _ ->
-        as_html_if_live_view(conn)
+    # a page whose params name no object has nothing to redirect to, so it is served as it is
+    with object when not is_nil(object) <- page_object(params),
+         url when is_binary(url) and url != request_url <-
+           Bonfire.Common.URIs.canonical_url(object) do
+      conn
+      |> Phoenix.Controller.redirect(external: url)
+      |> halt()
+    else
+      _ -> as_html_if_live_view(conn)
     end
   end
 

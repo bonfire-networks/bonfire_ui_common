@@ -37,4 +37,7 @@
     <span class="grow">{option.label}</span>
     <#Icon iconify="ph:check" class="size-4 invisible group-aria-pressed:visible" />
   </button>
+  <div :if={slot_assigned?(:default)} class="mt-1 border-t border-divider pt-1">
+    <#slot />
+  </div>
 </Dropdown>
