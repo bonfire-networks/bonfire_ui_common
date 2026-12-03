@@ -11,7 +11,6 @@ defmodule Bonfire.UI.Common.ServerTimingPlug do
 
   @behaviour Plug
   import Plug.Conn
-  require Logger
 
   alias Bonfire.UI.Common.PageTimingStorage
 

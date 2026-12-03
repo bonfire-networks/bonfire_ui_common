@@ -165,7 +165,7 @@ defmodule Bonfire.UI.Common.LiveHandlers do
   """
   def handle_info(blob, socket, source_module \\ nil, fun \\ nil)
 
-  def handle_info({:EXIT, pid, :normal}, socket, source_module, _fun) do
+  def handle_info({:EXIT, _pid, :normal}, socket, _source_module, _fun) do
     {:noreply, socket}
   end
 

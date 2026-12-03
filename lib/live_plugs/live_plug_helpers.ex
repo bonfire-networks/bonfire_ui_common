@@ -143,7 +143,7 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
             maybe_get_connect_info(socket, :x_headers)
           )
 
-        with {:error, e} <- :inet_parse.ntoa(client) do
+        with {:error, _e} <- :inet_parse.ntoa(client) do
           nil
         else
           ip ->
@@ -340,7 +340,7 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
     # end
   end
 
-  defp assign_default_params(params, socket, assigns) do
+  defp assign_default_params(_params, socket, assigns) do
     socket
     |> assign_global(assigns)
     |> Iconify.maybe_set_favicon(

@@ -21,10 +21,10 @@ defmodule Bonfire.UI.Common.BadgeCounterLive do
 
   def update(%{count_increment: inc} = assigns, socket) do
     new_count = e(assigns(socket), :count, 0) + inc
-    feed_id = e(assigns, :feed_id, nil) || e(assigns(socket), :feed_id, nil)
-
-    persistent? =
-      e(assigns, :__context__, :sticky, nil) || e(assigns(socket), :__context__, :sticky, nil)
+    # feed_id = e(assigns, :feed_id, nil) || e(assigns(socket), :feed_id, nil)
+    #
+    # persistent? =
+    #   e(assigns, :__context__, :sticky, nil) || e(assigns(socket), :__context__, :sticky, nil)
 
     # if feed_id and !persistent?,
     #   do: persistent_put(socket, feed_id, new_count)
@@ -33,11 +33,11 @@ defmodule Bonfire.UI.Common.BadgeCounterLive do
   end
 
   def update(%{count_loaded: true} = assigns, socket) do
-    feed_id = e(assigns, :feed_id, nil) || e(assigns(socket), :feed_id, nil)
-    count = e(assigns, :count, 0)
-
-    persistent? =
-      e(assigns, :__context__, :sticky, nil) || e(assigns(socket), :__context__, :sticky, nil)
+    # feed_id = e(assigns, :feed_id, nil) || e(assigns(socket), :feed_id, nil)
+    # count = e(assigns, :count, 0)
+    #
+    # persistent? =
+    #   e(assigns, :__context__, :sticky, nil) || e(assigns(socket), :__context__, :sticky, nil)
 
     # if feed_id && !persistent?,
     #   do: persistent_put(socket, feed_id, count)

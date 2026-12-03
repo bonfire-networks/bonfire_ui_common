@@ -519,7 +519,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
            audience_id in maybe_apply(
              Bonfire.Classify.Boundaries,
              :list_post_audiences,
-             [category], fallback_return: []) do
+             [category],
+             fallback_return: []
+           ) do
       replace_boundary(
         socket,
         audience_id,
@@ -1333,12 +1335,11 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
   def set_smart_input_opts(socket, %{} = opts_to_set) do
     # Make sure smart_input_opts is a map
-    current_opts =
-      set_smart_input_opts(
-        assigns(socket),
-        assigns(socket)[:smart_input_opts] || %{},
-        %{} = opts_to_set
-      )
+    set_smart_input_opts(
+      assigns(socket),
+      assigns(socket)[:smart_input_opts] || %{},
+      %{} = opts_to_set
+    )
   end
 
   def set_smart_input_opts(context, current_opts, %{} = opts_to_set) do

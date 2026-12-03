@@ -3,7 +3,6 @@ defmodule Bonfire.UI.Common.ConfigSettingsListLive do
   LiveView for displaying registered configuration and settings keys.
   """
   use Bonfire.UI.Common.Web, :stateless_component
-  alias Bonfire.Common.ConfigSettingsRegistry
   alias Bonfire.Common.Settings.LiveHandler
 
   prop settings, :list

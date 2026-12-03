@@ -182,7 +182,7 @@ defmodule Bonfire.UI.Common.ReusableModalLive do
 
   defp maybe_set_assigns(component, reusable_modal_id, assigns, opts \\ [])
 
-  defp maybe_set_assigns(_component, "media_player_modal", assigns, opts) do
+  defp maybe_set_assigns(_component, "media_player_modal", assigns, _opts) do
     # TODO: forward opts (eg for PID)
     # TODO: detect if we're already in the sticky view
     # debug(assigns, "try sending to media player")

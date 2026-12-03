@@ -81,7 +81,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
         {:noreply, socket |> assign(links: links) |> assign_flash(:error, message)}
 
       _error ->
-        {:noreply, socket |> assign(links: links) |> assign_flash(:error, l("Could not save links"))}
+        {:noreply,
+         socket |> assign(links: links) |> assign_flash(:error, l("Could not save links"))}
     end
   end
 

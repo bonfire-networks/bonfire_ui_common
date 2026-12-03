@@ -284,10 +284,10 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   def handle_event(
         "reorder_widget",
         %{
-          "old_index" => old_index,
-          "new_index" => new_index,
+          "old_index" => _old_index,
+          "new_index" => _new_index,
           "parent_item" => parent_item,
-          "source_item" => source_item,
+          "source_item" => _source_item,
           "target_order" => target_order
         },
         socket
@@ -304,10 +304,10 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   def handle_event(
         "reorder_sub_widget",
         %{
-          "old_index" => old_index,
-          "new_index" => new_index,
+          "old_index" => _old_index,
+          "new_index" => _new_index,
           "parent_item" => parent_item,
-          "source_item" => source_item,
+          "source_item" => _source_item,
           "target_order" => target_order
         },
         socket

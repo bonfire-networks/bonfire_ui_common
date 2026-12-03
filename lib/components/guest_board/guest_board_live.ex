@@ -201,11 +201,11 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
 
   @doc "How many links the instance can put in its header, as the links editors allow (the site design Studio's Header tab and the instance's About tab): the `max:` that `community_links/0` declares, which every save of the links is checked against."
   def max_header_links,
+    # the registry is built from a scan of modules on first use: 6 if it holds no declaration for the key
     do:
       Bonfire.Common.ConfigSettingsRegistry.declaration(
         Config.keys_tree([:ui, :theme, :instance_welcome, :links])
       )[:max] ||
-        # the registry is built from a scan of modules on first use: 6 if it holds no declaration for the key
         6
 
   @doc "The instance's links for the header (its community links): only safe addresses (`Bonfire.Common.URIs.safe_link?/1`, since links stored before that check, or set in config, never went through it), and no link to the people directory when visitors can't see it, as `nav_items/1` does."

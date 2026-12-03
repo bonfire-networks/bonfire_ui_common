@@ -1,7 +1,6 @@
 defmodule Bonfire.UI.Common.Routes do
   use Bonfire.Common.Config
   use Bonfire.Common.Localise
-  require Bonfire.UI.Common.Web
   import Untangle
 
   # list all resources that will be needed later when rendering page, see https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/103

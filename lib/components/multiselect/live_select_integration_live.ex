@@ -191,11 +191,11 @@ defmodule Bonfire.UI.Common.LiveSelectIntegrationLive do
     """
   end
 
-  defp value_mapper(%{id: id, name: name} = value) do
+  defp value_mapper(%{id: _id, name: name} = value) do
     %{label: name, value: value}
   end
 
-  defp value_mapper(%{id: id} = value) do
+  defp value_mapper(%{id: _id} = value) do
     name =
       e(value, :name, nil) || e(value, :profile, :name, nil) ||
         e(value, :username, nil) || e(value, :named, :name, nil)

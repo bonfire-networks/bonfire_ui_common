@@ -96,7 +96,7 @@ defmodule Bonfire.UI.Common do
   A stateful `<StatefulComponent>` maps instead to Phoenix's own
   `<.live_component module={...}>`, which takes a dynamic module natively.
   """
-  def dynamic_component(%{module: mod} = assigns) do
+  def dynamic_component(%{module: _mod} = assigns) do
     {mod, assigns} = Map.pop(assigns, :module)
     {fun, assigns} = Map.pop(assigns, :function, :render)
     maybe_apply_or_ret(assigns, mod, fun)

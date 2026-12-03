@@ -393,5 +393,10 @@
 
 <div class="relative z-max">
   <Bonfire.UI.Common.NotificationLive id={:notification} root_flash={@flash} />
-  <Bonfire.UI.Common.AppBannerLive id="app_banner" static_changed={@static_changed} />
+  {!-- profile pages only: on account-only pages (eg. creating or switching profile) its hook's events would be refused for lack of a user, bouncing the account to login --}
+  <Bonfire.UI.Common.AppBannerLive
+    :if={@current_user_id}
+    id="app_banner"
+    static_changed={@static_changed}
+  />
 </div>

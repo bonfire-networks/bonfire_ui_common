@@ -20,7 +20,10 @@ defmodule Bonfire.UI.Common.SettingsForgedValuesTest do
 
   # an undeclared key, so any value reaches the store: a declared one (eg. `[:ui, :font_family]`) would refuse these values by its type before the checks tested here
   defp stored(me),
-    do: Settings.get([:ui, :forged_values_probe], nil, current_user: Bonfire.Me.Users.get_current(me.id))
+    do:
+      Settings.get([:ui, :forged_values_probe], nil,
+        current_user: Bonfire.Me.Users.get_current(me.id)
+      )
 
   # the forged value may crash the page when it is rendered after saving: only what was stored matters
   defp send_setting(view, event, value, extra \\ %{}) do

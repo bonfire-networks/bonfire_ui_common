@@ -14,7 +14,14 @@ defmodule Bonfire.UI.Common.RawBodyReader do
   @raw_body_key :bonfire_raw_body
 
   def read_body(conn, opts) do
-    with {:ok, body, conn} <- ActivityPub.Web.Plugs.DigestPlug.read_body(conn, opts) do
+    # the digest plug is ActivityPub's, which may be absent or disabled, then it is the plain body read
+    digest_plug = Bonfire.Common.Extend.maybe_module(ActivityPub.Web.Plugs.DigestPlug)
+
+    with {:ok, body, conn} <-
+           if(digest_plug,
+             do: digest_plug.read_body(conn, opts),
+             else: Conn.read_body(conn, opts)
+           ) do
       {:ok, body, maybe_stash(conn, body)}
     end
   end

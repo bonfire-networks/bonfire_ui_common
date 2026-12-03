@@ -403,6 +403,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
         :system,
         context
       )
+
     themes_light = Settings.get([:ui, :themes_light], ["light"], context) |> List.wrap()
     themes_dark = Settings.get([:ui, :themes_dark], ["dark"], context) |> List.wrap()
     # a name is kept if either mode lists it (eg. a flavour using its one light theme as dark too)

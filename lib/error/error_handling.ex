@@ -307,7 +307,7 @@ defmodule Bonfire.UI.Common.ErrorHandling do
       {:halt, %Phoenix.LiveView.Socket{} = socket} ->
         {:halt, socket}
 
-      {:halt, %Phoenix.LiveView.Socket{} = socket, opts} ->
+      {:halt, %Phoenix.LiveView.Socket{} = socket, _opts} ->
         {:halt, socket}
 
       {:halt, reply, %Phoenix.LiveView.Socket{} = socket} ->

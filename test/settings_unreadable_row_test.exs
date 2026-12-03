@@ -13,6 +13,7 @@ defmodule Bonfire.UI.Common.SettingsUnreadableRowTest do
 
   setup do
     me = fake_user!(fake_account!())
+
     # an undeclared key, so any value is stored as it is (a declared key is checked against its type)
     {:ok, _} = Settings.put([:ui, :unreadable_row_probe], "serif", current_user: me)
     me = Bonfire.Me.Users.get_current(me.id)

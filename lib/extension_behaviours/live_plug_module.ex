@@ -13,7 +13,6 @@ defmodule Bonfire.UI.Common.LivePlugModule do
   @callback mount(params :: map(), session :: map(), socket :: map()) :: any
   @callback pipeline_name() :: atom
 
-  require Bonfire.Common.Extend
   use Untangle
 
   def app_modules() do

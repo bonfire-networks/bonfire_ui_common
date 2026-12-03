@@ -55,7 +55,11 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
       :persistent_term.put(
         registry,
-        update_in(declared, [:declared, :exact], &Map.delete(&1, Bonfire.Common.Config.keys_tree(@keys)))
+        update_in(
+          declared,
+          [:declared, :exact],
+          &Map.delete(&1, Bonfire.Common.Config.keys_tree(@keys))
+        )
       )
 
       {:ok, _} =

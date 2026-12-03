@@ -46,14 +46,28 @@ defmodule Bonfire.UI.Common.ErrorView do
 
   def render("401.html", %{reason: %{code: :needs_login, message: message} = _reason} = _assigns) do
     debug("show login form")
-    assigns = %{form: maybe_apply(Bonfire.UI.Me.LoginController, :form_cs, []), title: message}
+    login_view = maybe_module(Bonfire.UI.Me.LoginViewLive)
+
+    assigns = %{
+      # the login view reads its fields from a form, as the login page gives it (`to_form/1`), not from the changeset
+      form:
+        if(login_view,
+          do:
+            maybe_apply(Bonfire.UI.Me.LoginController, :form_cs, [], fallback_return: nil)
+            |> then(&(&1 && Phoenix.Component.to_form(&1)))
+        ),
+      title: message,
+      login_view: login_view
+    }
+
     # Bonfire.UI.Me.LoginLive.custom_render()
     # Bonfire.UI.Me.LoginViewLive.render(assigns)
     ~H"""
     <h1 class="text-base-content">
       {@title}
     </h1>
-    <Bonfire.UI.Me.LoginViewLive.render form={@form} error={nil} __context__={%{}} />
+    {if @login_view,
+      do: @login_view.render(%{__changed__: nil, form: @form, error: nil, __context__: %{}})}
     """
   end
 
@@ -150,7 +164,7 @@ defmodule Bonfire.UI.Common.ErrorView do
 
   # Return a map for JSON responses - Phoenix will encode it
   defp json_error(http_code, details) do
-    {codename, msg} = Bonfire.Fail.get_error_tuple(http_code) || {nil, "Error #{http_code}"}
+    {_codename, msg} = Bonfire.Fail.get_error_tuple(http_code) || {nil, "Error #{http_code}"}
 
     %{
       "error" => msg || "Error",

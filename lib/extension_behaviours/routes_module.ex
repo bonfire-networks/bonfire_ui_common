@@ -11,8 +11,6 @@ defmodule Bonfire.UI.Common.RoutesModule do
   @callback declare_routes() :: any
   @optional_callbacks declare_routes: 0
 
-  require Bonfire.Common.Extend
-
   def app_modules() do
     Bonfire.Common.ExtensionBehaviour.behaviour_app_modules(__MODULE__)
   end

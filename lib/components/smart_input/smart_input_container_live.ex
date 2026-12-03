@@ -215,7 +215,7 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
     end)
   end
 
-  defp maybe_preserve_assign(assigns, key, nil), do: assigns
+  defp maybe_preserve_assign(assigns, _key, nil), do: assigns
 
   defp maybe_preserve_assign(assigns, key, existing_value) do
     # Preserve existing value if incoming is nil (e.g., during minimize/maximize)

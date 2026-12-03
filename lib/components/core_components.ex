@@ -17,7 +17,6 @@ defmodule Bonfire.UI.Common.CoreComponents do
   use Phoenix.Component
   use Bonfire.Common.Localise
   import Bonfire.UI.Common.ErrorHelpers
-  import Bonfire.UI.Common.DesignSystem
   import Iconify
   alias Phoenix.LiveView.JS
 

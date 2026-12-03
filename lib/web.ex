@@ -48,7 +48,7 @@ defmodule Bonfire.UI.Common.Web do
     # end
   end
 
-  def controller(caller, opts \\ []) do
+  def controller(_caller, opts \\ []) do
     {namespace, opts} =
       Keyword.pop_lazy(opts, :namespace, fn ->
         Bonfire.Common.Config.get(:default_web_namespace, Bonfire.UI.Common)
@@ -94,7 +94,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def rate_limit_reached(conn, retry_after, opts) do
+  def rate_limit_reached(conn, retry_after, _opts) do
     use Bonfire.Common.Localise
 
     # Check for special response handling (e.g., for login to prevent credential stuffing hints)
@@ -117,7 +117,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def layout(caller, opts \\ []) do
+  def layout(_caller, opts \\ []) do
     opts =
       opts
       |> Keyword.put_new(:namespace, Bonfire.UI.Common.Web)
@@ -143,7 +143,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def view(caller, opts \\ []) do
+  def view(_caller, opts \\ []) do
     opts =
       opts
       |> Keyword.put_new(:namespace, Bonfire.UI.Common.Web)
@@ -182,7 +182,7 @@ defmodule Bonfire.UI.Common.Web do
   #   )
   # end
 
-  def live_view(caller, opts \\ []) do
+  def live_view(_caller, opts \\ []) do
     # IO.inspect(live_view: opts)
     # maybe_put_layout(opts, :live)
     opts =
@@ -231,7 +231,7 @@ defmodule Bonfire.UI.Common.Web do
   end
 
   # plain-stack analogue of `surface_live_view_child`: a nested LiveView (live_render'd inside another view), child mount hook instead of the regular mount + handle_params chain, no mjml/text variants
-  def live_view_child(caller, opts \\ []) do
+  def live_view_child(_caller, opts \\ []) do
     opts =
       Keyword.put_new(
         opts,
@@ -262,7 +262,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def live_component(caller, opts \\ []) do
+  def live_component(_caller, opts \\ []) do
     quote do
       @moduledoc false
       # use Bonfire.UI.Common.ComponentRenderHandler
@@ -295,7 +295,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def function_component(caller, opts \\ []) do
+  def function_component(_caller, _opts \\ []) do
     quote do
       @moduledoc false
       # , unquote(Bonfire.UI.Common.Web.take_components_opts(opts))
@@ -366,7 +366,7 @@ defmodule Bonfire.UI.Common.Web do
     if Keyword.keyword?(opts), do: Keyword.take(opts, [:global_prefixes]), else: Keyword.new()
   end
 
-  def live_handler(caller, _opts \\ []) do
+  def live_handler(_caller, _opts \\ []) do
     quote do
       import Phoenix.LiveView
       import Phoenix.Component
@@ -387,7 +387,7 @@ defmodule Bonfire.UI.Common.Web do
   #   end
   # end
 
-  def live_plug(caller, _opts \\ []) do
+  def live_plug(_caller, _opts \\ []) do
     quote do
       unquote(common_helpers())
 
@@ -396,7 +396,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def plug(caller, _opts \\ []) do
+  def plug(_caller, _opts \\ []) do
     quote do
       unquote(common_helpers())
 
@@ -405,7 +405,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def router(caller, opts \\ []) do
+  def router(_caller, opts \\ []) do
     quote do
       use Phoenix.Router, unquote(opts)
       unquote(common_helpers())
@@ -418,7 +418,7 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
-  def channel(caller, opts \\ []) do
+  def channel(_caller, opts \\ []) do
     quote do
       use Phoenix.Channel, unquote(opts)
       import Untangle
@@ -759,13 +759,12 @@ defmodule Bonfire.UI.Common.Web do
 
   defmacro __render_before_compile__(env) do
     if Module.defines?(env.module, {:render, 1}) do
-      assigns = %{}
       # This one runs before Phoenix has generated the render/1 function
       render_override(env)
     end
   end
 
-  defmacro __render_after_compile__(env, _bytecode) do
+  defmacro __render_after_compile__(_env, _bytecode) do
     # This one runs after Phoenix has generated the render/1 function
     quote do
       # nothing 
@@ -909,7 +908,7 @@ defmodule Bonfire.UI.Common.Web do
   end
 
   if Bonfire.Common.Extend.module_enabled?(Surface) do
-    def surface_live_view_child(caller, opts \\ []) do
+    def surface_live_view_child(_caller, opts \\ []) do
       opts =
         Keyword.put_new(
           opts,
@@ -938,7 +937,7 @@ defmodule Bonfire.UI.Common.Web do
       end
     end
 
-    def surface_live_view(caller, opts \\ []) do
+    def surface_live_view(_caller, opts \\ []) do
       opts =
         Keyword.put_new(
           opts,
@@ -974,7 +973,7 @@ defmodule Bonfire.UI.Common.Web do
       end
     end
 
-    def stateful_component(caller, opts \\ []) do
+    def stateful_component(_caller, opts \\ []) do
       # opts =
       #   Keyword.put_new(
       #     opts,
@@ -1010,7 +1009,7 @@ defmodule Bonfire.UI.Common.Web do
       end
     end
 
-    def stateless_component(caller, opts \\ []) do
+    def stateless_component(_caller, _opts \\ []) do
       quote do
         @moduledoc false
 
@@ -1040,7 +1039,7 @@ defmodule Bonfire.UI.Common.Web do
       end
     end
 
-    def macro_component(caller, opts \\ []) do
+    def macro_component(_caller, opts \\ []) do
       quote do
         @moduledoc false
         alias Surface.MacroComponent

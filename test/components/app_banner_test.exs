@@ -31,6 +31,17 @@ defmodule Bonfire.UI.Common.AppBannerTest do
     view
   end
 
+  describe "pages with no profile selected" do
+    # the hook's events need a user, so on an account-only page (eg. creating a profile) they bounced the account to the login page
+    test "don't mount the banner" do
+      account = fake_account!()
+      {:ok, view, _html} = live(conn(account: account), "/create-user")
+
+      assert has_element?(view, "#create-user-form")
+      refute has_element?(view, @banner)
+    end
+  end
+
   describe "reload row" do
     test "stays away in a tab running the current assets", %{conn: conn} do
       view = dashboard(conn, "assets/bonfire_live-new.js")

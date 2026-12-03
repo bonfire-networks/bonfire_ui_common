@@ -19,7 +19,7 @@ defmodule Bonfire.UI.Common.StaticGeneratedPlug do
     conn
   end
 
-  def make_request_path_static(%{query_params: %{"_format" => format}} = conn, _) do
+  def make_request_path_static(%{query_params: %{"_format" => _format}} = conn, _) do
     # for LVN
     info("skip cache")
     conn

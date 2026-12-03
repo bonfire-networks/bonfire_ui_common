@@ -7,8 +7,6 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
   import Phoenix.ConnTest
   import Untangle
   # alias Bonfire.UI.Common.Web
-  alias Bonfire.Common.Utils
-  alias Bonfire.Me.Users
   alias Bonfire.Data.Identity.Account
   alias Bonfire.Data.Identity.User
   # alias Surface.Components.Dynamic
@@ -189,7 +187,7 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
     live_pubsub_wait(pid)
   end
 
-  def live_pubsub_wait(%{pid: pid} = liveview) do
+  def live_pubsub_wait(%{pid: pid}) do
     live_pubsub_wait(pid)
   end
 
@@ -203,7 +201,7 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
     render_async(liveview)
   end
 
-  def live_async_wait(%{view: %{pid: pid} = liveview}) do
+  def live_async_wait(%{view: %{pid: _pid} = liveview}) do
     live_async_wait(liveview)
   end
 

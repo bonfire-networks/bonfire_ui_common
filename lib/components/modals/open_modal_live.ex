@@ -159,7 +159,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
         %{
           "previous_scroll" => previous_scroll,
           "previous_url" => previous_url
-        } = attrs,
+        },
         socket
       ) do
     debug("open!")

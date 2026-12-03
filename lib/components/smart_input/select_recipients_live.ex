@@ -48,7 +48,7 @@ defmodule Bonfire.UI.Common.SelectRecipientsLive do
           "multi_select" => %{
             "_unused_select_recipient_multiselect_text_input" => _,
             "select_recipient_multiselect_empty_selection" => "",
-            "select_recipient_multiselect_text_input" => text_input
+            "select_recipient_multiselect_text_input" => _text_input
           }
         } = _params,
         socket
