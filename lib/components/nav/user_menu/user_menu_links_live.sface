@@ -75,7 +75,9 @@ id="user_menu_new_group"
 
 {!-- for anyone whose role opens at least one instance settings tab (`Bonfire.UI.Me.InstanceSettings`): admins, moderators, custom instance roles --}
 <li :if={is_map(current_user(@__context__)) and
-  maybe_apply(Bonfire.UI.Me.InstanceSettings, :any_access?, [@__context__], fallback_return: false) == true}>
+  maybe_apply(Bonfire.UI.Me.InstanceSettings, :any_access?, [@__context__],
+    fallback_return: false
+  ) == true}>
   <LinkLive to={~p"/settings/instance"} class="flex items-center gap-3 text-sm text-base-content">
     <#Icon iconify="ph:shield-fill" class="size-4 shrink-0 text-muted" />
     <span class="flex-1 truncate">{l("Instance Settings")}</span>

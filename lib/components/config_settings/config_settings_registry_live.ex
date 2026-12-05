@@ -30,7 +30,9 @@ defmodule Bonfire.UI.Common.ConfigSettingsRegistryLive do
        filtered_settings: registry.settings
      )
      # asked once here rather than per row in the list, of the socket since the context isn't among `assigns`
-     |> then(&assign(&1, hide_values?: ConfigSettingsListLive.hide_values?(&1.assigns[:scope], &1)))}
+     |> then(
+       &assign(&1, hide_values?: ConfigSettingsListLive.hide_values?(&1.assigns[:scope], &1))
+     )}
   end
 
   @impl true

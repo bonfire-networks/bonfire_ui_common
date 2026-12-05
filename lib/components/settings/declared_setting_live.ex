@@ -36,6 +36,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   end
 
   defp enum_values({:enum, values}), do: values
+
   # keys known only at runtime: `__get__/2` rather than the `get` macro, which registers its keys at compile time (as `ValueType.cast/3` does)
   defp enum_values({:enum_from, keys}), do: List.wrap(Config.__get__(keys, []))
 
