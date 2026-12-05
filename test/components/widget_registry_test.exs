@@ -136,6 +136,22 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
     assert %{current_user_required: false} = by_id(:welcome)
   end
 
+  # a disabled widget module is skipped when listing, rather than called to find out it is disabled and logged about
+  test "a disabled widget is left out of the list, with no notice about its module" do
+    Process.put(
+      [:bonfire_ui_social, Bonfire.UI.Social.WidgetTrendingDiscussionsLive, :modularity],
+      :disabled
+    )
+
+    log =
+      ExUnit.CaptureLog.capture_log([level: :warning], fn ->
+        refute Enum.any?(declared(), &(&1.id == :trending_discussions))
+        assert by_id(:welcome)
+      end)
+
+    refute log =~ "is not available or is disabled"
+  end
+
   describe "custom widgets" do
     alias Bonfire.UI.Common.Widgets
 

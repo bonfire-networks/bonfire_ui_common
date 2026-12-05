@@ -7,7 +7,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
   @guest_allowed_events ~w(open toggle close)
   alias Bonfire.UI.Common.ReusableModalLive
 
-  @default_modal_id "modal"
+  # @default_modal_id "modal"
 
   @doc """
   The open button's click: in modal mode, remember the focused element first (`JS.push_focus`) so

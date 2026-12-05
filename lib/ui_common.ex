@@ -2242,11 +2242,15 @@ defmodule Bonfire.UI.Common do
       "modal_feed_post123_container456"
   """
   def deterministic_dom_id(component_type, object, context \\ nil, parent_id \\ nil) do
+    # strings, atoms (e.g. module names) and numbers (e.g. an `order`) are used as they are: `id/1` gives a string back unchanged, and doesn't take atoms or numbers (it would log a debug for each)
     object_id =
-      case id(object) do
-        nil when is_binary(object) or is_atom(object) or is_number(object) -> object
-        nil -> :erlang.phash2(object, 1_000_000)
-        id -> id
+      if is_binary(object) or is_atom(object) or is_number(object) do
+        object
+      else
+        case id(object) do
+          nil -> :erlang.phash2(object, 1_000_000)
+          id -> id
+        end
       end
 
     [component_type, parent_id, context, object_id]

@@ -306,12 +306,6 @@ defmodule Bonfire.UI.Common.ProcessCpuDashboardPage do
   defp format_mfa(_), do: "-"
 
   @doc """
-  Formats a CPU percentage, keeping small values legible.
-
-  100% is one core. On a quiet node everything is genuinely a fraction of a percent, so rounding to
-  one decimal would turn the whole column into `0.0%` and hide the ordering that is the point.
-  """
-  @doc """
   All CPU in use, in the same unit as the rows: percent of one core.
 
   Stated this way the header is a checksum rather than a second scale — the per-process figures sum
@@ -321,6 +315,12 @@ defmodule Bonfire.UI.Common.ProcessCpuDashboardPage do
   def total_cpu_percent(nil), do: nil
   def total_cpu_percent(utilisation), do: utilisation * Metrics.normal_scheduler_count()
 
+  @doc """
+  Formats a CPU percentage, keeping small values legible.
+
+  100% is one core. On a quiet node everything is genuinely a fraction of a percent, so rounding to
+  one decimal would turn the whole column into `0.0%` and hide the ordering that is the point.
+  """
   def format_percent(nil), do: "–"
   def format_percent(percent) when percent >= 1, do: "#{Float.round(percent, 1)}%"
   def format_percent(percent) when percent >= 0.01, do: "#{Float.round(percent, 2)}%"

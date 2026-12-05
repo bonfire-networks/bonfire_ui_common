@@ -214,7 +214,7 @@
             {#match :disabled}
               {raw("<!-- skipped disabled widget: #{@widget[:name]} -->")}
             {#match other}
-              {error(other) && "<!-- invalid widget -->"}
+              {invalid_widget(other)}
           {/case}
       {/case}
     {/if}

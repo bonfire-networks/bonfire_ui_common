@@ -546,8 +546,20 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
     PhoenixTest.refute_has(session, selector, opts ++ [text: text])
   end
 
+  @count_condition_keys [:count, :greater_than, :greater_or_equal, :less_than, :less_or_equal]
+
   def assert_has_count(session, selector, opts \\ []) do
-    PhoenixTest.assert_has(session, selector, Keyword.put_new(opts, :count, 99999))
+    if not Enum.any?(@count_condition_keys, &Keyword.has_key?(opts, &1)) do
+      raise ArgumentError,
+            "assert_has_count needs one of #{inspect(@count_condition_keys)}, got: #{inspect(opts)}"
+    end
+
+    # the conditions other than :count are ours to check, so only pass PhoenixTest the options it knows, with an impossible :count to make it report the number found
+    PhoenixTest.assert_has(
+      session,
+      selector,
+      opts |> Keyword.drop(@count_condition_keys -- [:count]) |> Keyword.put_new(:count, 99999)
+    )
   rescue
     e ->
       warn(e, "Assert failed")
@@ -555,7 +567,7 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
       case Regex.run(~r/But found (\d+):/, e.message) do
         [_, number] ->
           if String.to_integer(number)
-             |> IO.inspect(label: "found")
+             # |> IO.inspect(label: "found")
              |> assert_count_conditions(Enum.into(opts, %{})),
              do: session
 

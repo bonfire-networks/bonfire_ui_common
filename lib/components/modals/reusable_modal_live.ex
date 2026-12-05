@@ -180,7 +180,7 @@ defmodule Bonfire.UI.Common.ReusableModalLive do
     # end
   end
 
-  defp maybe_set_assigns(component, reusable_modal_id, assigns, opts \\ [])
+  # defp maybe_set_assigns(component, reusable_modal_id, assigns, opts)
 
   defp maybe_set_assigns(_component, "media_player_modal", assigns, _opts) do
     # TODO: forward opts (eg for PID)

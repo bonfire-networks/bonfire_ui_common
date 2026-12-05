@@ -47,22 +47,21 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
 
   # Only for requests `maybe_make_request_path_static/2` marked as guest ones: the memory tier is keyed by path alone, so it would otherwise hand the guest page to someone signed in.
   def maybe_serve_static(conn, _opts) do
-    if serve_static_cache?() and conn.private[:static_cacheable] == true do
-      do_maybe_serve_static(conn)
+    if conn.private[:static_cacheable] == true do
+      with_static_cache(conn, &do_maybe_serve_static/1)
     else
       conn
     end
   end
 
-  # In the test env the shared static cache is bypassed by default, so ordinary tests always
-  # exercise the controller/LiveView instead of being served a stale pre-generated `index.html`
-  # left on disk (e.g. from a dev run or the static-generator). Cache-specific tests opt back in
-  # by setting `sync_static_write` (they all do), so their serve-from-cache assertions still run.
-  # Compile-time env branch: outside test this is a constant `true` (no per-request overhead).
+  # In the test env the shared static cache is bypassed by default, so ordinary tests always exercise the controller/LiveView instead of being served a stale pre-generated `index.html` left on disk (e.g. from a dev run or the static-generator). Cache-specific tests opt back in by setting `sync_static_write` (they all do), so their serve-from-cache assertions still run.
+  # Compile-time env branch: outside test this only calls `fun` (no config read per request). It wraps the cache step instead of returning a boolean, because an `if` on a constant `true` makes the type checker warn at each call site.
   if Config.env() == :test do
-    defp serve_static_cache?, do: Config.get([__MODULE__, :sync_static_write], false)
+    defp with_static_cache(conn, fun) do
+      if Config.get([__MODULE__, :sync_static_write], false), do: fun.(conn), else: conn
+    end
   else
-    defp serve_static_cache?, do: true
+    defp with_static_cache(conn, fun), do: fun.(conn)
   end
 
   defp do_maybe_serve_static(conn) do
@@ -304,11 +303,7 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
   # Marks conn as eligible for static caching and rewrites request_path and
   # path_info so Plug.Static (which uses path_info) finds the pre-generated file.
   defp serve_from_static(conn, path) do
-    if serve_static_cache?() do
-      do_serve_from_static(conn, path)
-    else
-      conn
-    end
+    with_static_cache(conn, &do_serve_from_static(&1, path))
   end
 
   defp do_serve_from_static(conn, path) do

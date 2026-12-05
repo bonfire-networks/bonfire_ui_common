@@ -16,12 +16,16 @@ defmodule Bonfire.UI.Common.WidgetModule do
 
   @doc "Load widgets for an extension"
   def widgets(extension) do
-    Enum.map(app_modules()[extension], &widget/1)
+    app_modules()[extension]
+    |> Enum.filter(&Bonfire.Common.Extend.module_enabled?/1)
+    |> Enum.map(&widget/1)
   end
 
   @doc "Load all widgets at once"
   def widgets() do
-    Enum.map(modules(), &widget/1)
+    modules()
+    |> Enum.filter(&Bonfire.Common.Extend.module_enabled?/1)
+    |> Enum.map(&widget/1)
   end
 
   def widget_function_error(error, _args) do

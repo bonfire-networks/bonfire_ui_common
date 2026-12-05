@@ -5,7 +5,9 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   """
   use Bonfire.Common.Settings
   use Bonfire.Common.Localise
-  import Bonfire.Common.Utils, only: [current_user: 1, current_account: 1]
+
+  import Bonfire.Common.Utils,
+    only: [current_user: 1, current_account: 1, current_account_or_id: 1]
 
   @ui_presets ~w(stream typographic)
   @default_ui_preset "stream"
@@ -18,7 +20,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   Rendered as `data-ui-preset` on `<html>`. `assets/css/interface.css` supplies the default Stream presentation, including when the attribute is absent; explicit Typographic selects the client layout. LiveView updates the root attribute through `push_current_ui_preset/1`.
   """
   def ui_preset(assigns) do
-    context = current_user(assigns) || current_account(assigns) || Map.get(assigns, :conn)
+    context = current_user(assigns) || current_account_or_id(assigns) || Map.get(assigns, :conn)
 
     # not `default_ui_preset/0`: `Settings.get` already merges the config scope under the user's,
     # so a flavour's value is found long before this default is reached
@@ -81,7 +83,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   Rendered as `data-accent` on `<html>`; a custom palette (`custom_theme_style/1`, inline on `<html>`) still wins over it.
   """
   def accent(assigns) do
-    context = current_user(assigns) || current_account(assigns) || Map.get(assigns, :conn)
+    context = current_user(assigns) || current_account_or_id(assigns) || Map.get(assigns, :conn)
 
     Settings.declare_and_get(
       [
@@ -219,7 +221,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   """
   def custom_theme_style(assigns) do
     user = current_user(assigns)
-    account = current_account(assigns)
+    account = current_account_or_id(assigns)
     context = user || account || Map.get(assigns, :conn)
 
     case own_theme_preference(user) || own_theme_preference(account) do

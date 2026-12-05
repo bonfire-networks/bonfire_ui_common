@@ -24,7 +24,7 @@ defmodule Bonfire.UI.Common.Plugs.MaybeActivityRedirectPlug do
         %{"accept" => "application/ld+json" <> _},
         _opts
       ) do
-    maybe_redirect(conn)
+    conn |> maybe_redirect() |> not_acceptable_if_live_view()
   end
 
   def with_headers(
@@ -32,7 +32,7 @@ defmodule Bonfire.UI.Common.Plugs.MaybeActivityRedirectPlug do
         %{"accept" => "application/activity+json" <> _},
         _opts
       ) do
-    maybe_redirect(conn)
+    conn |> maybe_redirect() |> not_acceptable_if_live_view()
   end
 
   def with_headers(
@@ -84,11 +84,23 @@ defmodule Bonfire.UI.Common.Plugs.MaybeActivityRedirectPlug do
     as_html_if_live_view(conn)
   end
 
-  # a LiveView page renders only as HTML, so when there is no actor or object to send the request to, it gets the page as HTML, as Mastodon does, rather than a 500 for a body that can't be sent in the format asked for
+  # a LiveView page renders only as HTML, so when there is no actor or object to send the request to, a request that also accepts plain JSON gets the page as HTML rather than a 500 for a body that can't be sent in the format asked for. A request for ActivityPub only gets 406 instead (see `not_acceptable_if_live_view/1`)
   defp as_html_if_live_view(%{private: %{phoenix_live_view: _}} = conn),
     do: Phoenix.Controller.put_format(conn, "html")
 
   defp as_html_if_live_view(conn), do: conn
+
+  # a request that asks for ActivityPub only, for a LiveView page that named no actor or object to redirect to, can't be answered in that format: it gets 406 here, before the page's own plugs (such as the login redirect) run
+  defp not_acceptable_if_live_view(%{halted: true} = conn), do: conn
+
+  defp not_acceptable_if_live_view(%{private: %{phoenix_live_view: _}} = conn) do
+    conn
+    |> put_resp_content_type("text/plain")
+    |> send_resp(:not_acceptable, "This page is not available as ActivityPub")
+    |> halt()
+  end
+
+  defp not_acceptable_if_live_view(conn), do: conn
 
   # the object the page is about, loaded, since its ActivityPub id can't always be told from the URL: a group's, or any actor's made under the ULID scheme, is `/pub/<type>/<ULID>`, and a mirrored one's is its id on its own server. `nil` when the route names nothing we have, and the URL's params are used as before. No boundary check: this only says where its actor or object lives, which that endpoint guards
   defp page_object(params) do

@@ -187,7 +187,7 @@ defmodule Bonfire.UI.Common.RuntimeConfig do
          nginx_url,
          cf_zone,
          cf_token,
-         static_cache_dev \\ false
+         static_cache_dev
        ) do
     case System.get_env("CACHE_PURGE_ADAPTERS") do
       env when env not in [nil, ""] ->

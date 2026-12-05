@@ -31,7 +31,7 @@ defmodule Bonfire.UI.Common.TabsLive do
   defp l_suffix([t]), do: l_suffix(t)
   defp l_suffix(_), do: nil
 
-  defp l_name(tab_name, extension \\ nil)
+  # defp l_name(tab_name, extension)
 
   # was previously written as an `l_suffix/1` clause after its catch-all, so it never matched and
   # map-shaped tabs fell through to the clause below, handing a map to `localise_dynamic/3`

@@ -74,84 +74,83 @@ defmodule Bonfire.UI.Common.DesignSystem.ButtonLive do
 
   # ===== VISUAL PROPS =====
 
-  @doc "Button style variant"
   attr :variant, :string,
     default: "primary",
-    values: ~w(primary secondary ghost outline muted danger soft)
+    values: ~w(primary secondary ghost outline muted danger soft),
+    doc: "Button style variant"
 
-  @doc "Button size - md is the default"
-  attr :size, :string, default: "md", values: ~w(xs sm md lg)
+  attr :size, :string,
+    default: "md",
+    values: ~w(xs sm md lg),
+    doc: "Button size - md is the default"
 
-  @doc "Full width button"
-  attr :full_width, :boolean, default: false
+  attr :full_width, :boolean, default: false, doc: "Full width button"
 
-  @doc "Make button circular (for icon-only buttons)"
-  attr :circle, :boolean, default: false
+  attr :circle, :boolean, default: false, doc: "Make button circular (for icon-only buttons)"
 
-  @doc "Icon to show before text (iconify format)"
-  attr :icon_left, :string, default: nil
+  attr :icon_left, :string, default: nil, doc: "Icon to show before text (iconify format)"
 
-  @doc "Icon to show after text (iconify format)"
-  attr :icon_right, :string, default: nil
+  attr :icon_right, :string, default: nil, doc: "Icon to show after text (iconify format)"
 
-  @doc "Additional CSS classes"
-  attr :class, :any, default: nil
+  attr :class, :any, default: nil, doc: "Additional CSS classes"
 
   # ===== STATE PROPS =====
 
-  @doc "Manually control loading state (prefer automatic via phx-click-loading)"
-  attr :loading, :boolean, default: false
+  attr :loading, :boolean,
+    default: false,
+    doc: "Manually control loading state (prefer automatic via phx-click-loading)"
 
-  @doc "Disable the button"
-  attr :disabled, :boolean, default: false
+  attr :disabled, :boolean, default: false, doc: "Disable the button"
 
-  @doc "Text to show during loading (enables automatic loading indicator)"
-  attr :loading_text, :string, default: nil
+  attr :loading_text, :string,
+    default: nil,
+    doc: "Text to show during loading (enables automatic loading indicator)"
 
   # ===== HTML/FORM PROPS =====
 
-  @doc "HTML id attribute"
-  attr :id, :string, default: nil
+  attr :id, :string, default: nil, doc: "HTML id attribute"
 
-  @doc "Button type attribute"
-  attr :type, :string, default: "button", values: ~w(button submit reset)
+  attr :type, :string,
+    default: "button",
+    values: ~w(button submit reset),
+    doc: "Button type attribute"
 
-  @doc "Accessible label (required for icon-only buttons)"
-  attr :aria_label, :string, default: nil
+  attr :aria_label, :string,
+    default: nil,
+    doc: "Accessible label (required for icon-only buttons)"
 
-  @doc "Form name for submit buttons"
-  attr :form, :string, default: nil
+  attr :form, :string, default: nil, doc: "Form name for submit buttons"
 
   # ===== PHOENIX LIVEVIEW PROPS =====
 
-  @doc "Phoenix click event name"
-  attr :phx_click, :string, default: nil
+  attr :phx_click, :string, default: nil, doc: "Phoenix click event name"
 
-  @doc "Phoenix click target (component or selector)"
-  attr :phx_target, :any, default: nil
+  attr :phx_target, :any, default: nil, doc: "Phoenix click target (component or selector)"
 
-  @doc "Phoenix value attributes as map (becomes phx-value-*)"
-  attr :phx_values, :map, default: %{}
+  attr :phx_values, :map,
+    default: %{},
+    doc: "Phoenix value attributes as map (becomes phx-value-*)"
 
-  @doc "Throttle clicks in milliseconds (prevents rapid clicking)"
-  attr :throttle, :integer, default: nil
+  attr :throttle, :integer,
+    default: nil,
+    doc: "Throttle clicks in milliseconds (prevents rapid clicking)"
 
-  @doc "Debounce clicks in milliseconds (waits for pause)"
-  attr :debounce, :integer, default: nil
+  attr :debounce, :integer,
+    default: nil,
+    doc: "Debounce clicks in milliseconds (waits for pause)"
 
-  @doc "Confirmation message (shows browser confirm dialog)"
-  attr :confirm, :string, default: nil
+  attr :confirm, :string,
+    default: nil,
+    doc: "Confirmation message (shows browser confirm dialog)"
 
   # NOTE: For navigation, use LinkLive with variant prop instead:
   # <LinkLive to="/path" variant="primary">Go to Settings</LinkLive>
 
   # ===== OTHER =====
 
-  @doc "Additional HTML attributes"
-  attr :rest, :global
+  attr :rest, :global, doc: "Additional HTML attributes"
 
-  @doc "Button content"
-  slot :inner_block, required: true
+  slot :inner_block, required: true, doc: "Button content"
 
   def render(assigns) do
     ~H"""

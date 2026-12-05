@@ -286,7 +286,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
 
   attr :type, :string,
     default: "text",
-    values: ~w(checkbox color date datetime-local email file month number password
+    values: ~w(checkbox color date datetime-local email file hidden month number password
                range search select tel text textarea time url week)
 
   attr :field, Phoenix.HTML.FormField,
@@ -346,12 +346,7 @@ defmodule Bonfire.UI.Common.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     # Generate error ID for aria-describedby
-    error_id =
-      if is_list(assigns[:errors]) and assigns[:errors] != [],
-        do: "#{assigns[:id]}-error",
-        else: nil
-
-    assigns = assign(assigns, :error_id, error_id)
+    assigns = assign(assigns, :error_id, input_error_id(assigns[:id], assigns[:errors]))
 
     ~H"""
     <div>
@@ -374,19 +369,14 @@ defmodule Bonfire.UI.Common.CoreComponents do
           {Phoenix.HTML.Form.options_for_select(@options, @value)}
         </select>
       </.maybe_label>
-      <.error_msg :for={msg <- @errors || []} id={@error_id}>{msg}</.error_msg>
+      <.input_errors id={@error_id} errors={@errors} />
     </div>
     """
   end
 
   def input(%{type: "textarea"} = assigns) do
     # Generate error ID for aria-describedby
-    error_id =
-      if is_list(assigns[:errors]) and assigns[:errors] != [],
-        do: "#{assigns[:id]}-error",
-        else: nil
-
-    assigns = assign(assigns, :error_id, error_id)
+    assigns = assign(assigns, :error_id, input_error_id(assigns[:id], assigns[:errors]))
 
     ~H"""
     <div>
@@ -404,20 +394,31 @@ defmodule Bonfire.UI.Common.CoreComponents do
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       </.maybe_label>
-      <.error_msg :for={msg <- @errors || []} id={@error_id}>{msg}</.error_msg>
+      <.input_errors id={@error_id} errors={@errors} />
     </div>
+    """
+  end
+
+  # nobody sees a hidden input, so it gets no wrapper, label or styling, but its errors still show: they're the only sign that whatever fills it in went wrong
+  def input(%{type: "hidden"} = assigns) do
+    assigns = assign(assigns, :error_id, input_error_id(assigns[:id], assigns[:errors]))
+
+    ~H"""
+    <input
+      type="hidden"
+      id={@id}
+      name={@name}
+      value={Phoenix.HTML.Form.normalize_value("hidden", @value)}
+      {@rest}
+    />
+    <.input_errors id={@error_id} errors={@errors} />
     """
   end
 
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     # Generate error ID for aria-describedby
-    error_id =
-      if is_list(assigns[:errors]) and assigns[:errors] != [],
-        do: "#{assigns[:id]}-error",
-        else: nil
-
-    assigns = assign(assigns, :error_id, error_id)
+    assigns = assign(assigns, :error_id, input_error_id(assigns[:id], assigns[:errors]))
 
     ~H"""
     <div>
@@ -437,7 +438,20 @@ defmodule Bonfire.UI.Common.CoreComponents do
           {@rest}
         />
       </.maybe_label>
-      <.error_msg :for={msg <- @errors || []} id={@error_id}>{msg}</.error_msg>
+      <.input_errors id={@error_id} errors={@errors} />
+    </div>
+    """
+  end
+
+  # the id an input's error messages share, for its `aria-describedby`: nil without errors
+  defp input_error_id(id, errors) when is_list(errors) and errors != [], do: "#{id}-error"
+  defp input_error_id(_id, _errors), do: nil
+
+  # `id` is the input's error id (`input_error_id/2`), which the input's `aria-describedby` points at: one wrapper holds it, so it appears once and covers every message
+  defp input_errors(assigns) do
+    ~H"""
+    <div :if={@errors not in [nil, []]} id={@id}>
+      <.error_msg :for={msg <- @errors}>{msg}</.error_msg>
     </div>
     """
   end

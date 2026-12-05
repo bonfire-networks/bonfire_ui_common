@@ -10,9 +10,8 @@
     {/if}
 
     <label
-      class="tooltip"
+      class="tooltip cursor-pointer label gap-3 p-0"
       data-tip={l("Enable for everyone by default")}
-      class="cursor-pointer label gap-3 p-0"
     >
       <span class="sr-only label-text">{l("Enable for everyone by default")}</span>
       <input

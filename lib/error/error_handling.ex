@@ -89,15 +89,17 @@ defmodule Bonfire.UI.Common.ErrorHandling do
           error,
           __STACKTRACE__
         )
-      else
-        error ->
-          live_exception(
-            socket,
-            return_key,
-            l("Sorry, a function didn't receive the data it was expecting"),
-            error,
-            __STACKTRACE__
-          )
+
+        # TODO: `error` is a `FunctionClauseError`, which always has `module`, `function` and `arity`, so the pattern above always matches
+        # else
+        #   error ->
+        #     live_exception(
+        #       socket,
+        #       return_key,
+        #       l("Sorry, a function didn't receive the data it was expecting"),
+        #       error,
+        #       __STACKTRACE__
+        #     )
       end
 
     error in WithClauseError ->

@@ -590,8 +590,10 @@ defmodule Bonfire.UI.Common.PersistentLive do
   defp assign_persistent_locale_from_session(socket, session) do
     with {:ok, socket} <- Bonfire.UI.Common.LivePlugs.Locale.mount(%{}, session || %{}, socket) do
       socket
-    else
-      _ -> socket
+
+      # TODO: `Locale.mount/3` only returns `{:ok, socket}`, so there is nothing left for an else arm
+      # else
+      #   _ -> socket
     end
   end
 

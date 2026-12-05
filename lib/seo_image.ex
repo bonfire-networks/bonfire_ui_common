@@ -473,7 +473,7 @@ defmodule Bonfire.UI.Common.SEOImage do
     Path.join([path, "#{id}.png"])
   end
 
-  defp og_split_lines(title, max_length \\ 31) do
+  defp og_split_lines(title, max_length) do
     title
     |> String.split(" ")
     |> Enum.reduce_while({"", ""}, fn word, {title_1, title_2} ->
@@ -490,7 +490,7 @@ defmodule Bonfire.UI.Common.SEOImage do
     end)
   end
 
-  defp write_og_image(filename, svg, image \\ nil)
+  # defp write_og_image(filename, svg, image)
 
   defp write_og_image(filename, svg, nil) do
     with {:ok, {svg_image, _}} <- Vix.Vips.Operation.svgload_buffer(svg),

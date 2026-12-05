@@ -1,5 +1,5 @@
 <div
-  :if={!current_account(@__context__)}
+  :if={!current_account_id(@__context__)}
   class={
     "hidden lg:flex justify-end items-center gap-3",
     "!flex lg:!hidden": @page_header

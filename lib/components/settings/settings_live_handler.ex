@@ -5,6 +5,41 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   # a visitor can pick a theme and a language for their own session
   @guest_allowed_events ~w(put_theme reset_theme put_custom_theme_token reset_custom_theme_token reset_custom_theme set_locale)
 
+  @doc """
+  Handles the settings events, told apart by the first argument.
+
+  ## "delete"
+
+  Removes a setting, so whatever it defaults to applies again: the counterpart of `put`, with `keys` the same `"a:b:c"` string.
+
+  What a "Default" choice sends (`SettingsToggleThroupleLive`'s middle segment), since storing a blank would be a value of its own rather than no choice. Keys are read as existing atoms, since that is what a setting is stored under.
+
+  ## "calm_reset"
+
+  Put a calm-settings consumer (see `Bonfire.Common.Settings.Calm`) back to its defaults: drop the admin's saved preset/toggles/knobs and undo whatever those had projected onto the running system.
+
+  The module arrives as a form param, so it is resolved to an EXISTING module and then required to implement the Calm behaviour and expose `reset_to_defaults/0`, as a param can never name something arbitrary to call. Instance settings are admin-only, so it checks that too rather than relying on the page's admin gate alone.
+
+  ## "reset_theme"
+
+  Reverts the scope's own theme choices (mode + light/dark theme names) so the instance defaults cascade through again ("Follow instance theme", the default for new users).
+
+  Keeps the scope's saved custom-theme overrides: they only apply when the `:custom` mode is explicitly chosen again, and this way it isn't lost by trying out the instance theme.
+
+  ## "put_custom_theme_token"
+
+  Saves one allow-listed custom-theme token, applies the updated theme immediately, and optionally closes the shared colour-picker modal.
+
+  ## "reset_custom_theme_token"
+
+  Removes one stored custom-theme token so it inherits from the configured base theme again.
+
+  ## "reset_custom_theme"
+
+  Resets the whole custom theme by removing every stored override.
+
+  Configured instance defaults may return when configuration is reloaded.
+  """
   def handle_event("put", %{"keys" => keys, "values" => value} = params, socket) do
     with {:ok, settings} <-
            keys
@@ -19,11 +54,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc """
-  Removes a setting, so whatever it defaults to applies again: the counterpart of `put`, with `keys` the same `"a:b:c"` string.
-
-  What a "Default" choice sends (`SettingsToggleThroupleLive`'s middle segment), since storing a blank would be a value of its own rather than no choice. Keys are read as existing atoms, since that is what a setting is stored under.
-  """
   def handle_event("delete", %{"keys" => keys} = params, socket) do
     with {:ok, settings} <-
            keys
@@ -37,11 +67,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc """
-  Put a calm-settings consumer (see `Bonfire.Common.Settings.Calm`) back to its defaults: drop the admin's saved preset/toggles/knobs and undo whatever those had projected onto the running system.
-
-  The module arrives as a form param, so it is resolved to an EXISTING module and then required to implement the Calm behaviour and expose `reset_to_defaults/0`, as a param can never name something arbitrary to call. Instance settings are admin-only, so it checks that too rather than relying on the page's admin gate alone.
-  """
   def handle_event("calm_reset", %{"module" => module}, socket) do
     with true <- admin?(socket),
          mod when not is_nil(mod) <- calm_consumer(module) do
@@ -101,13 +126,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc """
-  Reverts the scope's own theme choices (mode + light/dark theme names) so the instance
-  defaults cascade through again ("Follow instance theme", the default for new users).
-
-  Keeps the scope's saved custom-theme overrides: they only apply when the `:custom` mode is
-  explicitly chosen again, and this way it isn't lost by trying out the instance theme.
-  """
   def handle_event("reset_theme", params, socket) do
     scope = params["scope"]
 
@@ -134,7 +152,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc "Saves one allow-listed custom-theme token, applies the updated theme immediately, and optionally closes the shared colour-picker modal."
   def handle_event(
         "put_custom_theme_token",
         %{"token" => token, "value" => value} = params,
@@ -168,7 +185,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc "Removes one stored custom-theme token so it inherits from the configured base theme again."
   def handle_event("reset_custom_theme_token", %{"token" => token} = params, socket)
       when is_binary(token) do
     theme_key = Bonfire.UI.Common.ThemeHelper.custom_theme_key(params["scope"])
@@ -194,11 +210,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  @doc """
-  Resets the whole custom theme by removing every stored override.
-
-  Configured instance defaults may return when configuration is reloaded.
-  """
   def handle_event("reset_custom_theme", params, socket) do
     theme_key = Bonfire.UI.Common.ThemeHelper.custom_theme_key(params["scope"])
 
@@ -330,7 +341,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     Bonfire.Common.Utils.maybe_apply(
       Bonfire.Me.Accounts,
       :is_admin?,
-      [current_account(socket)],
+      [current_account_or_id(socket)],
       fallback_return: false
     ) == true
   end
@@ -596,7 +607,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   def scoped(scope, context) do
     case scope do
       s when s in [:account, "account"] ->
-        current_account(context)
+        current_account_or_id(context)
 
       s when s in [:instance, "instance"] ->
         context[:instance_settings] || [scope: :instance]

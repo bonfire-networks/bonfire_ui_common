@@ -20,7 +20,12 @@ defmodule Bonfire.UI.Common.NavModule do
   def nav({app, modules}), do: {app, nav(modules)}
 
   def nav(modules) when is_list(modules) do
-    Enum.map(modules, fn
+    modules
+    |> Enum.filter(fn
+      {module, _props} -> Bonfire.Common.Extend.module_enabled?(module)
+      module -> Bonfire.Common.Extend.module_enabled?(module)
+    end)
+    |> Enum.map(fn
       {module, props} ->
         ret = Utils.maybe_apply(module, :declared_nav, [], &nav_function_error/2)
         if ret, do: Enum.into(ret, %{props: props, module: module})

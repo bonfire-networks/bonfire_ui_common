@@ -548,40 +548,41 @@ defmodule Bonfire.UI.Common.LiveHandlers do
     no_live_handler({:handle_event, event}, socket)
   end
 
-  defp maybe_delegate_live_select(input_name, module, params, socket) do
-    case params do
-      %{^module => "", ^input_name => _} ->
-        {:noreply, socket}
+  # TODO: unused, its only callers are in the commented-out LiveSelect `maybe_delegate_event_live_handler` clause above
+  # defp maybe_delegate_live_select(input_name, module, params, socket) do
+  #   case params do
+  #     %{^module => "", ^input_name => _} ->
+  #       {:noreply, socket}
+  #
+  #     %{^module => data, ^input_name => text} when is_binary(data) ->
+  #       mod_delegate(
+  #         module,
+  #         :handle_event,
+  #         ["multi_select", %{text: text, data: maybe_from_json(data)}],
+  #         socket
+  #       )
+  #
+  #     %{^module => data, ^input_name => text} when is_list(data) ->
+  #       mod_delegate(
+  #         module,
+  #         :handle_event,
+  #         ["multi_select", %{text: text, data: Enum.map(data, &maybe_from_json/1)}],
+  #         socket
+  #       )
 
-      %{^module => data, ^input_name => text} when is_binary(data) ->
-        mod_delegate(
-          module,
-          :handle_event,
-          ["multi_select", %{text: text, data: maybe_from_json(data)}],
-          socket
-        )
-
-      %{^module => data, ^input_name => text} when is_list(data) ->
-        mod_delegate(
-          module,
-          :handle_event,
-          ["multi_select", %{text: text, data: Enum.map(data, &maybe_from_json/1)}],
-          socket
-        )
-
-      #  TODO: how do we known the input name
-      %{^input_name => ""} ->
-        mod_delegate(
-          module,
-          :handle_event,
-          ["multi_select", %{data: nil}],
-          socket
-        )
-
-      _ ->
-        nil
-    end
-  end
+  #  TODO: how do we known the input name
+  #     %{^input_name => ""} ->
+  #       mod_delegate(
+  #         module,
+  #         :handle_event,
+  #         ["multi_select", %{data: nil}],
+  #         socket
+  #       )
+  #
+  #     _ ->
+  #       nil
+  #   end
+  # end
 
   defp maybe_module_provided_handle_event_fun(action, attrs, socket, fun)
        when is_function(fun, 3) do

@@ -1272,7 +1272,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     |> e(:edges, [])
   end
 
-  defp maybe_push_opts(js \\ %JS{}, event, opts)
+  # defp maybe_push_opts(js, event, opts)
 
   defp maybe_push_opts(js, event, %{} = opts) when opts != %{} do
     js

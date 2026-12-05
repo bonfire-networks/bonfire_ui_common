@@ -85,6 +85,12 @@ defmodule Bonfire.UI.Common.WidgetLive do
     widget
   end
 
+  # logs the unexpected widget, and gives the placeholder the template renders
+  def invalid_widget(other) do
+    error(other)
+    "<!-- invalid widget -->"
+  end
+
   # def get_settings_order() do
   #   Bonfire.Common.Settings.get(
   #     [:ui, :widget_order] ++ (if(@parent_item, do: [Types.maybe_to_atom(@parent_item)], else: [])) ++ [Types.maybe_to_atom(@widget[:page])],

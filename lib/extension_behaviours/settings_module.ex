@@ -25,17 +25,27 @@ defmodule Bonfire.UI.Common.SettingsModule do
     # |> debug
     |> Enum.map(fn
       {module, props} ->
-        Utils.maybe_apply(module, :declared_settings_nav, [], &nav_function_error/2)
-        |> Enum.into(%{props: props})
+        module_nav(module) |> with_props(props)
 
       module ->
-        Utils.maybe_apply(module, :declared_settings_nav, [], &nav_function_error/2) ||
-          function_exported?(module, :declared_component, 0)
+        module_nav(module)
     end)
     |> debug()
     |> filter_empty([])
     |> Enum.uniq()
   end
+
+  # modules that only declare a component have no nav, which is not an error
+  defp module_nav(module) do
+    if Code.ensure_loaded?(module) and function_exported?(module, :declared_settings_nav, 0) do
+      Utils.maybe_apply(module, :declared_settings_nav, [], &nav_function_error/2)
+    end
+  end
+
+  defp with_props(nil, _props), do: nil
+  defp with_props(nav, props) when is_list(nav), do: Enum.map(nav, &with_props(&1, props))
+  defp with_props(%{} = nav, props), do: Map.merge(%{props: props}, nav)
+  defp with_props(nav, _props), do: nav
 
   @doc "Load all navs"
   def nav() do

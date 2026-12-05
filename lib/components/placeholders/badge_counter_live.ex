@@ -105,7 +105,7 @@ defmodule Bonfire.UI.Common.BadgeCounterLive do
       Bonfire.Common.Utils.maybe_apply(
         Bonfire.Social.FeedActivities,
         :unseen_count,
-        [feed_id, [current_user: for_user, current_account: current_account(socket)]],
+        [feed_id, [current_user: for_user, current_account: current_account_or_id(socket)]],
         fallback_return: nil
       )
 
@@ -118,7 +118,7 @@ defmodule Bonfire.UI.Common.BadgeCounterLive do
     if socket_connected?(socket) do
       pid = self()
       # capture the account before spawning (see #2220) — the badge structs lack it
-      current_account = current_account(socket)
+      current_account = current_account_or_id(socket)
 
       apply_task(:start, fn ->
         unseen_count =

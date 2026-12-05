@@ -8,7 +8,7 @@ defmodule Bonfire.UI.Common.StaticGenerator do
   use Untangle
   use Bonfire.Common.Config
 
-  @endpoint Config.get(:endpoint_module, Bonfire.Web.Endpoint)
+  # @endpoint Config.get(:endpoint_module, Bonfire.Web.Endpoint)
 
   use Oban.Worker,
     queue: :static_generator,

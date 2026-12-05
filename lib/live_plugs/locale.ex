@@ -17,7 +17,7 @@ defmodule Bonfire.UI.Common.LivePlugs.Locale do
     # a LiveView rendered from a controller does not see the conn's account, and its connected mount runs in a new process with only the session, so with no user and no account in the socket the account is read from the session
     loaded_account =
       if !current_user,
-        do: loaded_account(current_account(socket)) || account_from_session(session)
+        do: loaded_account(current_account_or_id(socket)) || account_from_session(session)
 
     # with no user chosen yet (eg. the user picker) the account's language is used
     # an account that set no language of its own gets the browser's, as `put_locale_for_account/2` does for a controller page

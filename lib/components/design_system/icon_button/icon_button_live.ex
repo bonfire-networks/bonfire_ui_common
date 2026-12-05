@@ -41,70 +41,62 @@ defmodule Bonfire.UI.Common.DesignSystem.IconButtonLive do
 
   import Bonfire.UI.Common.DesignSystem.Helpers
 
-  @doc "Iconify icon identifier (required unless using default slot)"
-  attr :icon, :string, default: nil
+  attr :icon, :string,
+    default: nil,
+    doc: "Iconify icon identifier (required unless using default slot)"
 
-  @doc "Accessible label (REQUIRED for icon buttons)"
-  attr :aria_label, :string, required: true
+  attr :aria_label, :string, required: true, doc: "Accessible label (REQUIRED for icon buttons)"
 
-  @doc "Button style variant"
   attr :variant, :string,
     default: "ghost",
-    values: ~w(primary secondary ghost outline danger soft)
+    values: ~w(primary secondary ghost outline danger soft),
+    doc: "Button style variant"
 
-  @doc "Visual size of the button"
-  attr :size, :string, default: "md", values: ~w(xs sm md lg)
+  attr :size, :string, default: "md", values: ~w(xs sm md lg), doc: "Visual size of the button"
 
-  @doc "Show loading spinner instead of icon"
-  attr :loading, :boolean, default: false
+  attr :loading, :boolean, default: false, doc: "Show loading spinner instead of icon"
 
-  @doc "Disable the button"
-  attr :disabled, :boolean, default: false
+  attr :disabled, :boolean, default: false, doc: "Disable the button"
 
-  @doc "Button type attribute"
-  attr :type, :string, default: "button", values: ~w(button submit reset)
+  attr :type, :string,
+    default: "button",
+    values: ~w(button submit reset),
+    doc: "Button type attribute"
 
-  @doc "Toggle state for toggle buttons"
-  attr :pressed, :boolean, default: nil
+  attr :pressed, :boolean, default: nil, doc: "Toggle state for toggle buttons"
 
-  @doc "Additional CSS classes"
-  attr :class, :any, default: nil
+  attr :class, :any, default: nil, doc: "Additional CSS classes"
 
-  @doc "Override the size-derived icon size class (e.g. w-4.5 h-[18px])"
-  attr :icon_class, :any, default: nil
+  attr :icon_class, :any,
+    default: nil,
+    doc: "Override the size-derived icon size class (e.g. w-4.5 h-[18px])"
 
-  @doc "HTML id attribute"
-  attr :id, :string, default: nil
+  attr :id, :string, default: nil, doc: "HTML id attribute"
 
-  @doc "Phoenix click event (string event name or JS command struct)"
-  attr :phx_click, :any, default: nil
+  attr :phx_click, :any,
+    default: nil,
+    doc: "Phoenix click event (string event name or JS command struct)"
 
-  @doc "Phoenix click target"
-  attr :phx_target, :any, default: nil
+  attr :phx_target, :any, default: nil, doc: "Phoenix click target"
 
-  @doc "Phoenix value attributes (map)"
-  attr :phx_values, :map, default: %{}
+  attr :phx_values, :map, default: %{}, doc: "Phoenix value attributes (map)"
 
-  @doc "Tooltip text (shown on hover)"
-  attr :tooltip, :string, default: nil
+  attr :tooltip, :string, default: nil, doc: "Tooltip text (shown on hover)"
 
-  @doc "Tooltip position"
-  attr :tooltip_position, :string, default: "top", values: ~w(top bottom left right)
+  attr :tooltip_position, :string,
+    default: "top",
+    values: ~w(top bottom left right),
+    doc: "Tooltip position"
 
-  @doc "Throttle clicks in milliseconds"
-  attr :throttle, :integer, default: nil
+  attr :throttle, :integer, default: nil, doc: "Throttle clicks in milliseconds"
 
-  @doc "Debounce clicks in milliseconds"
-  attr :debounce, :integer, default: nil
+  attr :debounce, :integer, default: nil, doc: "Debounce clicks in milliseconds"
 
-  @doc "Confirmation message"
-  attr :confirm, :string, default: nil
+  attr :confirm, :string, default: nil, doc: "Confirmation message"
 
-  @doc "Additional HTML attributes"
-  attr :rest, :global
+  attr :rest, :global, doc: "Additional HTML attributes"
 
-  @doc "Custom icon content slot (overrides icon prop)"
-  slot :inner_block
+  slot :inner_block, doc: "Custom icon content slot (overrides icon prop)"
 
   def render(assigns) do
     {btn_size, icon_size, needs_expanded_target} = size_class(assigns.size)
