@@ -11,11 +11,19 @@
   <tbody>
     {#for item <- @settings}
       <tr class="hover">
-        {#case Bonfire.Common.Settings.__get__(
-            item.keys,
-            item[:default_value],
-            LiveHandler.scoped(@scope, @__context__)
-          )}
+        {#case if @hide_values?,
+            do: :__hidden_value__,
+            else:
+              Bonfire.Common.Settings.__get__(
+                item.keys,
+                item[:default_value],
+                LiveHandler.scoped(@scope, @__context__)
+              )}
+          {#match :__hidden_value__}
+            <td class="p-4 text-sm">{format_key_for_display(item.keys)}
+            </td>
+            <td class="p-2 text-sm text-muted" data-role="hidden_value">{l("Hidden")}
+            </td>
           {#match current_value}
             {#case @editable? && find_type(e(item.opts, :type, nil), current_value, item.default)}
               {#match :boolean}

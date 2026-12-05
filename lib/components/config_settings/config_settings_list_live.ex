@@ -9,8 +9,16 @@ defmodule Bonfire.UI.Common.ConfigSettingsListLive do
   prop type, :any, default: nil
   prop scope, :any, default: nil
   prop editable?, :boolean, default: false
+  # from `hide_values?/2`, asked once by the parent; hidden unless the parent says otherwise
+  prop hide_values?, :boolean, default: true
 
   # Helper functions
+
+  @doc "Whether the current values stay hidden: at instance scope they can include credentials kept in settings, so only those who may configure the instance see them."
+  def hide_values?(:instance, context),
+    do: not Bonfire.Common.Settings.can_configure_instance?(context)
+
+  def hide_values?(_scope, _context), do: false
 
   def find_type(declared_type, current_value, default_value) do
     current_value_type =

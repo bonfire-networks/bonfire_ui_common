@@ -76,6 +76,7 @@
       {#else}
         <Bonfire.UI.Common.ConfigSettingsListLive
           scope={@scope}
+          hide_values?={@hide_values?}
           type={:instance_config}
           settings={@filtered_config}
           editable?={@scope == :instance && current_user_id(@__context__) != nil &&
@@ -106,6 +107,7 @@
       {#else}
         <Bonfire.UI.Common.ConfigSettingsListLive
           scope={@scope}
+          hide_values?={@hide_values?}
           settings={@filtered_settings}
           editable?={current_user_id(@__context__) != nil}
         />

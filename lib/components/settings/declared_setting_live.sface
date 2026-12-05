@@ -1,0 +1,38 @@
+{#case widget(@declaration[:type])}
+  {#match nil}
+  {#match widget}
+    <form
+      class="p-4"
+      data-scope={dom_id(@keys)}
+      name="settings"
+      phx-change="Bonfire.Common.Settings:set"
+    >
+      {#case widget}
+        {#match :select}
+          <Bonfire.UI.Common.SettingsSelectLive
+            id={dom_id(@keys)}
+            name={@declaration[:name]}
+            label_name={@declaration[:name]}
+            description={@declaration[:description]}
+            keys={@keys}
+            options={options(@declaration)}
+            scope={@scope}
+          />
+        {#match :toggle}
+          <Bonfire.UI.Common.SettingsToggleLive
+            id={dom_id(@keys)}
+            name={@declaration[:name]}
+            description={@declaration[:description]}
+            keys={@keys}
+            scope={@scope}
+          />
+        {#match :number}
+          <Bonfire.UI.Common.Settings.NumberLive
+            name={@declaration[:name]}
+            description={@declaration[:description]}
+            keys={@keys}
+            scope={@scope}
+          />
+      {/case}
+    </form>
+{/case}
