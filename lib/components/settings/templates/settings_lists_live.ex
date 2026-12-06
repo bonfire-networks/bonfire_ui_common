@@ -5,10 +5,14 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
   One component owns all the lists, so a move saves both of them; two `Bonfire.UI.Common.SettingsListLive` would each keep their own copy, and a move in one would leave the other stale. Reads, saves and the add field's parsing are `Bonfire.UI.Common.SettingsListLive`'s.
 
   Props:
-    * `lists` — one map per list: `keys` (the setting), `name` (also the add field's label) and `description`.
+    * `lists` — one map per list: `keys` (the setting), `name` (also the add field's label) and `description`; `id` (the list's section id, after the component's, when it has no `keys`); `reorder: true` for up/down buttons within the list, where its order matters.
     * `scope` — the scope of every list.
     * `name`/`description` — about all the lists.
     * `placeholder`, `normalize`, `allow_bulk_paste` — as `Bonfire.UI.Common.SettingsListLive`.
+    * `fixed` — the items are a set that stays the same (no add field, no remove button), so each is in one of the lists.
+    * `toggle` — for two lists: each item has a toggle, on in the first list and off in the second, that moves it to the other, in place of the arrows between lists.
+    * `labels` — the text shown for an item, by item, where it isn't the item itself.
+    * `load`/`save` — `{module, function}` to read all the lists (called with the scope and the socket, returning a list of items per list) and save them (called with those lists, the scope and the socket), for a setting stored in another shape than one list per key.
   """
   use Bonfire.UI.Common.Web, :stateful_component
 
@@ -21,22 +25,48 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
   prop placeholder, :string, default: nil
   prop normalize, :any, default: nil
   prop allow_bulk_paste, :boolean, default: false
+  prop fixed, :boolean, default: false
+  prop toggle, :boolean, default: false
+  prop labels, :map, default: %{}
+  prop load, :any, default: nil
+  prop save, :any, default: nil
 
   def update(assigns, socket) do
     socket = assign(socket, assigns)
 
-    if socket.assigns[:items] do
-      {:ok, socket}
-    else
-      items =
-        Enum.map(assigns.lists, fn list ->
-          if connected?(socket),
-            do: SettingsListLive.read_items(list[:keys], assigns.scope, socket),
-            else: []
-        end)
+    cond do
+      socket.assigns[:items] ->
+        {:ok, socket}
 
-      {:ok, assign(socket, items: items)}
+      not connected?(socket) ->
+        {:ok, assign(socket, items: Enum.map(assigns.lists, fn _ -> [] end))}
+
+      match?({_, _}, assigns[:load]) ->
+        {module, fun} = assigns.load
+        {:ok, assign(socket, items: apply(module, fun, [assigns.scope, socket]))}
+
+      true ->
+        items =
+          Enum.map(assigns.lists, &SettingsListLive.read_items(&1[:keys], assigns.scope, socket))
+
+        {:ok, assign(socket, items: items)}
     end
+  end
+
+  def handle_event(
+        "reorder_item",
+        %{"list" => list, "index" => index, "direction" => direction},
+        socket
+      ) do
+    index = String.to_integer(index)
+    to = if direction == "up", do: index - 1, else: index + 1
+
+    socket.assigns.items
+    |> List.update_at(
+      String.to_integer(list),
+      &Bonfire.UI.Common.ExtraLocalesLive.move_item(&1, index, to)
+    )
+    |> then(&save(socket, &1))
   end
 
   def handle_event("add_item", %{"item" => raw, "list" => to}, socket) do
@@ -64,8 +94,8 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
     end
   end
 
-  @doc "The id of one list's section, eg. `filter_keywords_warn` for a list whose keys end in `:warn`"
-  def list_id(id, list), do: "#{id}_#{List.last(List.wrap(list[:keys]))}"
+  @doc "The id of one list's section, eg. `filter_keywords_warn` for a list whose keys end in `:warn`, or the list's own `id`"
+  def list_id(id, list), do: "#{id}_#{list[:id] || List.last(List.wrap(list[:keys]))}"
 
   # adds `new_items` to list `to` and takes them out of every other list
   defp put_in_list(items, to, new_items) do
@@ -75,6 +105,14 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
       {list_items, ^to} -> Enum.uniq(list_items ++ new_items)
       {list_items, _} -> list_items -- new_items
     end)
+  end
+
+  # with a `save` callback, it gets every list, whichever changed
+  defp save(%{assigns: %{save: {module, fun}}} = socket, items) do
+    if items != socket.assigns.items,
+      do: apply(module, fun, [items, socket.assigns.scope, socket])
+
+    {:noreply, assign(socket, items: items)}
   end
 
   # saves the lists that changed, in one write: a second write would start from the settings loaded before the first, and put back what the first removed. At the keys they share (eg. `[:activity_pub, :mrf_keyword]`), whose other keys the merge keeps

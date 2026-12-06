@@ -10,6 +10,7 @@
       <p :if={list[:description]} class="text-muted text-sm text-pretty">{list[:description]}</p>
 
       <form
+        :if={!@fixed}
         id={"#{list_id(@id, list)}_add"}
         phx-submit="add_item"
         phx-target={@myself}
@@ -30,12 +31,55 @@
       </form>
 
       {#if items != []}
-        <ul class="flex flex-wrap gap-2 mt-3">
+        {!-- with toggles, one row per item, its buttons on the right; else badges side by side --}
+        <ul class={"mt-3", "flex flex-col gap-1": @toggle, "flex flex-wrap gap-2": !@toggle}>
           {#for {item, index} <- Enum.with_index(items)}
-            <li id={"#{list_id(@id, list)}-item-#{index}"} class="badge badge-lg gap-1 bg-base-200/50 pr-1">
-              <span class="text-sm">{item}</span>
+            <li
+              id={"#{list_id(@id, list)}-item-#{index}"}
+              class={
+                "flex items-center gap-1 w-full rounded-box bg-base-200/50 px-2 py-1": @toggle,
+                "badge badge-lg gap-1 bg-base-200/50 pr-1": !@toggle
+              }
+            >
+              {!-- on in the first list, off in the second: flipping it moves the item to the other list --}
+              <form
+                :if={@toggle}
+                id={"#{list_id(@id, list)}-item-#{index}-toggle"}
+                phx-change="move_item"
+                phx-target={@myself}
+                class="flex items-center gap-2"
+              >
+                <input type="hidden" name="from" value={list_index}>
+                <input type="hidden" name="index" value={index}>
+                <input type="hidden" name="to" value={if list_index == 0, do: 1, else: 0}>
+                {!-- a name per item, so each toggle's off value is its own; `move_item` doesn't read it --}
+                <input type="hidden" name={"on_#{list_index}_#{index}"} value="false">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input
+                    id={"#{list_id(@id, list)}-item-#{index}-on"}
+                    type="checkbox"
+                    name={"on_#{list_index}_#{index}"}
+                    value="true"
+                    checked={if list_index == 0, do: "checked"}
+                    class="toggle toggle-sm"
+                  />
+                  <span class="text-sm">{@labels[item] || item}</span>
+                </label>
+              </form>
+              <span :if={!@toggle} class="text-sm">{@labels[item] || item}</span>
+              <div :if={list[:reorder]} class="ml-auto flex">
+                <Bonfire.UI.Common.MoveButtonsLive
+                  event="reorder_item"
+                  values={%{list: list_index, index: index}}
+                  label={@labels[item] || item}
+                  first={index == 0}
+                  last={index == length(items) - 1}
+                  target={@myself}
+                  class="btn btn-ghost btn-xs btn-square"
+                />
+              </div>
               {!-- to the list above or below, as the dashboard's widgets move up or down --}
-              {#for {other, to} <- Enum.with_index(@lists), to in [list_index - 1, list_index + 1]}
+              {#for {other, to} <- Enum.with_index(@lists), !@toggle and to in [list_index - 1, list_index + 1]}
                 <button
                   type="button"
                   phx-click="move_item"
@@ -57,6 +101,7 @@
                 </button>
               {/for}
               <button
+                :if={!@fixed}
                 type="button"
                 phx-click="remove_item"
                 phx-value-list={list_index}

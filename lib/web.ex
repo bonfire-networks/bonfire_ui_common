@@ -67,7 +67,7 @@ defmodule Bonfire.UI.Common.Web do
       # renders as HTML whatever format the request negotiated
       import Bonfire.UI.Common.Plugs.LiveViewFormat, only: [live_render: 2, live_render: 3]
       import Phoenix.Component, only: [to_form: 1, to_form: 2]
-      import Bonfire.UI.Common.Web, only: [render_inline: 2]
+      import Bonfire.UI.Common, only: [render_inline: 2]
 
       alias Bonfire.UI.Common.Plugs.MustBeGuest
       alias Bonfire.UI.Common.Plugs.MustLogIn

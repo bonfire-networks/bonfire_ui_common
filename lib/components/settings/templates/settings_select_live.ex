@@ -60,7 +60,9 @@ defmodule Bonfire.UI.Common.SettingsSelectLive do
   end
 
   defp option_label({key, label}, value), do: if(to_string(key) == to_string(value), do: label)
-  defp option_label(option, value), do: if(to_string(option) == to_string(value), do: to_string(option))
+
+  defp option_label(option, value),
+    do: if(to_string(option) == to_string(value), do: to_string(option))
 
   defp label_of({_key, label}), do: label
   defp label_of(nil), do: nil
