@@ -451,6 +451,8 @@ defmodule Bonfire.UI.Common.Routes do
         # Design-system styleguide — renders the component vocabulary against the
         # live theme (approval gate / visual-regression anchor for theme work).
         live("/styleguide", Bonfire.UI.Common.StyleguideLive)
+
+        live("/docs/:page", Bonfire.UI.Common.DocsLive)
       end
 
       # pages anyone can view, with throttling

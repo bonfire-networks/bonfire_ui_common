@@ -1,0 +1,3 @@
+/* The styles the dev component catalogue (/storybook) gives the components it shows: the app's own bundle, plus the icons, which the app links as a separate file. */
+@import "/assets/bonfire_basic.css";
+@import "/images/icons/icons.css";
