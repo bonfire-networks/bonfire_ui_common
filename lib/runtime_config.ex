@@ -13,12 +13,6 @@ defmodule Bonfire.UI.Common.RuntimeConfig do
   def config do
     import Config
 
-    # Who may open each of this extension's instance settings tabs (`Bonfire.UI.Me.InstanceSettings`): `edit:` may change it, `read:` may only look. Keyword lists, so another extension or a flavour can override one field without restating the tab.
-    config :bonfire_ui_me, Bonfire.UI.Me.InstanceSettings,
-      tabs: [
-        extensions: [access: [edit: :toggle]]
-      ]
-
     # Getting-started steps for pages this extension serves, plus one that belongs to no feature at all. Declared here so their copy is compiled where `mix gettext.extract` can see it, while where each sends somebody can be an instance's own answer: a step names the config key holding its destination and the widget resolves that while rendering, since a declaration is itself config and cannot read config that has not finished loading.
     config :bonfire_ui_common, Bonfire.UI.Common.WidgetGettingStartedLive,
       actions_registry: [

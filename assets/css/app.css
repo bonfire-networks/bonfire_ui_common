@@ -2647,12 +2647,9 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   overflow-x: clip;
 }
 
-/* the guest board's canvas: in dark themes base-200 is too close to base-100, so it goes toward black */
+/* the guest board's canvas: base-100, the activities' own background, since guest sections no longer sit in cards (base-200 was the page behind them) */
 [data-id="bonfire_live"]:has(#guest-board) {
-  --board-canvas: light-dark(
-    var(--color-base-200),
-    color-mix(in oklab, black 30%, var(--color-base-200))
-  );
+  --board-canvas: var(--color-base-100);
   --stream-canvas: var(--board-canvas);
   background-color: var(--stream-canvas);
 }
