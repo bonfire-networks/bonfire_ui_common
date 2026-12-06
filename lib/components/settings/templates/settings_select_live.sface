@@ -13,6 +13,9 @@
       <div class="text-sm text-muted" :if={@description}>{@description}</div>
     </div>
 
+    {#if @read_only}
+      <span class="flex-none badge h-[1.75rem] font-medium">{selected_label(@options, @current_value)}</span>
+    {#else}
     <label for={@id} class="sr-only">{@label_name}</label>
     <input name="scope" value={@scope} type="hidden">
     <select
@@ -50,5 +53,6 @@
         <option value={nil}>{l("No options available")}</option>
       {/for}
     </select>
+    {/if}
   </div>
 </div>

@@ -17,6 +17,7 @@
             keys={@keys}
             options={options(@declaration)}
             scope={@scope}
+            read_only={@read_only}
           />
         {#match :toggle}
           <Bonfire.UI.Common.SettingsToggleLive
@@ -25,6 +26,7 @@
             description={@declaration[:description]}
             keys={@keys}
             scope={@scope}
+            read_only={@read_only}
           />
         {#match :number}
           <Bonfire.UI.Common.Settings.NumberLive
@@ -32,6 +34,7 @@
             description={@declaration[:description]}
             keys={@keys}
             scope={@scope}
+            read_only={@read_only}
           />
       {/case}
     </form>

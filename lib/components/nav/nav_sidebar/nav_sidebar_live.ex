@@ -41,6 +41,8 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
              name: l("Headline"),
              description: l("A short line about the instance, shown to visitors under its name."),
              scopes: [:instance],
+             # instance moderators hold `:edit` and get this field on the configuration page
+             access: [edit: {:any, [:configure, :edit]}],
              type: :string
            ],
            [:ui, :theme, :instance_tagline],

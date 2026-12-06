@@ -14,6 +14,9 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
 
   prop scope, :any, default: nil
 
+  @doc "Show the value without a control, for a viewer who may see the setting but not change it."
+  prop read_only, :boolean, default: false
+
   @doc "Which widget a declared value type renders with, or `nil` for a type with none yet."
   def widget(:boolean), do: :toggle
   def widget(:integer), do: :number

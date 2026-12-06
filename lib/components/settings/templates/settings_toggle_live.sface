@@ -1,6 +1,6 @@
 <div>
-  <input name="scope" value={@scope} type="hidden">
-  <input name={@input} value={to_string(@disabled_value)} type="hidden">
+  <input :if={!@read_only} name="scope" value={@scope} type="hidden">
+  <input :if={!@read_only} name={@input} value={to_string(@disabled_value)} type="hidden">
 
   <label for={@id} class={"flex items-center", "justify-between": !@compact}>
     <div class={"flex flex-col gap-0.5 mr-2", "order-last ml-4 !mr-0": @compact}>
@@ -32,6 +32,7 @@
       type="checkbox"
       checked={if @current_value == @enabled_value,
         do: "checked"}
+      disabled={@read_only}
       class={@input_class}
     />
   </label>

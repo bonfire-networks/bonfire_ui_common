@@ -49,6 +49,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
                 name: l("Icon"),
                 description: l("A small square image for the instance, shown by its name."),
                 scopes: [:instance],
+                # instance moderators hold `:edit` and get the upload on the configuration page
+                access: [edit: {:any, [:configure, :edit]}],
                 type: :image
               ],
               [:ui, :theme, :instance_icon],
@@ -82,6 +84,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
         name: l("Name"),
         description: l("The instance's name, shown to visitors and to other instances."),
         scopes: [:instance],
+        # instance moderators hold `:edit` and get this field on the configuration page
+        access: [edit: {:any, [:configure, :edit]}],
         type: :string
       ],
       [:ui, :theme, :instance_name],
@@ -152,6 +156,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
           name: l("Banner"),
           description: l("A wide image at the top of the pages visitors see."),
           scopes: [:instance],
+          # instance moderators hold `:edit` and get the upload on the configuration page
+          access: [edit: {:any, [:configure, :edit]}],
           type: :image
         ],
         [:ui, :theme, :instance_image],
