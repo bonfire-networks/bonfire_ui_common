@@ -897,7 +897,7 @@ defmodule Bonfire.UI.Common do
   def maybe_last_sentry_event_id() do
     if Bonfire.Common.Errors.maybe_sentry_dsn() do
       with {id, _source} when is_binary(id) <-
-             Sentry.get_last_event_id_and_source() do
+             maybe_apply(Sentry, :get_last_event_id_and_source, [], fallback_return: nil) do
         id
       else
         _ ->

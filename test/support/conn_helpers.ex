@@ -1,7 +1,5 @@
 defmodule Bonfire.UI.Common.Test.ConnHelpers do
-  require Phoenix.ConnTest
   import Bonfire.UI.Common.Testing.Helpers
-  alias Phoenix.ConnTest
   alias Phoenix.Controller
   alias Plug.Conn
   alias Plug.Session

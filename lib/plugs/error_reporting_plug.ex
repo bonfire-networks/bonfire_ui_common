@@ -17,7 +17,11 @@ defmodule Bonfire.UI.Common.ErrorReportingPlug do
   @impl true
   def call(conn, opts) do
     if Bonfire.Common.Errors.maybe_sentry_dsn(),
-      do: Sentry.PlugContext.call(conn, opts),
+      # through `maybe_apply` because the `sentry` dep is not compiled in every env (eg. test)
+      do:
+        Bonfire.Common.Utils.maybe_apply(Sentry.PlugContext, :call, [conn, opts],
+          fallback_return: conn
+        ),
       else: conn
   end
 end

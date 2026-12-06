@@ -1,4 +1,7 @@
 defmodule Bonfire.UI.Common.Testing.Helpers do
+  # read by the `live/2` and `get/2` test macros
+  @endpoint Application.compile_env!(:bonfire, :endpoint_module)
+
   use Surface.LiveViewTest
   import Phoenix.LiveViewTest
   use Bonfire.Common.E
@@ -564,7 +567,7 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
     e ->
       warn(e, "Assert failed")
 
-      case Regex.run(~r/But found (\d+):/, e.message) do
+      case Regex.run(~r/But found (\d+):/, Exception.message(e)) do
         [_, number] ->
           if String.to_integer(number)
              # |> IO.inspect(label: "found")
@@ -573,7 +576,7 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
 
         _ ->
           false
-      end || reraise e, __STACKTRACE__
+      end || reraise(e, __STACKTRACE__)
   end
 
   defp assert_count_conditions(found, opts) do
