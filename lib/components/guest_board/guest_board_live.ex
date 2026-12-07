@@ -45,7 +45,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
           do:
             Config.declare_and_get(
               [
-                category: :branding,
+                category: :identity,
                 name: l("Icon"),
                 description: l("A small square image for the instance, shown by its name."),
                 scopes: [:instance],
@@ -80,7 +80,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def instance_name do
     Config.declare_and_get(
       [
-        category: :branding,
+        category: :identity,
         name: l("Name"),
         description: l("The instance's name, shown to visitors and to other instances."),
         scopes: [:instance],
@@ -98,7 +98,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     # as text: see `header_layout/0`
     case Config.declare_and_get(
            [
-             category: :branding,
+             category: :identity,
              name: l("Corners"),
              description: l("How rounded the corners of the pages visitors see are."),
              scopes: [:instance],
@@ -118,7 +118,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       announcement_on?() &&
         Config.declare_and_get(
           [
-            category: :branding,
+            category: :identity,
             name: l("Announcement"),
             description: l("A line shown to visitors above the guest Home."),
             scopes: [:instance],
@@ -137,7 +137,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       Types.maybe_to_boolean(
         Config.declare_and_get(
           [
-            category: :branding,
+            category: :identity,
             name: l("Show the announcement"),
             scopes: [:instance],
             type: :boolean
@@ -152,7 +152,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     do:
       Config.declare_and_get(
         [
-          category: :branding,
+          category: :identity,
           name: l("Banner"),
           description: l("A wide image at the top of the pages visitors see."),
           scopes: [:instance],
@@ -190,7 +190,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     case to_string(
            Config.declare_and_get(
              [
-               category: :branding,
+               category: :identity,
                name: l("Header layout"),
                description: l("How the header of the pages visitors see is laid out."),
                scopes: [:instance],
@@ -228,7 +228,7 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def community_links do
     Config.declare_and_get(
       [
-        category: :branding,
+        category: :identity,
         name: l("Header links"),
         description: l("The instance's own links, in the header of the pages visitors see."),
         scopes: [:instance],

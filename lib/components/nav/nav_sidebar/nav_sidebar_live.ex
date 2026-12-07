@@ -37,7 +37,7 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
   def tagline do
     case Config.declare_and_get(
            [
-             category: :branding,
+             category: :identity,
              name: l("Headline"),
              description: l("A short line about the instance, shown to visitors under its name."),
              scopes: [:instance],
