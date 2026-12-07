@@ -9,7 +9,22 @@ defmodule Bonfire.UI.Common.LogoLive do
 
   @doc "The instance banner to show in place of the icon, or nil when that setting is off or no banner is set"
   def banner_as_icon do
-    if Config.get([:ui, :theme, :banner_as_icon], false),
+    # a "false" stored as text before the declaration must not count as on
+    if Types.maybe_to_boolean(
+         Config.declare_and_get(
+           [
+             category: :identity,
+             name: l("Use the banner instead of the icon"),
+             description:
+               l("Show the instance banner in the top left corner, in place of the icon."),
+             scopes: [:instance],
+             access: [read: :edit],
+             type: :boolean
+           ],
+           [:ui, :theme, :banner_as_icon],
+           false
+         )
+       ) == true,
       do: Bonfire.UI.Common.GuestBoardLive.banner_image()
   end
 end
