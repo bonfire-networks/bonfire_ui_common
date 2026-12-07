@@ -3670,3 +3670,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "your profile"
 msgstr ""
+
+#: extensions/bonfire_ui_common/lib/components/nav/logo/logo_live.ex:14
+#, elixir-autogen, elixir-format
+msgid "Show the instance banner in the top left corner, in place of the icon."
+msgstr ""
+
+#: extensions/bonfire_ui_common/lib/components/nav/logo/logo_live.ex:14
+#, elixir-autogen, elixir-format
+msgid "Use the banner instead of the icon"
+msgstr ""
