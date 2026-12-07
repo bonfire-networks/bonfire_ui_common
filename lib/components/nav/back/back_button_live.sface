@@ -3,13 +3,17 @@
     id="close_preview"
     :hook={"ClosePreview", from: Bonfire.UI.Common.PreviewContentLive}
     label={l("Go back to the previous page")}
-    class={@class}
+    class={@class, "touch-target-expanded"}
   >
     <span class="touch-target-hit-area" aria-hidden="true" />
     <Iconify.iconify icon={@icon} class={@icon_class} />
   </button>
 {#elseif is_binary(@back) and @patch}
-  <LinkPatchLive to={@back} label={l("Go back to the previous page")} class={@class}>
+  <LinkPatchLive
+    to={@back}
+    label={l("Go back to the previous page")}
+    class={@class, "touch-target-expanded"}
+  >
     <span class="touch-target-hit-area" aria-hidden="true" />
     <Iconify.iconify icon={@icon} class={@icon_class} />
   </LinkPatchLive>
@@ -17,7 +21,7 @@
   <LinkLive
     to={@back}
     label={l("Go back to the previous page")}
-    class={@class}
+    class={@class, "touch-target-expanded"}
     parent_id="back_button"
   >
     <span class="touch-target-hit-area" aria-hidden="true" />
@@ -31,14 +35,19 @@
   <button
     type="button"
     aria-label={l("Go back to the previous page")}
-    class={@class}
+    class={@class, "touch-target-expanded"}
     onclick="history.back()"
   >
     <span class="touch-target-hit-area" aria-hidden="true" />
     <Iconify.iconify icon={@icon} class={@icon_class} />
   </button>
 {#elseif @back}
-  <LinkLive to="/" label={l("Go back to the previous page")} class={@class} parent_id="back_button">
+  <LinkLive
+    to="/"
+    label={l("Go back to the previous page")}
+    class={@class, "touch-target-expanded"}
+    parent_id="back_button"
+  >
     <span class="touch-target-hit-area" aria-hidden="true" />
     <Iconify.iconify icon={@icon} class={@icon_class} />
   </LinkLive>
