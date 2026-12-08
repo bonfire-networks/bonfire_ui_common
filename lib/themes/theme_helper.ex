@@ -6,6 +6,11 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   use Bonfire.Common.Settings
   use Bonfire.Common.Localise
 
+  Settings.declare_settings_category(:appearance,
+    name: l("Appearance"),
+    description: l("Light or dark theme, accent colour and typeface")
+  )
+
   import Bonfire.Common.Utils,
     only: [current_user: 1, current_account: 1, current_account_or_id: 1]
 
