@@ -83,6 +83,19 @@
     {/if}
   </div>
 
+  {!-- the person's own layout of the page goes, so the instance's applies again; on Customize's Layout tab only, as Look and Habits have their own --}
+  <button
+    :if={@scope != :instance}
+    type="button"
+    data-role="customize_reset_layout"
+    phx-click="Bonfire.UI.Common.Widgets:reset"
+    data-confirm={l("Reset the dashboard to the instance's default widgets? The widgets you added, removed or moved go back to how the instance admins configured them.")}
+    class={
+      "btn btn-sm btn-ghost text-muted hover:text-base-content whitespace-nowrap",
+      "hidden in-data-[customize-tab=layout]:inline-flex": @with_done
+    }
+  >{l("Use instance defaults")}</button>
+
   <span :if={@with_done} class="w-px h-5 bg-divider" aria-hidden="true" />
   <button
     :if={@with_done}

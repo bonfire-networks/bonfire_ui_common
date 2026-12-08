@@ -13,6 +13,9 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
   @doc "Whether it has the tabs and Done: off for a page that is always editing (eg. a settings page)."
   prop with_done, :boolean, default: true
 
+  @doc "The settings scope edited: `:instance` (the instance's defaults) has no \"Use instance defaults\"."
+  prop scope, :any, default: nil
+
   @doc "Opens Customize on its Layout tab (the ✨ Customize button)."
   def customize_on(js \\ %JS{}) do
     js

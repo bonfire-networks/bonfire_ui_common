@@ -139,6 +139,28 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
     end
   end
 
+  # "Use instance defaults": deletes the person's own layout of the page (which widgets show, in which area, in what order), so the instance's applies again. Each widget's own options (eg. its feed) stay. Never at instance scope, whose values are the defaults themselves
+  def handle_event("reset", _params, socket) do
+    with {page, scope} when scope != :instance <- page_and_scope(socket),
+         %{} = user <- current_user(socket),
+         {:ok, settings, _user} <- delete_layout(page, user) do
+      {:noreply, refresh(socket, settings, nil)}
+    else
+      other -> failed(socket, other, l("Could not reset the widgets. Please try again."))
+    end
+  end
+
+  defp delete_layout(page, user) do
+    ([[page, :include], [page, :area]] ++
+       Enum.map(Widgets.areas(page), &[:ui, :widget_order, Widgets.order_key({page, &1})]))
+    |> Enum.reduce_while({:ok, nil, user}, fn keys, {:ok, _, user} ->
+      case Settings.delete(keys, current_user: user) do
+        {:ok, settings} -> {:cont, {:ok, settings, updated_user(settings, user)}}
+        other -> {:halt, other}
+      end
+    end)
+  end
+
   # a settings page names the page it edits (`assign_settings_page/4`); any other page edits itself
   defp page_and_scope(socket) do
     case socket.assigns[:widgets_place] do

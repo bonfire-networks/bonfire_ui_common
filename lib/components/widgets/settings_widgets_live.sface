@@ -43,5 +43,6 @@
   <Bonfire.UI.Common.EditWidgetsBarLive
     removed={e(@widgets, :widgets_removed, nil)}
     with_done={false}
+    scope={@scope}
   />
 {/if}
