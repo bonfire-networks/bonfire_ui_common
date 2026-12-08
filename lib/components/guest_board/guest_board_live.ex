@@ -8,7 +8,9 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   Settings.declare_settings_category(:identity,
     name: l("Identity"),
     description:
-      l("The instance's name, images and welcome text, how the guest Home looks, and the sign-in pages")
+      l(
+        "The instance's name, images and welcome text, how the guest Home looks, and the sign-in pages"
+      )
   )
 
   @doc "The page shown, for the nav state and to leave out its own masthead action."
