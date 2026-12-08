@@ -15,6 +15,7 @@
             label_name={@declaration[:name]}
             description={@declaration[:description]}
             keys={@keys}
+            default_value={@declaration[:default]}
             options={options(@declaration)}
             scope={@scope}
             read_only={@read_only}
@@ -25,14 +26,17 @@
             name={@declaration[:name]}
             description={@declaration[:description]}
             keys={@keys}
+            default_value={@declaration[:default]}
             scope={@scope}
             read_only={@read_only}
           />
         {#match :number}
+          {!-- a `nil` passed in replaces the prop's own default (Surface merges given props over defaults), so the field's 0 is kept here --}
           <Bonfire.UI.Common.Settings.NumberLive
             name={@declaration[:name]}
             description={@declaration[:description]}
             keys={@keys}
+            default_value={@declaration[:default] || 0}
             scope={@scope}
             read_only={@read_only}
           />
