@@ -25,6 +25,6 @@ defmodule Bonfire.UI.Common.LogoLive do
            false
          )
        ) == true,
-      do: Bonfire.UI.Common.GuestBoardLive.banner_image()
+       do: Bonfire.UI.Common.GuestBoardLive.banner_image()
   end
 end

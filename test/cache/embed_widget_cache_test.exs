@@ -2,7 +2,7 @@ defmodule Bonfire.UI.Common.EmbedWidgetCacheTest do
   @moduledoc """
   Widget embeds are cached for guests unless the instance turns it off (`CACHE_WIDGET_EMBEDS`), tagged with the widget so its saved copies, one per query string, are purged together.
 
-  Outside prod `CacheControlPlug` never lets a response be cached (unless `STATIC_CACHE_DEV` was set at compile time), so these check what's left to see: the tag, the plug's answer to a signed-in request, and the purge of copies saved on disk.
+  Outside prod `CacheControlPlug` never sends the headers that let a shared cache keep a response (unless `STATIC_CACHE_DEV` was set at compile time), so these check what's left to see: the tag, the copy saved on disk for a guest's query string, the plug's answer to a signed-in request, and the purge of saved copies.
   """
   use Bonfire.UI.Common.ConnCase, async: false
   @moduletag :ui
@@ -27,13 +27,20 @@ defmodule Bonfire.UI.Common.EmbedWidgetCacheTest do
   setup do
     Process.put([:bonfire_common, Bonfire.Common.Cache.HTTPPurge, :adapters], [PurgeAdapter])
 
+    # a guest's copy is saved before the response returns, not in a background task that could still be writing when `on_exit` removes the directory
+    Process.put(
+      [:bonfire_ui_common, Bonfire.UI.Common.MaybeStaticGeneratorPlug, :sync_static_write],
+      true
+    )
+
     Process.put([:bonfire_ui_common, Bonfire.UI.Common.Widgets, :custom], %{
       hello: %{title: "Embedded hello", text: "Hello from **the instance**"}
     })
 
-    on_exit(fn ->
-      File.rm_rf!(Path.join(StaticGenerator.dest_path(), String.trim_leading(@path, "/")))
-    end)
+    # also before, as the copies are served now: one left on disk by an earlier run would answer in place of the widget
+    dir = Path.join(StaticGenerator.dest_path(), String.trim_leading(@path, "/"))
+    File.rm_rf!(dir)
+    on_exit(fn -> File.rm_rf!(dir) end)
 
     :ok
   end
@@ -57,6 +64,8 @@ defmodule Bonfire.UI.Common.EmbedWidgetCacheTest do
 
     assert conn.status == 200
     assert get_resp_header(conn, "surrogate-key") == ["embed/widget/custom_hello"]
+    # its copy for this query string is saved, to be served to the next guest
+    assert File.exists?(copy_file("theme=dark"))
   end
 
   test "turned on, a signed-in request is never kept by a shared cache" do

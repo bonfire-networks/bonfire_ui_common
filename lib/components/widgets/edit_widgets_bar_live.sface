@@ -89,7 +89,9 @@
     type="button"
     data-role="customize_reset_layout"
     phx-click="Bonfire.UI.Common.Widgets:reset"
-    data-confirm={l("Reset the dashboard to the instance's default widgets? The widgets you added, removed or moved go back to how the instance admins configured them.")}
+    data-confirm={l(
+      "Reset the dashboard to the instance's default widgets? The widgets you added, removed or moved go back to how the instance admins configured them."
+    )}
     class={
       "btn btn-sm btn-ghost text-muted hover:text-base-content whitespace-nowrap",
       "hidden in-data-[customize-tab=layout]:inline-flex": @with_done
