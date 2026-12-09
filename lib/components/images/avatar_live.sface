@@ -28,9 +28,7 @@
             {#match _}
               {#if @user_id &&
                   Settings.get([Bonfire.UI.Common.AvatarLive, :animal_avatars], true,
-                    context: @__context__,
-                    name: l("Generate Animal Avatars"),
-                    description: l("Generate animal-based avatars for users without a profile picture.")
+                    context: @__context__
                   )}
                 <LazyImage
                   parent_id={deterministic_dom_id(__MODULE__, @user_id, "avatar", @parent_id)}

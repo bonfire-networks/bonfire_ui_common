@@ -87,11 +87,13 @@ defmodule Bonfire.Common.Settings.LiveHandler do
            |> Map.put("scope", scope_selector(attrs) || e(assigns(socket), :scope, nil))
            |> Bonfire.Common.Settings.set(socket: socket) do
       # debug(settings, "settings saved")
+      look_attrs = unprefixed_look_attrs(attrs)
+
       {:noreply,
        socket
        |> maybe_assign_context(settings)
-       |> maybe_push_own_look(attrs)
-       |> maybe_push_theme(attrs)
+       |> maybe_push_own_look(look_attrs)
+       |> maybe_push_theme(look_attrs)
        |> maybe_flash_saved(attrs)}
     end
   end
@@ -360,6 +362,21 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
+  # a row generated from a declaration names its input from the registry's keys, which start with the top-level otp_app (`bonfire[ui][font_family]`), while a hand-written row uses the bare keys (`ui[font_family]`): the look pushes below match the bare shape, so a generated row's change is reshaped to it
+  defp unprefixed_look_attrs(%{"_target" => [app, "ui" | rest]} = attrs) do
+    case attrs do
+      %{^app => %{"ui" => ui}} ->
+        if app == to_string(Bonfire.Common.Config.top_level_otp_app()),
+          do: Map.merge(attrs, %{"_target" => ["ui" | rest], "ui" => ui}),
+          else: attrs
+
+      _ ->
+        attrs
+    end
+  end
+
+  defp unprefixed_look_attrs(attrs), do: attrs
+
   # instance settings set the instance's look (what visitors get, members' defaults), not the admin's own screen, so their font, icons, style and accent aren't pushed to the admin's page (site design Studio, instance Preferences); the theme push resolves the admin's own anyway
   defp maybe_push_own_look(socket, attrs) do
     if to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) == "instance" do
@@ -402,6 +419,14 @@ defmodule Bonfire.Common.Settings.LiveHandler do
        do: Bonfire.UI.Common.ThemeHelper.push_accent(socket, accent)
 
   defp maybe_push_accent(socket, _attrs), do: socket
+
+  # picking "Match the interface preset" sends no weight: the scope then follows its preset's pairing, as after a preset change
+  defp maybe_push_icon_weight(socket, %{
+         "_target" => ["ui", "theme", "icon_weight"],
+         "ui" => %{"theme" => %{"icon_weight" => weight}}
+       })
+       when weight in [nil, ""],
+       do: Bonfire.UI.Common.ThemeHelper.push_current_icon_weight(socket)
 
   defp maybe_push_icon_weight(socket, %{
          "_target" => ["ui", "theme", "icon_weight"],

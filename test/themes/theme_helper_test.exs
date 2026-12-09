@@ -91,11 +91,10 @@ defmodule Bonfire.UI.Common.ThemeHelperTest do
     test "normalises unknown values to the default" do
       user = fake_user!()
 
-      assert {:ok, %{__context__: %{current_user: user}}} =
-               Settings.put([:ui, :theme, :ui_preset], "bogus",
-                 current_user: user,
-                 scope: :user
-               )
+      # set in config: a save of an unknown preset is refused by the key's declared type, but config (and values saved before the declaration) can still hold one
+      original = Bonfire.Common.Config.get([:ui, :theme, :ui_preset])
+      on_exit(fn -> Bonfire.Common.Config.put([:ui, :theme, :ui_preset], original) end)
+      Bonfire.Common.Config.put([:ui, :theme, :ui_preset], "bogus")
 
       assert ThemeHelper.ui_preset(%{current_user: user}) == "stream"
     end
@@ -162,11 +161,10 @@ defmodule Bonfire.UI.Common.ThemeHelperTest do
                  scope: :user
                )
 
-      assert {:ok, %{__context__: %{current_user: user}}} =
-               Settings.put([:ui, :theme, :icon_weight], "bogus",
-                 current_user: user,
-                 scope: :user
-               )
+      # set in config: a save of an unknown icon weight is refused by the key's declared type, but config (and values saved before the declaration) can still hold one
+      original = Bonfire.Common.Config.get([:ui, :theme, :icon_weight])
+      on_exit(fn -> Bonfire.Common.Config.put([:ui, :theme, :icon_weight], original) end)
+      Bonfire.Common.Config.put([:ui, :theme, :icon_weight], "bogus")
 
       assert ThemeHelper.icon_weight(%{current_user: user}) == "fill"
     end

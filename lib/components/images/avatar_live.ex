@@ -1,6 +1,16 @@
 defmodule Bonfire.UI.Common.AvatarLive do
   use Bonfire.UI.Common.Web, :stateless_component
 
+  # declared here rather than with `declare_and_get` because the key is read in `avatar_live.sface`
+  Settings.declare_key([Bonfire.UI.Common.AvatarLive, :animal_avatars],
+    category: :appearance,
+    name: l("Animal avatars"),
+    description: l("Show randomly-generated animal avatars for users without a profile picture?"),
+    scopes: [:user, :instance],
+    type: :boolean,
+    default: true
+  )
+
   prop user_id, :string, default: nil
   prop parent_id, :string, default: nil
   # prop user, :any, default: nil
