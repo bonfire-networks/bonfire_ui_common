@@ -80,10 +80,7 @@
           type={:instance_config}
           settings={@filtered_config}
           editable?={@scope == :instance && current_user_id(@__context__) != nil &&
-            maybe_apply(Bonfire.Boundaries, :can?, [@__context__, :configure, :instance_wide],
-              fallback_return: false
-            )
-            |> debug("scooo")}
+            Bonfire.Common.Settings.can_configure_instance?(@__context__)}
         />
       {/if}
     {#else}
