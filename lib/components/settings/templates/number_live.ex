@@ -4,6 +4,9 @@ defmodule Bonfire.UI.Common.Settings.NumberLive do
   prop keys, :any, required: true
   prop default_value, :number, default: 0
 
+  @doc "The control's DOM id, which a `<label for>` names and a settings search result links to (`Bonfire.UI.Common.DeclaredSettingLive.dom_id/1`); on the shown value when read-only."
+  prop id, :string, default: nil
+
   prop name, :string, required: true
   prop description, :string, default: nil
 

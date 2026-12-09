@@ -33,6 +33,7 @@
         {#match :number}
           {!-- a `nil` passed in replaces the prop's own default (Surface merges given props over defaults), so the field's 0 is kept here --}
           <Bonfire.UI.Common.Settings.NumberLive
+            id={dom_id(@keys)}
             name={@declaration[:name]}
             description={@declaration[:description]}
             keys={@keys}

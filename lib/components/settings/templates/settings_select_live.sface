@@ -14,7 +14,7 @@
     </div>
 
     {#if @read_only}
-      <span class="flex-none badge h-[1.75rem] font-medium">{selected_label(@options, @current_value)}</span>
+      <span id={@id} class="flex-none badge h-[1.75rem] font-medium">{selected_label(@options, @current_value)}</span>
     {#else}
       <label for={@id} class="sr-only">{@label_name}</label>
       <input name="scope" value={@scope} type="hidden">
