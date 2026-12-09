@@ -29,7 +29,19 @@ defmodule Bonfire.UI.Common.ThemeHelper do
 
     # not `default_ui_preset/0`: `Settings.get` already merges the config scope under the user's,
     # so a flavour's value is found long before this default is reached
-    Settings.get([:ui, :theme, :ui_preset], @default_ui_preset, context)
+    Settings.declare_and_get(
+      [
+        category: :appearance,
+        name: l("Interface preset"),
+        description: l("Choose the overall interface style"),
+        scopes: [:user, :instance],
+        type: {:enum, ~w(stream typographic)},
+        labels: %{"stream" => l("Stream"), "typographic" => l("Typographic")}
+      ],
+      [:ui, :theme, :ui_preset],
+      @default_ui_preset,
+      context
+    )
     |> normalize_ui_preset()
   end
 
@@ -96,7 +108,15 @@ defmodule Bonfire.UI.Common.ThemeHelper do
         name: l("Accent"),
         description: l("The colour laid over the theme, for links and buttons."),
         scopes: [:user, :instance],
-        type: {:enum, ~w(blue ember moss plum ink)}
+        type: {:enum, ~w(blue ember moss plum ink)},
+        # a map literal, not `accent_options/0`: only a literal keeps its `l/1` texts when the registry is built (`Bonfire.Common.ConfigSettingsRegistration`)
+        labels: %{
+          "blue" => l("Blue"),
+          "ember" => l("Ember"),
+          "moss" => l("Moss"),
+          "plum" => l("Plum"),
+          "ink" => l("Ink")
+        }
       ],
       [:ui, :theme, :accent],
       nil,
@@ -264,7 +284,26 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   def icon_weight(assigns) do
     context = current_user(assigns) || Map.get(assigns, :conn)
 
-    normalize_icon_weight(Settings.get([:ui, :theme, :icon_weight], nil, context)) ||
+    Settings.declare_and_get(
+      [
+        category: :appearance,
+        name: l("Icon style"),
+        description: l("Choose the style of interface icons"),
+        scopes: [:user, :instance],
+        type: {:enum, ~w(fill duotone light)},
+        # the fallback depends on the preset (`default_icon_weight_for/1`), so it can't be a literal default: `nil` is offered as its own option, so an unset scope shows that and picking it removes the scope's own choice
+        labels: %{
+          nil => l("Match the interface preset"),
+          "fill" => l("Solid"),
+          "duotone" => l("Duotone"),
+          "light" => l("Light")
+        }
+      ],
+      [:ui, :theme, :icon_weight],
+      nil,
+      context
+    )
+    |> normalize_icon_weight() ||
       default_icon_weight_for(ui_preset(assigns))
   end
 
@@ -401,10 +440,16 @@ defmodule Bonfire.UI.Common.ThemeHelper do
       Settings.declare_and_get(
         [
           category: :appearance,
-          name: l("Appearance"),
+          name: l("Theme"),
           description: l("Light, dark, following the device, or custom colours."),
           scopes: [:user, :instance],
-          type: {:enum, [:system, :light, :dark, :custom]}
+          type: {:enum, [:system, :light, :dark, :custom]},
+          labels: %{
+            system: l("Automatic"),
+            light: l("Light"),
+            dark: l("Dark"),
+            custom: l("Custom colours")
+          }
         ],
         [:ui, :theme, :preferred],
         :system,

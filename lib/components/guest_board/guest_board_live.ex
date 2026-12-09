@@ -110,7 +110,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
              name: l("Corners"),
              description: l("How rounded the corners of the pages visitors see are."),
              scopes: [:instance],
-             type: {:enum, ~w(sharp soft round)}
+             type: {:enum, ~w(sharp soft round)},
+             labels: %{"sharp" => l("Sharp"), "soft" => l("Soft"), "round" => l("Round")}
            ],
            [:ui, :theme, :guest_corners],
            nil
@@ -202,7 +203,12 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
                name: l("Header layout"),
                description: l("How the header of the pages visitors see is laid out."),
                scopes: [:instance],
-               type: {:enum, ~w(minimal logo_left masthead)}
+               type: {:enum, ~w(minimal logo_left masthead)},
+               labels: %{
+                 "minimal" => l("Minimal"),
+                 "logo_left" => l("Logo left"),
+                 "masthead" => l("Masthead")
+               }
              ],
              [:ui, :theme, :guest_header],
              nil
