@@ -129,6 +129,11 @@ html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="pub
   @apply -mt-4 py-2 bg-base-200 rounded-t-box;
 }
 
+/* "Liked / boosted by" rows get the same band: their default `-mt-1.5 pb-3` (subject_minimal_live.ex) leaned on the card's top padding, so the text sat high in the row. */
+html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="subject"] > :is([data-role="liked_by"], [data-role="boosted_by"], [data-role="notification_subject"]) {
+  @apply -mt-4 py-2 bg-base-200 rounded-t-box;
+}
+
 html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="published_in"] a {
   @apply font-bold text-base-content hover:text-primary;
 }
@@ -318,9 +323,9 @@ html[data-ui-preset="typographic"] [data-role="carousel_dot"][data-on] {
   background-color: var(--color-primary);
 }
 
-/* face piles (`-space-x-*` rows of avatars) ring each face in the accent */
+/* face piles (`-space-x-*` rows of avatars): a thin line in the accent with a white gap, like the people widgets above; the solid 2px ring read as too heavy, and the gap keeps overlapping faces apart. Box-shadow replaces the faces' own Tailwind ring. */
 html[data-ui-preset="typographic"] [class*="-space-x-"] [class*="ring-"] {
-  --tw-ring-color: var(--color-primary);
+  box-shadow: 0 0 0 1.5px var(--color-base-100), 0 0 0 2.5px var(--color-primary);
 }
 
 /* The group's pinned carousel pads with a Stream-only variable, which would resolve to 0 under Typographic. */

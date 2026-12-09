@@ -2,6 +2,11 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
   use Bonfire.UI.Common.Web, :stateful_component
   alias Bonfire.UI.Common.SmartInputLive
 
+  Settings.declare_settings_category(:posting,
+    name: l("Content & posting"),
+    description: l("Limits on what members can write and attach.")
+  )
+
   prop reply_to_id, :any, default: nil
   prop reply_to_boundary, :any, default: nil
   prop as_icon, :boolean, default: false
@@ -96,7 +101,14 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
       # make configurable
       max_file_size: max_file_size,
       max_entries:
-        Config.get(
+        Config.declare_and_get(
+          [
+            category: :posting,
+            name: l("Maximum number of files one can attach to a post or other activity"),
+            scopes: [:instance],
+            access: [read: :edit],
+            type: :integer
+          ],
           [Bonfire.UI.Common.SmartInputLive, :max_uploads],
           4
         ),

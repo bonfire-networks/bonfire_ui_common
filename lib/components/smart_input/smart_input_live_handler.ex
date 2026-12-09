@@ -1724,7 +1724,18 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   def max_length do
     default = 2000
 
-    Settings.get([Bonfire.UI.Common.SmartInputLive, :max_length], default)
+    Settings.declare_and_get(
+      [
+        category: :posting,
+        name: l("Maximum length of text inputs (e.g. posts)"),
+        scopes: [:instance],
+        access: [read: :edit],
+        type: :integer
+      ],
+      [Bonfire.UI.Common.SmartInputLive, :max_length],
+      # a literal, not `default`, so the registry can read it for the settings page
+      2000
+    )
     |> Types.maybe_to_integer(default)
 
     # |> debug()
