@@ -46,6 +46,7 @@ defmodule Bonfire.UI.Common.RuntimeConfig do
 
     config :bonfire_ui_common, :plausible_proxy,
       enabled: System.get_env("PLAUSIBLE_PROXY_ENABLED") in ["true", "1", "yes"],
+      # only read by the legacy `script.js`: the newer `pa-*.js` scripts (set via `PLAUSIBLE_PROXY_SCRIPT_PATH`) have the domain built in
       domain: System.get_env("PLAUSIBLE_DOMAIN", hostname),
       local_path: System.get_env("PLAUSIBLE_PROXY_LOCAL_PATH", "/js/plausible_script.js"),
       base_domain: System.get_env("PLAUSIBLE_PROXY_DOMAIN", "https://plausible.io"),

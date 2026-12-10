@@ -16,6 +16,10 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
   alias Bonfire.UI.Common.MaybePlausibleProxyPlug
 
   @local_script_path "/js/plausible_script.js"
+  @default_script_url "https://plausible.io/js/script.js"
+
+  # the plug caches the script by URL, so each test starts from an empty cache for the URL it fetches
+  defp reset_cached_script(url), do: Bonfire.Common.HTTP.get_cached_body(url, cache: :reset)
 
   defp put_config(cfg) do
     original = Application.get_env(:bonfire_ui_common, :plausible_proxy)
@@ -47,16 +51,18 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
   describe "script proxy (mocked upstream)" do
     setup do
       put_config(enabled: true)
+      reset_cached_script(@default_script_url)
       :ok
     end
 
-    test "forwards ONLY safe headers — drops upstream Content-Length/Encoding, keeps Content-Type/Cache-Control" do
+    test "serves the script with its own headers — never upstream Content-Length/Encoding or Cache-Control" do
       mock(fn %{method: :get} ->
         %Tesla.Env{
           status: 200,
           headers: [
             {"content-type", "application/javascript"},
-            {"cache-control", "public, max-age=3600"},
+            # a self-hosted Plausible sends this; we cache for an hour, so tell browsers the same
+            {"cache-control", "public, max-age=60, no-transform"},
             # MUST NOT be forwarded — Plug/Cowboy sets its own, a duplicate makes Traefik 502
             {"content-length", "24"},
             {"content-encoding", "gzip"},
@@ -83,6 +89,25 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
       mock(fn _ -> {:error, :econnrefused} end)
       refute MaybePlausibleProxyPlug.call(conn(:get, @local_script_path), []).halted
     end
+
+    test "a second request is served from the cache, without fetching upstream again" do
+      test_pid = self()
+
+      mock(fn %{method: :get} ->
+        send(test_pid, :fetched_upstream)
+        %Tesla.Env{status: 200, headers: [], body: "console.log('plausible')"}
+      end)
+
+      first = MaybePlausibleProxyPlug.call(conn(:get, @local_script_path), [])
+      assert first.resp_body == "console.log('plausible')"
+      assert_received :fetched_upstream
+
+      second = MaybePlausibleProxyPlug.call(conn(:get, @local_script_path), [])
+      assert second.halted
+      assert second.status == 200
+      assert second.resp_body == "console.log('plausible')"
+      refute_received :fetched_upstream
+    end
   end
 
   describe "self-hosted Plausible (custom :base_domain / :script_path)" do
@@ -92,6 +117,8 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
         base_domain: "https://analytics.example.com",
         script_path: "/js/pl.js"
       )
+
+      reset_cached_script("https://analytics.example.com/js/pl.js")
 
       mock(fn %{method: :get, url: url} ->
         assert url == "https://analytics.example.com/js/pl.js"
@@ -169,6 +196,31 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
     end
   end
 
+  describe "head tag" do
+    defp head_html, do: conn(:get, "/") |> Bonfire.Web.Endpoint.include_assets(:top)
+
+    test "enabled → loads the proxied script and inits it to send events through the proxy" do
+      put_config(enabled: true, domain: "example.local")
+      html = head_html()
+
+      assert html =~ ~s(src="/js/plausible_script.js")
+      # read by the legacy `script.js`; the newer `pa-*.js` scripts have the domain built in
+      assert html =~ ~s(data-domain="example.local")
+      # the newer `pa-*.js` scripts track once `plausible.init` is called, and send events to the endpoint it names
+      assert html =~ ~s(plausible.init({endpoint:"/api/event"}\))
+
+      # the stub runs before the async script, so each script format sets itself up exactly once
+      {stub_at, _} = :binary.match(html, "plausible.init({endpoint")
+      {script_at, _} = :binary.match(html, ~s(src="/js/plausible_script.js"))
+      assert stub_at < script_at
+    end
+
+    test "disabled → no Plausible markup" do
+      put_config(enabled: false)
+      refute head_html() =~ "plausible"
+    end
+  end
+
   describe "live integration (real Plausible)" do
     @describetag :live_federation
 
@@ -179,6 +231,8 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
       Application.put_env(:tesla, :adapter, {Tesla.Adapter.Hackney, []})
       on_exit(fn -> Application.put_env(:tesla, :adapter, original) end)
       put_config(enabled: true)
+      # so this test fetches the real script
+      reset_cached_script(@default_script_url)
     end
 
     test "proxies the real Plausible script and never forwards Content-Length" do

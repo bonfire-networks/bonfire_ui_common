@@ -433,7 +433,16 @@ defmodule Bonfire.UI.Common.EndpointTemplate do
                true <- config[:enabled] == true do
             domain = config[:domain] || Bonfire.Common.URIs.base_domain()
             path = config[:local_path] || "/js/plausible_script.js"
-            ~s(<script defer data-domain="#{domain}" src="#{path}"></script>)
+
+            # `data-domain` is read by the legacy `script.js`. The newer `pa-*.js` scripts have the domain built in, start tracking when `plausible.init` is called, and send their events to the `endpoint` it names: here the proxied `/api/event` route of `MaybePlausibleProxyPlug`.
+            # The stub comes before the async script so it runs first with both formats: the new script inits itself from `plausible.o` when it loads, and the legacy script ignores `plausible.o` and sets itself up once on load.
+            """
+            <script>
+              window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+              plausible.init({endpoint:"/api/event"})
+            </script>
+            <script async data-domain="#{domain}" src="#{path}"></script>
+            """
           else
             _ -> ""
           end

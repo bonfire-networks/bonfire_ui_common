@@ -1,6 +1,6 @@
 defmodule Bonfire.UI.Common.MaybePlausibleProxyPlug do
   @moduledoc """
-  Proxies the Plausible analytics script and `/api/event` endpoint when enabled via the `:bonfire_ui_common, :plausible_proxy` config (see `Bonfire.UI.Common.RuntimeConfig`).
+  Proxies the Plausible analytics script and `/api/event` endpoint when enabled via the `:bonfire_ui_common, :plausible_proxy` config (see `Bonfire.UI.Common.RuntimeConfig`). The script is cached for an hour.
 
   Re-implemented instead of delegating to `PlausibleProxy.Plug`: that library forwards all of Plausible's upstream response headers (including `Content-Length`), which combined with the one Plug/Cowboy sets produces a duplicate `Content-Length`. A strict reverse proxy (e.g. Traefik) rejects that as invalid and returns `502`. Here we forward only safe headers.
   """
@@ -18,6 +18,8 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlug do
   @default_script_path "/js/script.js"
   @default_remote_ip_headers ["fly-client-ip", "x-real-ip"]
   @forwardable ~w(content-type cache-control x-content-type-options)
+  # a script change made in Plausible's site settings reaches visitors within this time
+  @script_cache_ttl to_timeout(hour: 1)
 
   def init(opts), do: opts
 
@@ -38,17 +40,21 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlug do
     url =
       "#{config[:base_domain] || @plausible_base}#{config[:script_path] || @default_script_path}"
 
-    # an admin-configured analytics server, which may be on a private address
-    case HTTP.get(url, build_headers(conn, config), ssrf_check: false) do
-      {:ok, resp} ->
+    # cached, so page loads don't wait on the analytics server; no SSRF check because the admin configures this server, and it may be on a private address
+    case HTTP.get_cached_body(url,
+           expire: @script_cache_ttl,
+           request_options: [ssrf_check: false]
+         ) do
+      body when is_binary(body) ->
         conn
-        |> forward_safe_headers(resp.headers)
-        |> send_resp(resp.status, resp.body)
+        |> put_resp_header("content-type", "application/javascript")
+        # browsers keep the script for as long as this cache does
+        |> put_resp_header("cache-control", "public, max-age=#{div(@script_cache_ttl, 1_000)}")
+        |> send_resp(200, body)
         |> halt()
 
-      {:error, error} ->
-        # fall through (will 404) rather than hang/crash
-        Logger.warning("PlausibleProxy: failed to fetch script from #{url}: #{inspect(error)}")
+      nil ->
+        # falls through to the router's 404; get_cached_body logs the failure
         conn
     end
   end
@@ -83,9 +89,6 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlug do
       if k in @forwardable, do: put_resp_header(acc, k, v), else: acc
     end)
   end
-
-  defp build_headers(conn, config),
-    do: build_headers(conn, [], determine_ip_address(conn, config))
 
   defp build_headers(conn, extra, ip_address) do
     [
