@@ -1730,7 +1730,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         name: l("Maximum length of text inputs (e.g. posts)"),
         scopes: [:instance],
         access: [read: :edit],
-        type: :integer
+        type: :integer,
+        min: 1
       ],
       [Bonfire.UI.Common.SmartInputLive, :max_length],
       # a literal, not `default`, so the registry can read it for the settings page

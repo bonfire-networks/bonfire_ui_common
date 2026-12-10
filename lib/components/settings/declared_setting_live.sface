@@ -38,6 +38,8 @@
             description={@declaration[:description]}
             keys={@keys}
             default_value={@declaration[:default] || 0}
+            min={@declaration[:min]}
+            max={@declaration[:max]}
             scope={@scope}
             read_only={@read_only}
           />

@@ -43,10 +43,10 @@ defmodule Bonfire.UI.Common.SettingsRadiosLive do
   def render(assigns) do
     assigns
     |> Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys()
-    # like SettingsSelectLive: with no value of its own, the inherited one shows as chosen (the `:list` variant keeps its old behaviour)
+    # `:list` doesn't mark a value as inherited, so it doesn't show one as chosen either
     |> then(fn assigns ->
-      if is_nil(assigns[:current_value]) and assigns[:variant] != :list,
-        do: Map.put(assigns, :current_value, assigns[:inherited_value]),
+      if assigns[:variant] != :list,
+        do: Bonfire.Common.Settings.LiveHandler.show_inherited_value(assigns),
         else: assigns
     end)
     |> Map.put_new(:has_own_value, nil)

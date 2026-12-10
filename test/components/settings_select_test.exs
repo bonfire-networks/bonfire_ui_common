@@ -1,4 +1,4 @@
-defmodule Bonfire.UI.Common.SettingsSelectLiveTest do
+defmodule Bonfire.UI.Common.SettingsSelectInheritedTest do
   @moduledoc """
   `Bonfire.UI.Common.SettingsSelectLive` shows what is in effect: this scope's own choice, else what a parent scope chose, else its default. A select has no placeholder to hint at an inherited value, so with no option marked the browser would show its first one as if it were chosen.
   """

@@ -15,6 +15,9 @@
           type="number"
           name={@input}
           value={to_string(@current_value)}
+          placeholder={@inherited_value}
+          min={@min}
+          max={@max}
           class={@class}
         />
       {/if}

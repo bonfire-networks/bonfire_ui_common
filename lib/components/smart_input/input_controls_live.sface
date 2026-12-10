@@ -157,17 +157,7 @@
             {!-- min-w-0: the tools shrink instead of pushing Send out --}
             <div class="flex min-w-0 flex-1">
               <div :if={@showing_within != :thread_embed} class="flex min-w-0 items-center gap-2">
-                <Bonfire.UI.Common.UploadButtonLive
-                  :if={@uploads != false}
-                  uploads={@uploads}
-                  max_uploads={Bonfire.Common.Settings.get(
-                    [Bonfire.UI.Common.SmartInputLive, :max_uploads],
-                    :instance,
-                    current_user: current_user(@__context__),
-                    name: l("Maximum Uploads"),
-                    description: l("Maximum number of files that can be uploaded at once.")
-                  )}
-                />
+                <Bonfire.UI.Common.UploadButtonLive :if={@uploads != false} uploads={@uploads} />
 
                 {!-- the author's own media, to place or attach again without uploading it again --}
                 <button

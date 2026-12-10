@@ -121,13 +121,19 @@
       phx-auto-recover="ignore"
     >
       <input type="hidden" name="_quiet" value="true">
+      {!-- same options and order as `Bonfire.UI.Social.Activity.MediaLive`'s declaration; `nil` (unset) is its own option rather than reading as "Off" --}
+      {!-- TODO: shorter labels --}
       <Bonfire.UI.Common.SettingsRadiosLive
         variant={:segmented}
         keys={[Bonfire.UI.Social.Activity.MediaLive, :autoplay]}
         name={l("Autoplay")}
         description={l("Videos and audio when you open a post")}
-        options={[{false, l("Off")}, {true, l("On")}]}
-        default_value={false}
+        options={[
+          {nil, l("Only when clicking on a post in a feed")},
+          {true, l("When viewing a post directly")},
+          {false, l("Never")}
+        ]}
+        default_value={nil}
         scope={@scope}
       />
     </form>

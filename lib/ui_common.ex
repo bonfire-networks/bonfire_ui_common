@@ -2231,7 +2231,7 @@ defmodule Bonfire.UI.Common do
   - parent_id: The ID of the parent component (optional)
 
   ## Returns
-  A string with format: component_type_context_object_id_parent_id
+  A string with format: component_type_parent_id_context_object_id
 
   ## Examples
 
@@ -2239,7 +2239,7 @@ defmodule Bonfire.UI.Common do
       "dropdown_user789"
 
       iex> deterministic_dom_id("modal", "post123", "feed", "container456")
-      "modal_feed_post123_container456"
+      "modal_container456_feed_post123"
   """
   def deterministic_dom_id(component_type, object, context \\ nil, parent_id \\ nil) do
     # strings, atoms (e.g. module names) and numbers (e.g. an `order`) are used as they are: `id/1` gives a string back unchanged, and doesn't take atoms or numbers (it would log a debug for each)

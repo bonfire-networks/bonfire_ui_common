@@ -110,7 +110,9 @@ defmodule Bonfire.UI.Common.ThemeHelper do
         scopes: [:user, :instance],
         type: {:enum, ~w(blue ember moss plum ink)},
         # a map literal, not `accent_options/0`: only a literal keeps its `l/1` texts when the registry is built (`Bonfire.Common.ConfigSettingsRegistration`)
+        # `nil` is its own option (as in `icon_weight/1`): an unset scope shows it rather than "Blue", and picking it clears the scope's own accent
         labels: %{
+          nil => l("Theme colour"),
           "blue" => l("Blue"),
           "ember" => l("Ember"),
           "moss" => l("Moss"),

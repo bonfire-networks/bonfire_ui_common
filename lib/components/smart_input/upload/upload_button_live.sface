@@ -1,7 +1,7 @@
 <div class="relative z-40">
   <label
     title={l("Upload an attachment")}
-    disabled={Enum.count(@uploads.files.entries) >= @max_uploads}
+    disabled={Enum.count(@uploads.files.entries) >= @uploads.files.max_entries}
     for={@uploads.files.ref}
     class="btn btn-ghost btn-sm btn-circle"
   >

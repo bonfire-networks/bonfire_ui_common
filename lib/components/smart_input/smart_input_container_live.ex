@@ -107,7 +107,9 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
             name: l("Maximum number of files one can attach to a post or other activity"),
             scopes: [:instance],
             access: [read: :edit],
-            type: :integer
+            type: :integer,
+            # `allow_upload/3` raises on a `max_entries` below 1, crashing the composer
+            min: 1
           ],
           [Bonfire.UI.Common.SmartInputLive, :max_uploads],
           4

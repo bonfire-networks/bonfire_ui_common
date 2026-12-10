@@ -27,6 +27,7 @@ defmodule Bonfire.UI.Common.SettingsToggleLive do
   def render(assigns) do
     assigns
     |> Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys()
+    |> Bonfire.Common.Settings.LiveHandler.show_inherited_value()
     |> render_sface()
   end
 end

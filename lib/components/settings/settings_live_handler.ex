@@ -379,16 +379,45 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
   # instance settings set the instance's look (what visitors get, members' defaults), not the admin's own screen, so their font, icons, style and accent aren't pushed to the admin's page (site design Studio, instance Preferences); the theme push resolves the admin's own anyway
   defp maybe_push_own_look(socket, attrs) do
-    if to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) == "instance" do
-      socket
-    else
-      socket
-      |> maybe_push_font(attrs)
-      |> maybe_push_icon_weight(attrs)
-      |> maybe_push_ui_preset(attrs)
-      |> maybe_push_accent(attrs)
+    case to_string(scope_selector(attrs) || e(assigns(socket), :scope, nil)) do
+      "instance" ->
+        socket
+
+      # the profile's own value, if any, still wins over the account's, so the page wouldn't change
+      "account" ->
+        if profile_has_own_look?(socket, attrs),
+          do: socket,
+          else: push_submitted_look(socket, attrs)
+
+      _ ->
+        push_submitted_look(socket, attrs)
     end
   end
+
+  defp push_submitted_look(socket, attrs) do
+    socket
+    |> maybe_push_font(attrs)
+    |> maybe_push_icon_weight(attrs)
+    |> maybe_push_ui_preset(attrs)
+    |> maybe_push_accent(attrs)
+  end
+
+  defp profile_has_own_look?(socket, %{"_target" => [_ | _] = target}) do
+    case current_user(socket) do
+      nil ->
+        false
+
+      user ->
+        !is_nil(
+          Bonfire.Common.Settings.get(Enum.map(target, &Bonfire.Common.Types.maybe_to_atom/1), nil,
+            current_user: user,
+            one_scope_only: true
+          )
+        )
+    end
+  end
+
+  defp profile_has_own_look?(_socket, _attrs), do: false
 
   defp maybe_push_ui_preset(socket, %{
          "_target" => ["ui", "theme", "ui_preset"],
@@ -574,6 +603,24 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       custom_input || input_name(assigns.keys)
     end)
     |> maybe_load_setting_value()
+  end
+
+  @doc """
+  For controls with no placeholder to hint at an inherited value (select, radios, toggle): with no value of this scope's own, show the parent scope's `:inherited_value` (from `maybe_assign_input_value_from_keys/1`) as chosen, rather than the first option or the off state.
+
+      iex> show_inherited_value(%{current_value: nil, inherited_value: true})
+      %{current_value: true, inherited_value: true}
+
+      iex> show_inherited_value(%{current_value: false, inherited_value: true})
+      %{current_value: false, inherited_value: true}
+
+      iex> show_inherited_value(%{current_value: nil})
+      %{current_value: nil}
+  """
+  def show_inherited_value(assigns) do
+    if is_nil(assigns[:current_value]),
+      do: Map.put(assigns, :current_value, assigns[:inherited_value]),
+      else: assigns
   end
 
   defp maybe_load_setting_value(%{current_value: :load_from_settings} = assigns) do

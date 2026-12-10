@@ -147,7 +147,8 @@ defmodule Bonfire.UI.Common.StudioDeclaredSettingsTest do
       assert {:ok, _} = put_instance([@home, :include, :studio_test_widget], "off")
       assert stored([@home, :include, :studio_test_widget]) == false
       assert {:error, _} = put_instance([@home, :include, :studio_test_widget], "maybe")
-      assert {:ok, _} = put_user([@home, :include, :studio_test_widget], true, user)
+      # the guest Home is the instance's (`scopes: [:instance]`), so a profile can't set its widgets
+      assert {:error, _} = put_user([@home, :include, :studio_test_widget], true, user)
 
       assert {:ok, _} = put_instance([@home, :area, :studio_test_widget], "main")
 
