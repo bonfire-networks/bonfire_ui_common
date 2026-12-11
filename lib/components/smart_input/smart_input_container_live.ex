@@ -4,7 +4,8 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
 
   Settings.declare_settings_category(:posting,
     name: l("Content & posting"),
-    description: l("Limits on what members can write and attach.")
+    description: l("Limits on what members can write and attach."),
+    parent: :content
   )
 
   prop reply_to_id, :any, default: nil

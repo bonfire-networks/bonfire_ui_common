@@ -20,7 +20,7 @@ defmodule Bonfire.UI.Common.Settings.NumberLive do
 
   prop read_only, :boolean, default: false
 
-  prop class, :css_class, default: "input w-16"
+  prop class, :css_class, default: "input w-24"
 
   prop current_value, :any, default: :load_from_settings
   prop input, :string, default: nil

@@ -918,19 +918,21 @@ textarea {
   transform: scaleX(1);
 }
 
-/* Active/highlighted activity marker — a vertical primary bar. Drawn as an
-   absolutely-positioned ::after (not border-r) so it can sit at the card's true
-   right edge (right: -18px) regardless of any wrapping component's padding, and
-   so it stays out of the article's `flex flex-col` flow. */
-article.active-activity::after {
+/* Highlighted element marker (an activity, a settings row): a vertical primary bar at the element's right edge, drawn as an absolutely-positioned ::after (not border-r) so it stays out of the element's flex flow. The element needs `relative`. */
+.highlighted::after {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  right: -24px;
+  right: 0;
   width: 2px;
   background-color: var(--color-primary);
   pointer-events: none;
+}
+
+/* an activity's bar sits in the feed's gutter, at the card's true right edge, past any wrapping component's padding */
+article.active-activity.highlighted::after {
+  right: -24px;
 }
 
 .activity_wrapper:has(> article.unread-activity) {

@@ -87,7 +87,7 @@
                   inputmode="numeric"
                   name={"#{@field_prefix}[#{row.name}]"}
                   value={row.value}
-                  class="input input-xs input-bordered w-20"
+                  class="input input-xs input-bordered w-24"
                 />
             {/case}
             <span :if={unit = Map.get(row, :unit)} class="text-xs text-muted w-6">{unit}</span>

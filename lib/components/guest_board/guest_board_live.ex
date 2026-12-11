@@ -10,7 +10,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     description:
       l(
         "The instance's name, images and welcome text, how the guest Home looks, and the sign-in pages"
-      )
+      ),
+    parent: :look
   )
 
   @doc "The page shown, for the nav state and to leave out its own masthead action."

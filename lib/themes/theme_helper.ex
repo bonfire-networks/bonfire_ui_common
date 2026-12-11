@@ -6,9 +6,14 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   use Bonfire.Common.Settings
   use Bonfire.Common.Localise
 
+  # the roots the first categories sit under: the nav shows each as a heading over its pages
+  Settings.declare_settings_category(:look, name: l("Look & feel"))
+  Settings.declare_settings_category(:content, name: l("Content"))
+
   Settings.declare_settings_category(:appearance,
     name: l("Appearance"),
-    description: l("Light or dark theme, accent colour and typeface")
+    description: l("Light or dark theme, accent colour and typeface"),
+    parent: :look
   )
 
   import Bonfire.Common.Utils,

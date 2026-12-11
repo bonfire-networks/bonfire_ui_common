@@ -17,6 +17,9 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   @doc "Show the value without a control, for a viewer who may see the setting but not change it."
   prop read_only, :boolean, default: false
 
+  @doc "The `dom_id/1` of the row to highlight (a search result's link), if it is this one."
+  prop highlight, :string, default: nil
+
   @doc "Which widget a declared value type renders with, or `nil` for a type with none yet."
   def widget(:boolean), do: :toggle
   def widget(:integer), do: :number

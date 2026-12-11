@@ -409,7 +409,9 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
       user ->
         !is_nil(
-          Bonfire.Common.Settings.get(Enum.map(target, &Bonfire.Common.Types.maybe_to_atom/1), nil,
+          Bonfire.Common.Settings.get(
+            Enum.map(target, &Bonfire.Common.Types.maybe_to_atom/1),
+            nil,
             current_user: user,
             one_scope_only: true
           )

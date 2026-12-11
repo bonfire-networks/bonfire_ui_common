@@ -206,6 +206,7 @@ defmodule Bonfire.UI.Common.MaybePlausibleProxyPlugTest do
       assert html =~ ~s(src="/js/plausible_script.js")
       # read by the legacy `script.js`; the newer `pa-*.js` scripts have the domain built in
       assert html =~ ~s(data-domain="example.local")
+
       # the newer `pa-*.js` scripts track once `plausible.init` is called, and send events to the endpoint it names
       assert html =~ ~s(plausible.init({endpoint:"/api/event"}\))
 

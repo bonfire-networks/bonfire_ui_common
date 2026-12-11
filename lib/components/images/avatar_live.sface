@@ -27,9 +27,7 @@
               </div>
             {#match _}
               {#if @user_id &&
-                  Settings.get([Bonfire.UI.Common.AvatarLive, :animal_avatars], true,
-                    context: @__context__
-                  )}
+                  Settings.get([Bonfire.UI.Common.AvatarLive, :animal_avatars], true, context: @__context__)}
                 <LazyImage
                   parent_id={deterministic_dom_id(__MODULE__, @user_id, "avatar", @parent_id)}
                   src={generated_avatar_src(@user_id, @__context__)}
