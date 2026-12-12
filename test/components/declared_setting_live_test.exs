@@ -29,6 +29,23 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
     assert html =~ ~r/<label[^>]*for="#{anchor()}"[^>]*>\s*Rows per page/
   end
 
+  test "a float row renders a number input that accepts decimals, within its min" do
+    html = render_row(name: "Reuse factor", type: :float, default: 2, min: 1)
+
+    assert html =~ ~r/<input[^>]*id="#{anchor()}"[^>]*>/
+    assert html =~ ~r/<input[^>]*type="number"[^>]*>/
+    assert html =~ ~s(step="any")
+    assert html =~ ~s(min="1")
+    assert html =~ ~r/<label[^>]*for="#{anchor()}"[^>]*>\s*Reuse factor/
+  end
+
+  test "control: an integer row renders a number input with no step" do
+    html = render_row(name: "Rows per page", type: :integer, default: 5, min: 1)
+
+    assert html =~ ~r/<input[^>]*type="number"[^>]*>/
+    refute html =~ "step="
+  end
+
   test "a read-only select row keeps the search anchor" do
     html =
       render_row(

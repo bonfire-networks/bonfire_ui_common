@@ -18,6 +18,7 @@
           placeholder={@inherited_value}
           min={@min}
           max={@max}
+          step={@step}
           class={@class}
         />
       {/if}

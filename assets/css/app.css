@@ -2561,7 +2561,7 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
 
 .milkdown img[title^=":"],
 .milkdown .emoji {
-  @apply h-[1em] w-[1em] mx-[1px] my-0 ml-[1.5px] align-[-1.5px] inline;
+  @apply h-[1em] w-[1em] mx-[1px] my-0 ml-[1.5px] align-[-1.5px] inline object-contain;
 }
 
 .picmo__popupContainer {

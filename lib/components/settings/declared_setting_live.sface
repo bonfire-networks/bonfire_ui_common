@@ -42,6 +42,7 @@
             default_value={@declaration[:default] || 0}
             min={@declaration[:min]}
             max={@declaration[:max]}
+            step={if @declaration[:type] == :float, do: "any"}
             scope={@scope}
             read_only={@read_only}
           />

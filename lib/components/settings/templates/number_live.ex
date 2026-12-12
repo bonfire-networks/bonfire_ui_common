@@ -13,8 +13,11 @@ defmodule Bonfire.UI.Common.Settings.NumberLive do
   prop unit, :string, default: nil
 
   @doc "The declaration's `min:` and `max:`, so the browser refuses an out-of-range number before saving (`Bonfire.Common.Settings.ValueType` refuses it too)."
-  prop min, :integer, default: nil
-  prop max, :integer, default: nil
+  prop min, :number, default: nil
+  prop max, :number, default: nil
+
+  @doc "The browser's step for the field: `nil` for whole numbers, `\"any\"` to accept decimals. Only the browser's hint: the declared type and its `min:`/`max:` still decide what is saved, and a fixed step (eg. `\"0.1\"`) is not offered, since `\"any\"` is the only one a float row needs."
+  prop step, :string, default: nil
 
   prop scope, :any, default: nil
 

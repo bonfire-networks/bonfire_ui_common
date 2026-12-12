@@ -20,9 +20,10 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   @doc "The `dom_id/1` of the row to highlight (a search result's link), if it is this one."
   prop highlight, :string, default: nil
 
-  @doc "Which widget a declared value type renders with, or `nil` for a type with none yet."
+  @doc "Which widget a declared value type renders with, or `nil` for a type with none yet (the row then renders nothing, so such a setting can only be changed in code or config). A `:float` renders as the `:number` widget, which shows the stored value as text and has no slider or unit of its own."
   def widget(:boolean), do: :toggle
   def widget(:integer), do: :number
+  def widget(:float), do: :number
   def widget({:enum, _}), do: :select
   def widget({:enum_from, _}), do: :select
   def widget(_), do: nil
