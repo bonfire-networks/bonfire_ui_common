@@ -1,0 +1,38 @@
+{#case date_time(@date, @activity_id, @object_id)}
+  {#match nil}
+    {@date_ago}
+  {#match date_time}
+    {#case display_format(@date, @format, @__context__)}
+      {#match :relative}
+        <span
+          id={deterministic_dom_id(
+            __MODULE__,
+            @object_id || DatesTimes.to_iso8601(date_time),
+            "activity",
+            @parent_id
+          )}
+          class={@class}
+          data-date={date_time}
+          data-format="relative"
+          title={DatesTimes.format(date_time)}
+          :hook
+        >{relative_text(date_time, @date_ago)}</span>
+      {#match format when format in [:date, :datetime]}
+        <time
+          id={deterministic_dom_id(__MODULE__, DatesTimes.to_iso8601(date_time), "#{format}", @parent_id)}
+          class={@class}
+          datetime={DatesTimes.to_iso8601(date_time)}
+          data-date={date_time}
+          data-format={format}
+          data-timezone={@timezone || "UTC"}
+          data-hour-cycle={hour_cycle_attr(hour_cycle(@__context__))}
+          :hook
+        >{absolute_text(date_time, format, @timezone, hour_cycle(@__context__))}</time>
+      {#match format}
+        {#if format in DatesTimes.available_format_keys()}
+          <span title={@date_ago}>{DatesTimes.format(date_time, format: format)}</span>
+        {#else}
+          <span title={@date_ago}>{format_with_default(date_time, format)}</span>
+        {/if}
+    {/case}
+{/case}

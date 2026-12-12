@@ -14,6 +14,8 @@ import * as c1 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.
 import * as c2 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.TruncatableLive.hooks";
 // the guest header: inline links that don't fit go to the ☰ menu
 import * as c3 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.GuestBoardLive.hooks";
+// moments: relative ("3 h ago", "in 3 h") and in the browser's time zone
+import * as c4 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.DateTimeLive.hooks";
 
 // Universal JS executor - uses vanilla JS when there's no LiveView 
 window.JS_exec = function (_lv_js, vanilla_js_b64) {
@@ -33,8 +35,9 @@ function ns(hooks, nameSpace) {
 let FeedHooks = ns(c1, "Bonfire.UI.Common.PreviewContentLive");
 let TruncatableHooks = ns(c2, "Bonfire.UI.Common.TruncatableLive");
 let GuestBoardHooks = ns(c3, "Bonfire.UI.Common.GuestBoardLive");
+let DateTimeHooks = ns(c4, "Bonfire.UI.Common.DateTimeLive");
 
-Object.assign(Hooks, CopyHooks, TooltipHooks, ScrollHooks, FeedHooks, TruncatableHooks, GuestBoardHooks);
+Object.assign(Hooks, CopyHooks, TooltipHooks, ScrollHooks, FeedHooks, TruncatableHooks, GuestBoardHooks, DateTimeHooks);
 // ImageHooks
 
 // the part of a hook's `this.js()` our hooks use, done on the DOM directly: without LiveView there are no patches to survive
