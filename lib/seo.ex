@@ -88,7 +88,9 @@ defmodule Bonfire.UI.Common.SEO do
         category: :identity,
         name: l("Description"),
         description:
-          l("A few sentences about the instance, shown to search engines and to other instances and apps."),
+          l(
+            "A few sentences about the instance, shown to search engines and to other instances and apps."
+          ),
         scopes: [:instance],
         # as the name and headline: instance moderators hold `:edit`
         access: [edit: {:any, [:configure, :edit]}],

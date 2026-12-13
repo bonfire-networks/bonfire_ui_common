@@ -314,7 +314,11 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
   test "a read-only list of links shows the value, with no editor" do
     html =
       render_row(
-        [name: "Header links", type: {:list, :link}, default: [%{"name" => "Forum", "url" => "/forum"}]],
+        [
+          name: "Header links",
+          type: {:list, :link},
+          default: [%{"name" => "Forum", "url" => "/forum"}]
+        ],
         read_only: true
       )
 

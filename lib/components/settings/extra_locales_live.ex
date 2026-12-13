@@ -18,7 +18,12 @@ defmodule Bonfire.UI.Common.ExtraLocalesLive do
 
   def update(assigns, socket) do
     socket = assign(socket, assigns)
-    scoped = Bonfire.Common.Settings.LiveHandler.scoped(socket.assigns.scope, socket.assigns[:__context__])
+
+    scoped =
+      Bonfire.Common.Settings.LiveHandler.scoped(
+        socket.assigns.scope,
+        socket.assigns[:__context__]
+      )
 
     {:ok,
      assign(socket,

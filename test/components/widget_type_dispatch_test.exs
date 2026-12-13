@@ -95,4 +95,21 @@ defmodule Bonfire.UI.Common.WidgetTypeDispatchTest do
       assert Bonfire.UI.Common.component_type(PlainLiveWidget) == Phoenix.LiveComponent
     end
   end
+
+  describe "stateful_component?/1 says whether a module is rendered with an id" do
+    test "a live component is, Surface or plain" do
+      assert Bonfire.UI.Common.stateful_component?(SurfaceLiveWidget)
+      assert Bonfire.UI.Common.stateful_component?(PlainLiveWidget)
+    end
+
+    test "a stateless component isn't, Surface or plain" do
+      refute Bonfire.UI.Common.stateful_component?(SurfaceStatelessWidget)
+      refute Bonfire.UI.Common.stateful_component?(PlainStatelessWidget)
+    end
+
+    test "nil and a module that doesn't exist aren't" do
+      refute Bonfire.UI.Common.stateful_component?(nil)
+      refute Bonfire.UI.Common.stateful_component?(Bonfire.UI.Common.NoSuchComponentForThisTest)
+    end
+  end
 end

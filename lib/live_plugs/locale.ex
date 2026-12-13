@@ -181,7 +181,8 @@ defmodule Bonfire.UI.Common.LivePlugs.Locale do
         [
           category: :appearance,
           name: l("Preferred language"),
-          description: l("Used for the interface and as default when creating or displaying content."),
+          description:
+            l("Used for the interface and as default when creating or displaying content."),
           scopes: [:user, :instance],
           type: {:enum_from_fun, {Bonfire.Common.Localise, :locale_options}}
         ],

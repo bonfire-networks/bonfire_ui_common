@@ -90,10 +90,6 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   def widget({:list, :link}), do: :links
   def widget(_), do: nil
 
-  @doc "Whether a declared `component:` is a stateful one, which is rendered with the row's id."
-  def stateful_component?(module),
-    do: Code.ensure_loaded?(module) and function_exported?(module, :__live__, 0)
-
   @doc """
   The widget of a row, from its keys and its declared type: `:calm_knobs` for a row whose keys end in `:values` under a module that implements `Bonfire.Common.Settings.Calm`, else `widget/1` of the type.
 
@@ -301,10 +297,17 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
 
   defp type_row_widget(declaration) do
     case type_widget(declaration) do
-      nil -> :value
-      :image -> if upload(declaration), do: :image
-      :select -> if options_per_viewer?(declaration) or length(options(declaration)) > 1, do: :select
-      widget -> widget
+      nil ->
+        :value
+
+      :image ->
+        if upload(declaration), do: :image
+
+      :select ->
+        if options_per_viewer?(declaration) or length(options(declaration)) > 1, do: :select
+
+      widget ->
+        widget
     end
   end
 

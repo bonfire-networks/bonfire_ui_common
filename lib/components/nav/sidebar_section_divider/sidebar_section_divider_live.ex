@@ -6,7 +6,8 @@ defmodule Bonfire.UI.Common.SidebarSectionDividerLive do
   Settings.declare_key([:ui, :sidebar, :section_divider],
     category: :interface,
     name: l("Sidebar section divider"),
-    description: l("Add a visual separator between sidebar navigation sections (Feeds, Circles, Groups)."),
+    description:
+      l("Add a visual separator between sidebar navigation sections (Feeds, Circles, Groups)."),
     scopes: [:instance],
     access: [read: :edit],
     type: {:enum, [:none, :line, :custom]},

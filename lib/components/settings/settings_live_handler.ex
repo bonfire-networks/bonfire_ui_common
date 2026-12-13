@@ -352,7 +352,10 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       {
         :noreply,
         socket
-        |> assign_flash(:info, if(kind == :icon, do: l("Icon changed!"), else: l("Image changed!")))
+        |> assign_flash(
+          :info,
+          if(kind == :icon, do: l("Icon changed!"), else: l("Image changed!"))
+        )
         |> assign(src: url)
         |> maybe_assign_context(settings)
       }
@@ -367,7 +370,9 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   end
 
   defp image_url(:icon, uploaded_media), do: Bonfire.Files.permanent_url(nil, uploaded_media)
-  defp image_url(:banner, uploaded_media), do: Bonfire.Files.BannerUploader.permanent_url(uploaded_media)
+
+  defp image_url(:banner, uploaded_media),
+    do: Bonfire.Files.BannerUploader.permanent_url(uploaded_media)
 
   # a param names a module only if that module already exists, implements Calm, and opts into being resettable, anything else resolves to nil
   defp calm_consumer(name) do
@@ -716,12 +721,20 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   def input_id(%{id: id}) when not is_nil(id) and id != false, do: id
 
   def input_id(assigns),
-    do: "setting_" <> String.replace("#{assigns[:scope]}_#{assigns[:input]}", ~r/[^A-Za-z0-9]+/, "_")
+    do:
+      "setting_" <>
+        String.replace("#{assigns[:scope]}_#{assigns[:input]}", ~r/[^A-Za-z0-9]+/, "_")
 
   # a language chosen in settings applies to the rest of this page at once, whichever control saved it: `set_locale`, or a generated row, whose keys start with the extension's name (`Bonfire.Common.Config.keys_tree/1`)
   defp maybe_put_locale(attrs) do
     case e(attrs, "Elixir.Bonfire.Common.Localise.Cldr", "default_locale", nil) ||
-           e(attrs, "bonfire_common", "Elixir.Bonfire.Common.Localise.Cldr", "default_locale", nil) do
+           e(
+             attrs,
+             "bonfire_common",
+             "Elixir.Bonfire.Common.Localise.Cldr",
+             "default_locale",
+             nil
+           ) do
       locale when is_binary(locale) and locale != "" ->
         Bonfire.Common.Localise.put_locale(locale)
         |> debug("set current UI locale")

@@ -112,14 +112,17 @@
     {!-- the component brings its own forms and saves, so it renders outside the row's form --}
     <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
       <span :if={@highlight == dom_id(@keys)} id="highlighted" />
-      {#if stateful_component?(@declaration[:component])}
+      {#if Bonfire.UI.Common.stateful_component?(@declaration[:component])}
         <StatefulComponent
           module={maybe_component(@declaration[:component], @__context__)}
           id={dom_id(@keys)}
           scope={@scope}
         />
       {#else}
-        <StatelessComponent module={maybe_component(@declaration[:component], @__context__)} scope={@scope} />
+        <StatelessComponent
+          module={maybe_component(@declaration[:component], @__context__)}
+          scope={@scope}
+        />
       {/if}
     </div>
   {#match :list}

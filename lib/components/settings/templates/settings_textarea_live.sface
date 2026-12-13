@@ -32,7 +32,8 @@
           disabled={@read_only}
           placeholder={@placeholder}
           name={@input}
-          class="w-full h-24 textarea textarea-bordered">{to_string(@current_value)}</textarea>
+          class="w-full h-24 textarea textarea-bordered"
+        >{to_string(@current_value)}</textarea>
         <button :if={@submit_button and not @read_only} type="submit" class="btn btn-sm btn-primary">
           {l("Save")}
         </button>
@@ -52,7 +53,8 @@
         disabled={@read_only}
         placeholder={@placeholder}
         name={@input}
-        class="w-full h-24 textarea textarea-bordered">{to_string(@current_value)}</textarea>
+        class="w-full h-24 textarea textarea-bordered"
+      >{to_string(@current_value)}</textarea>
       <button :if={@submit_button and not @read_only} type="submit" class="btn btn-sm btn-primary">
         {l("Save")}
       </button>

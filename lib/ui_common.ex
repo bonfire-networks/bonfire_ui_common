@@ -122,6 +122,18 @@ defmodule Bonfire.UI.Common do
 
   def component_type(_), do: Phoenix.Component
 
+  @doc """
+  Whether a component module is a live (stateful) one, rendered with an id: a `Surface.LiveComponent` or a `Phoenix.LiveComponent`, as `component_type/1` classifies it.
+
+  Limits: a module that isn't loaded is loaded first, and one that can't be (it doesn't exist) is not stateful, as is `nil`. A module that is no component at all is not stateful either, since `component_type/1` takes it for a `Phoenix.Component`.
+  """
+  def stateful_component?(module) when is_atom(module) and not is_nil(module),
+    do:
+      Code.ensure_loaded?(module) and
+        component_type(module) in [Surface.LiveComponent, Phoenix.LiveComponent]
+
+  def stateful_component?(_), do: false
+
   # defmacro render_sface_or_native(opts \\ []) do
   #   if extension_enabled?(:live_view_native) and Version.match?(System.version(), ">= 1.15.0") do
   #     quote do
