@@ -94,6 +94,36 @@ defmodule Bonfire.UI.Common.CSPHeadersTest do
     assert directive(enforced, "form-action") == "form-action 'self'"
   end
 
+  describe "extra media sources" do
+    @extra_key [
+      :bonfire_ui_common,
+      Bonfire.UI.Common.Plugs.ContentSecurityPolicy,
+      :extra_media_sources
+    ]
+
+    test "configured sources are appended to img-src and media-src of the enforced policy" do
+      Process.put(@extra_key, ["http://localhost:8080"])
+
+      enforced = header(get(conn(), "/login"), "content-security-policy")
+
+      assert directive(enforced, "img-src") ==
+               "img-src 'self' data: blob: https: http://localhost:8080"
+
+      assert directive(enforced, "media-src") ==
+               "media-src 'self' data: blob: https: http://localhost:8080"
+
+      # control: the other directives are untouched
+      assert directive(enforced, "frame-src") == "frame-src 'self' https:"
+    end
+
+    test "with none configured the img-src and media-src are unchanged" do
+      enforced = header(get(conn(), "/login"), "content-security-policy")
+
+      assert directive(enforced, "img-src") == "img-src 'self' data: blob: https:"
+      assert directive(enforced, "media-src") == "media-src 'self' data: blob: https:"
+    end
+  end
+
   test "the GraphiQL explorer keeps its own policy and still gets the enforced directives" do
     conn = get(conn(), "/api/explore/simple")
 

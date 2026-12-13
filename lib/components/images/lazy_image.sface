@@ -134,7 +134,7 @@
     {/case}
   {#match _}
     <!-- Path D: No src available, show fallback -->
-    <div class="h-full place-content-center">
+    <div data-role="fallback" class="h-full place-content-center">
       <div class={"iconify", e(@fallback_class, nil)} iconify={@fallback_icon} />
     </div>
 {/case}

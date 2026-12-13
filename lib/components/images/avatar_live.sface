@@ -28,15 +28,17 @@
             {#match _}
               {#if @user_id &&
                   Settings.get([Bonfire.UI.Common.AvatarLive, :animal_avatars], true, context: @__context__)}
-                <LazyImage
-                  parent_id={deterministic_dom_id(__MODULE__, @user_id, "avatar", @parent_id)}
-                  src={generated_avatar_src(@user_id, @__context__)}
-                  title={@title}
-                  alt={@title}
-                  fallback_icon={Icon.icon_name("material-symbols:person-2-rounded")}
-                  opts={@opts}
-                  disable_lazy={@disable_lazy}
-                />
+                <div data-role="generated-avatar" class="h-full w-full">
+                  <LazyImage
+                    parent_id={deterministic_dom_id(__MODULE__, @user_id, "avatar", @parent_id)}
+                    src={generated_avatar_src(@user_id, @__context__)}
+                    title={@title}
+                    alt={@title}
+                    fallback_icon={Icon.icon_name("material-symbols:person-2-rounded")}
+                    opts={@opts}
+                    disable_lazy={@disable_lazy}
+                  />
+                </div>
               {#else}
                 <div title={@title} class="bg-primary h-full w-full flex items-center justify-center">
                   <span class="text-primary-content font-bold text-sm select-none">{initials(@title)}</span>

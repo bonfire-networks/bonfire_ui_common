@@ -1,5 +1,18 @@
-{#case widget(@declaration[:type])}
+{#case widget(@keys, @declaration[:type])}
   {#match nil}
+  {#match :calm_knobs}
+    {!-- the block has its own form, and forms don't nest --}
+    <div class={"relative", highlighted: @highlight == dom_id(@keys)}>
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <Bonfire.UI.Common.Settings.Calm.AdvancedKnobsLive
+        scope={@scope}
+        summary={@declaration[:name]}
+        form_name={dom_id(@keys)}
+        preset_field={"#{Enum.at(@keys, -2)}[preset]"}
+        rows={knob_rows(@keys, @read_only)}
+        field_prefix={"#{Enum.at(@keys, -2)}[values]"}
+      />
+    </div>
   {#match widget}
     <form
       class={"p-4 relative", highlighted: @highlight == dom_id(@keys)}

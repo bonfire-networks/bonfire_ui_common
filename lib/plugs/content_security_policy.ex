@@ -6,6 +6,8 @@ defmodule Bonfire.UI.Common.Plugs.ContentSecurityPolicy do
 
   Use after `put_secure_browser_headers`. Directives already in the header (Phoenix's `base-uri` and `frame-ancestors`, or a route's own policy) are kept, only missing ones are added. A plug that sets a directive of its own afterwards uses `put_directive/4`, so it does not replace the rest of the policy.
 
+  Extra sources for `img-src` and `media-src` can be set in config: `config :bonfire_ui_common, Bonfire.UI.Common.Plugs.ContentSecurityPolicy, extra_media_sources: ["http://localhost:8080"]` (a list of source strings, empty by default). It is for local services on plain http, such as a media provider's image proxy in development. Production needs none, because `https:` is already allowed. Like the other enforced directives, it does not replace an `img-src` or `media-src` that is already in the header.
+
   The script sources can be set in config: `config :bonfire_ui_common, :csp_script_sources, ["'self'", "https://example.local"]`.
   """
 
@@ -39,7 +41,7 @@ defmodule Bonfire.UI.Common.Plugs.ContentSecurityPolicy do
 
   def call(conn, _opts) do
     conn
-    |> add_missing(@enforced_header, @enforced)
+    |> add_missing(@enforced_header, enforced())
     |> add_missing(@report_only_header, [
       {"script-src", script_sources()},
       # browsers that know `report-to` use it and ignore `report-uri`; the others use `report-uri`
@@ -99,6 +101,24 @@ defmodule Bonfire.UI.Common.Plugs.ContentSecurityPolicy do
 
   defp serialize(directives),
     do: Enum.map_join(directives, "; ", fn {name, value} -> String.trim("#{name} #{value}") end)
+
+  # read at request time so a config change needs no recompile
+  defp enforced do
+    extra = extra_media_sources()
+
+    Enum.map(@enforced, fn
+      {name, value} when name in ["img-src", "media-src"] and extra != [] ->
+        {name, Enum.join([value | extra], " ")}
+
+      directive ->
+        directive
+    end)
+  end
+
+  defp extra_media_sources do
+    Bonfire.Common.Config.get([__MODULE__, :extra_media_sources], [])
+    |> List.wrap()
+  end
 
   defp script_sources do
     # `'report-sample'` makes inline violations carry the first 40 characters of the offending script

@@ -2107,6 +2107,11 @@ div[data-scope="avatar"] {
   @apply border-0 avatar !flex;
 }
 
+/* Rings frame real photos only, not the generated avatar or the fallback icon shown when an image fails to load. */
+div[data-scope="avatar"] > div:has([data-role="generated-avatar"], [data-role="fallback"]:not([style*="none"])) {
+  box-shadow: none !important;
+}
+
 div[data-id="comment"][data-avatar-hidden] [data-role="comment-pin"] {
   @apply !block;
 }
