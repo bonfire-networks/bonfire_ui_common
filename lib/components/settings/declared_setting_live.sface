@@ -1,4 +1,4 @@
-{#case shown_widget(widget(@keys, @declaration), @read_only)}
+{#case @row}
   {#match nil}
   {#match :calm_knobs}
     {!-- the block has its own form, and forms don't nest --}
@@ -13,12 +13,133 @@
         field_prefix={"#{Enum.at(@keys, -2)}[values]"}
       />
     </div>
+  {#match :image}
+    <div
+      class={"p-4 relative flex flex-col gap-2", highlighted: @highlight == dom_id(@keys)}
+      data-scope={dom_id(@keys)}
+    >
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <div class="text-sm font-medium">{@declaration[:name]}</div>
+      <p :if={@declaration[:description]} class="text-sm text-muted text-pretty">{@declaration[:description]}</p>
+      {#case if(not @read_only, do: upload(@declaration))}
+        {#match {:icon, uploader}}
+          <StatefulComponent
+            module={maybe_component(Bonfire.Files.Web.UploadIconLive, @__context__)}
+            id={dom_id(@keys)}
+            object={upload_object(@scope)}
+            boundary_verb={:edit}
+            uploader={uploader}
+            label={@declaration[:name]}
+            src={image_src(@keys, @scope, @__context__)}
+            set_field={@keys}
+            set_fn={&Bonfire.Common.Settings.LiveHandler.set_image_setting/5}
+          />
+        {#match :banner}
+          <StatefulComponent
+            module={maybe_component(Bonfire.Files.Web.UploadBannerLive, @__context__)}
+            id={dom_id(@keys)}
+            object={upload_object(@scope)}
+            boundary_verb={:edit}
+            src={image_src(@keys, @scope, @__context__)}
+            set_field={@keys}
+            set_fn={&Bonfire.Common.Settings.LiveHandler.set_image_setting/5}
+          />
+        {#match _}
+          {!-- read-only: the image only --}
+          <img
+            :if={image_src(@keys, @scope, @__context__)}
+            id={dom_id(@keys)}
+            src={image_src(@keys, @scope, @__context__)}
+            alt={@declaration[:name]}
+            class="max-h-32 w-fit rounded-box"
+          />
+      {/case}
+    </div>
+  {#match :value}
+    <div
+      class={"p-4 relative flex flex-col gap-2", highlighted: @highlight == dom_id(@keys)}
+      data-scope={dom_id(@keys)}
+    >
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <div class="text-sm font-medium">{@declaration[:name]}</div>
+      <p :if={@declaration[:description]} class="text-sm text-muted text-pretty">{@declaration[:description]}</p>
+      {#if is_nil(@shown_value)}
+        <p class="text-sm text-muted">{l("Not set")}</p>
+      {#else}
+        <pre class="text-sm whitespace-pre-wrap break-words">{Bonfire.UI.Common.ConfigSettingsListLive.format_value(@shown_value)}</pre>
+      {/if}
+    </div>
+  {#match :links}
+    <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <StatefulComponent
+        module={maybe_component(Bonfire.UI.Common.SettingsLinksEditorLive, @__context__)}
+        id={dom_id(@keys)}
+        keys={@keys}
+        scope={@scope}
+        max={@declaration[:max]}
+        name={@declaration[:name]}
+        description={@declaration[:description]}
+      />
+    </div>
+  {#match :secret}
+    {!-- a masked field: whether a value is set and from which layer, never the value; an empty submit keeps what is stored --}
+    <form
+      class={"p-4 relative", highlighted: @highlight == dom_id(@keys)}
+      data-scope={dom_id(@keys)}
+      name="settings"
+      phx-submit="Bonfire.Common.Settings:save"
+    >
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <input name="scope" value={@scope} type="hidden">
+      <Bonfire.UI.Common.MaskedSecretInputLive
+        id={dom_id(@keys)}
+        name={Bonfire.Common.Settings.LiveHandler.input_name(@keys)}
+        label={@declaration[:name]}
+        description={@declaration[:description]}
+        set?={not is_nil(@secret)}
+        source={Bonfire.Common.Secret.source(@secret)}
+        scope={@scope || :user}
+        disabled={@read_only}
+      />
+      <button :if={not @read_only} type="submit" class="btn btn-sm btn-primary mt-2">
+        {l("Save")}
+      </button>
+    </form>
+  {#match :component}
+    {!-- the component brings its own forms and saves, so it renders outside the row's form --}
+    <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      {#if stateful_component?(@declaration[:component])}
+        <StatefulComponent
+          module={maybe_component(@declaration[:component], @__context__)}
+          id={dom_id(@keys)}
+          scope={@scope}
+        />
+      {#else}
+        <StatelessComponent module={maybe_component(@declaration[:component], @__context__)} scope={@scope} />
+      {/if}
+    </div>
+  {#match :list}
+    <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <Bonfire.UI.Common.SettingsListLive
+        id={dom_id(@keys)}
+        keys={@keys}
+        scope={@scope}
+        name={@declaration[:name]}
+        description={@declaration[:description]}
+        allow_bulk_paste={@declaration[:type] == {:list, :domain}}
+        read_only={@read_only}
+      />
+    </div>
   {#match widget}
     <form
       class={"p-4 relative", highlighted: @highlight == dom_id(@keys)}
       data-scope={dom_id(@keys)}
       name="settings"
-      phx-change="Bonfire.Common.Settings:set"
+      phx-change={if widget not in [:input, :textarea], do: "Bonfire.Common.Settings:set"}
+      phx-submit={if widget in [:input, :textarea], do: "Bonfire.Common.Settings:save"}
     >
       {!-- the target of the link's hash, which only scrolls: the row keeps its own id --}
       <span :if={@highlight == dom_id(@keys)} id="highlighted" />
@@ -31,7 +152,7 @@
             description={@declaration[:description]}
             keys={@keys}
             default_value={@declaration[:default]}
-            options={options(@declaration)}
+            options={options(@declaration, @__context__)}
             label={@declaration[:label]}
             scope={@scope}
             read_only={@read_only}
@@ -80,6 +201,28 @@
             max={@declaration[:max]}
             step={if @declaration[:type] == :float, do: "any"}
             unit={@declaration[:unit]}
+            scope={@scope}
+            read_only={@read_only}
+          />
+        {#match :input}
+          <Bonfire.UI.Common.SettingsInputLive
+            id={dom_id(@keys)}
+            name={@declaration[:name]}
+            description={@declaration[:description]}
+            keys={@keys}
+            default_value={@declaration[:default]}
+            placeholder={@declaration[:placeholder] || ""}
+            scope={@scope}
+            read_only={@read_only}
+          />
+        {#match :textarea}
+          <Bonfire.UI.Common.SettingsTextareaLive
+            id={dom_id(@keys)}
+            name={@declaration[:name]}
+            description={@declaration[:description]}
+            keys={@keys}
+            default_value={@declaration[:default]}
+            placeholder={@declaration[:placeholder] || ""}
             scope={@scope}
             read_only={@read_only}
           />

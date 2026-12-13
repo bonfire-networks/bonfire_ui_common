@@ -10,9 +10,26 @@ defmodule Bonfire.UI.Common.ExtraLocalesLive do
   """
   prop label, :string, default: nil
 
-  prop extra_locales, :list, required: true
-  prop primary_locale, :string, required: true
+  @doc "Read from the settings of `scope` when not given (as on a page generated from declarations)."
+  prop extra_locales, :list, default: nil
+  @doc "Read from the settings of `scope` when not given."
+  prop primary_locale, :string, default: nil
   prop scope, :any, required: true
+
+  def update(assigns, socket) do
+    socket = assign(socket, assigns)
+    scoped = Bonfire.Common.Settings.LiveHandler.scoped(socket.assigns.scope, socket.assigns[:__context__])
+
+    {:ok,
+     assign(socket,
+       extra_locales:
+         socket.assigns.extra_locales ||
+           Settings.get([Bonfire.Common.Localise, :extra_locales], [], context: scoped),
+       primary_locale:
+         socket.assigns.primary_locale ||
+           Settings.get([Bonfire.Common.Localise.Cldr, :default_locale], "en", context: scoped)
+     )}
+  end
 
   # replaced by "move_extra_locale" below, which `MoveButtonsLive` sends with a direction
   # def handle_event("move_extra_locale_up", %{"index" => idx}, socket) do

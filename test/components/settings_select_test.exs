@@ -6,6 +6,8 @@ defmodule Bonfire.UI.Common.SettingsSelectInheritedTest do
 
   use Bonfire.Common.Settings
 
+  doctest Bonfire.Common.Settings.LiveHandler, only: [show_inherited_value: 1], import: true
+
   @keys [:test_settings_select, :choice]
   @options [first: "First", second: "Second", third: "Third"]
 

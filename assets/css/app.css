@@ -643,23 +643,6 @@ textarea:focus,
 @plugin "@tailwindcss/typography";
 @plugin "tailwindcss-safe-area";
 
-/* Non-collapsible details: always open, no arrow, no toggle interaction */
-.details-static {
-  pointer-events: none;
-}
-.details-static > summary {
-  list-style: none;
-}
-.details-static > summary::-webkit-details-marker {
-  display: none;
-}
-.details-static > summary::after {
-  display: none !important;
-}
-.details-static .pointer-events-auto {
-  pointer-events: auto;
-}
-
 /* Divider upload preview: override object-cover on the inner img */
 .divider-upload-preview img {
   object-fit: contain !important;
@@ -1402,6 +1385,11 @@ hex-input::part(input) {
 /* One label size on every screen: 14px / 20px. */
 @utility nav-label {
   @apply truncate min-w-0 text-sm tracking-[-0.028px];
+}
+
+/* Warning colours are often a light yellow (1.6:1 as text on white); text keeps the hue as a darker ochre. Fills and borders keep --color-warning. Unlayered, because a same-named @utility is emitted before Tailwind's own and loses. */
+.text-warning {
+  color: color-mix(in oklab, var(--color-warning) 45%, black);
 }
 
 /* Side padding of a nav row list; important so `p-0` and DaisyUI `menu` can't win. */

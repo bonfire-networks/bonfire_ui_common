@@ -1,6 +1,8 @@
 defmodule Bonfire.UI.Common.SettingsTextareaLive do
   use Bonfire.UI.Common.Web, :stateless_component
 
+  @doc "The textarea's DOM id, if given (a generated row passes its own); otherwise one is made from the scope and the input name."
+  prop id, :any, default: nil
   prop keys, :any, required: true
   prop default_value, :any, default: nil
   prop hidden, :boolean, default: false
@@ -22,8 +24,10 @@ defmodule Bonfire.UI.Common.SettingsTextareaLive do
   prop input, :string, default: nil
 
   def render(assigns) do
+    assigns = Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys(assigns)
+
     assigns
-    |> Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys()
+    |> assign(:input_id, Bonfire.Common.Settings.LiveHandler.input_id(assigns))
     |> render_sface()
   end
 end

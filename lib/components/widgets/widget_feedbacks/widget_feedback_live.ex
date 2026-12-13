@@ -10,6 +10,13 @@ defmodule Bonfire.UI.Common.WidgetFeedbackLive do
 
   declare_widget("Feedback", id: :wishes, skeleton: :text)
 
+  # its own section of the Identity page, so the six rows read together rather than spread among the others by name
+  Bonfire.Common.Settings.declare_settings_category(:feedback,
+    name: l("Feedback"),
+    description: l("The widget that asks people what they want of the place."),
+    parent: :identity
+  )
+
   def title, do: text_setting(:title) || l("Feedback")
 
   def text,
@@ -103,7 +110,101 @@ defmodule Bonfire.UI.Common.WidgetFeedbackLive do
   end
 
   # every setting here is text: a blank one, or anything else a settings form may have saved, reads as unset
-  defp text_setting(key), do: text_only(Config.get([__MODULE__, key], nil))
+  defp text_setting(key), do: key |> setting() |> text_only()
+
+  # declared one by one, as a declaration's keys must be written out where it is read
+  defp setting(:title),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Title"),
+          placeholder: l("Feedback"),
+          description: l("The title of the feedback widget."),
+          scopes: [:instance],
+          type: :string
+        ],
+        [__MODULE__, :title],
+        nil
+      )
+
+  defp setting(:text),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Text"),
+          placeholder: l("Help shape what comes next: what you say drives what gets built."),
+          description: l("What the feedback widget asks people."),
+          scopes: [:instance],
+          type: :text
+        ],
+        [__MODULE__, :text],
+        nil
+      )
+
+  defp setting(:cta_label),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Button text"),
+          placeholder: l("Share your wishes"),
+          description: l("The words on the feedback button, not where it goes."),
+          scopes: [:instance],
+          type: :string
+        ],
+        [__MODULE__, :cta_label],
+        nil
+      )
+
+  defp setting(:url),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Form address"),
+          description:
+            l(
+              "The web address of a form where people give their feedback, eg. a survey. The button opens it. Leave blank to have people post in a group or topic instead."
+            ),
+          scopes: [:instance],
+          type: :url
+        ],
+        [__MODULE__, :url],
+        nil
+      )
+
+  defp setting(:context_id),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Group or topic to post in"),
+          description:
+            l(
+              "Used when there is no form address. Only signed-in people can post, so guests don't see the widget then."
+            ),
+          scopes: [:instance],
+          type: {:enum_from_fun, {__MODULE__, :context_options}}
+        ],
+        [__MODULE__, :context_id],
+        nil
+      )
+
+  defp setting(:template),
+    do:
+      Config.declare_and_get(
+        [
+          category: :feedback,
+          name: l("Text to start a post with"),
+          description: l("Put in the composer when the button opens it in the group or topic."),
+          scopes: [:instance],
+          type: :text
+        ],
+        [__MODULE__, :template],
+        nil
+      )
 
   defp text_only(value) when is_binary(value) and value != "", do: value
   defp text_only(_), do: nil

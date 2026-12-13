@@ -9,6 +9,8 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
 
   @keys [:bonfire_ui_common, :test_batch_2, :row]
 
+  doctest Bonfire.UI.Common.DeclaredSettingLive, only: [upload: 1, row_widget: 1], import: true
+
   defp render_row(declaration, props \\ []) do
     assigns = %{keys: @keys, declaration: declaration, props: Map.new(props)}
 
@@ -207,5 +209,141 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
     html = render_row([name: "Rows per page", type: :integer, default: 5], read_only: true)
 
     assert html =~ ~s(id="#{anchor()}")
+  end
+
+  # text rows save with their Save button, not on every keystroke
+  test "a string row is a labelled text input in a form that saves on submit" do
+    html = render_row(name: "Instance name", type: :string)
+
+    assert html =~ ~r/<input[^>]*type="text"[^>]*id="#{anchor()}"/
+    assert html =~ ~r/<label[^>]*for="#{anchor()}"[^>]*>\s*Instance name/
+    assert html =~ ~s(phx-submit="Bonfire.Common.Settings:save")
+    refute html =~ ~s(phx-change="Bonfire.Common.Settings:set")
+  end
+
+  test "a text row is a labelled textarea" do
+    html = render_row(name: "Announcement", type: :text)
+
+    assert html =~ ~r/<textarea[^>]*id="#{anchor()}"/
+    assert html =~ ~r/<label[^>]*for="#{anchor()}"[^>]*>\s*Announcement/
+  end
+
+  test "a read-only string row is disabled and has no Save button" do
+    html = render_row([name: "Instance name", type: :string], read_only: true)
+
+    assert html =~ ~r/<input[^>]*id="#{anchor()}"[^>]*disabled/
+    assert render_row(name: "Instance name", type: :string) =~ ~r/<button[^>]*type="submit"/
+    refute html =~ ~r/<button[^>]*type="submit"/
+  end
+
+  # a list adds and removes through the editor's own forms, which can't sit inside the row's
+  test "a list of domains is the list editor, outside any row form" do
+    html = render_row(name: "Signup domains", type: {:list, :domain})
+
+    assert html =~ ~s(id="#{anchor()}")
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    refute html =~ ~r/<form[^>]*data-scope=/
+    assert html =~ "Add"
+    assert html =~ "copy/paste a list"
+  end
+
+  # a list of text may hold commas within an item, so only domains split a paste
+  test "a list of text doesn't split what is pasted" do
+    html = render_row(name: "Phrases", type: {:list, :string})
+
+    refute html =~ "copy/paste a list"
+  end
+
+  # an image without `upload:` stays edited by hand where it is (the sign-in images, shown for one layout)
+  test "an image with no upload hint gets no row" do
+    refute render_row(name: "Auth page logo", type: :image) =~ "data-scope"
+  end
+
+  test "a read-only image row has no upload" do
+    html = render_row([name: "Banner", type: :image, upload: :banner], read_only: true)
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    # the editable row has it, so its absence here means something
+    assert render_row(name: "Banner", type: :image, upload: :banner) =~ "upload_banner"
+    refute html =~ "upload_banner"
+  end
+
+  # a type with no control shows the value in force, so the setting is seen on its page and a search result can land on it
+  test "a map row shows its value, with the search anchor and no form" do
+    html = render_row(name: "Remote media", type: :map, default: %{"size" => 640})
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    assert html =~ "Remote media"
+    assert html =~ "640"
+    refute html =~ "<form"
+  end
+
+  test "a map row with no value says it isn't set" do
+    html = render_row(name: "Remote media", type: :map)
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    assert html =~ "Not set"
+    # the control: a value is shown in place of it
+    refute render_row(name: "Remote media", type: :map, default: %{"size" => 640}) =~ "Not set"
+  end
+
+  test "a declaration with no type shows its value" do
+    html = render_row(name: "Untyped", default: "plain value")
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    assert html =~ "plain value"
+  end
+
+  test "a markdown row is a labelled textarea" do
+    html = render_row(name: "Welcome text", type: :markdown)
+
+    assert html =~ ~r/<textarea[^>]*id="#{anchor()}"/
+    assert html =~ ~r/<label[^>]*for="#{anchor()}"[^>]*>\s*Welcome text/
+  end
+
+  # the links editor saves through its own form, which can't sit inside the row's
+  test "a list of links is the links editor, outside any row form" do
+    html = render_row(name: "Header links", type: {:list, :link}, max: 6)
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    refute html =~ ~r/<form[^>]*data-scope=/
+    assert html =~ ~s(data-role="add_link")
+  end
+
+  # the links editor has no read-only state
+  test "a read-only list of links shows the value, with no editor" do
+    html =
+      render_row(
+        [name: "Header links", type: {:list, :link}, default: [%{"name" => "Forum", "url" => "/forum"}]],
+        read_only: true
+      )
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    assert html =~ "Forum"
+    refute html =~ ~s(data-role="add_link")
+  end
+
+  # a declaration's own editor has no read-only state either
+  test "a read-only row with an editor of its own shows the value, with no editor" do
+    html =
+      render_row(
+        [
+          name: "Theme",
+          type: {:enum, [:system, :dark]},
+          default: :dark,
+          component: Bonfire.UI.Common.ChangeThemesLive
+        ],
+        read_only: true
+      )
+
+    assert html =~ ~r/<div[^>]*data-scope="#{anchor()}"/
+    refute html =~ "theme-settings-"
+  end
+
+  test "a read-only list row has no add field" do
+    html = render_row([name: "Signup domains", type: {:list, :string}], read_only: true)
+
+    assert html =~ ~s(id="#{anchor()}")
+    refute html =~ ~s(name="item")
   end
 end

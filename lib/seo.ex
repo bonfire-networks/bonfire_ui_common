@@ -81,12 +81,30 @@ defmodule Bonfire.UI.Common.SEO do
     |> Bonfire.UI.Common.SEOImage.absolute_url()
   end
 
+  @doc "The instance's description, if it set one."
+  def instance_description do
+    Config.declare_and_get(
+      [
+        category: :identity,
+        name: l("Description"),
+        description:
+          l("A few sentences about the instance, shown to search engines and to other instances and apps."),
+        scopes: [:instance],
+        # as the name and headline: instance moderators hold `:edit`
+        access: [edit: {:any, [:configure, :edit]}],
+        type: :text
+      ],
+      [:ui, :theme, :instance_description],
+      nil
+    )
+  end
+
   def site_config(_conn \\ nil) do
     name =
       Config.get([:ui, :theme, :instance_name]) ||
         Config.app_module().name_and_flavour()
 
-    description = Config.get([:ui, :theme, :instance_description])
+    description = instance_description()
 
     SEO.Site.build(
       default_title: name,
@@ -105,7 +123,7 @@ defmodule Bonfire.UI.Common.SEO do
       Config.get([:ui, :theme, :instance_name]) ||
         Config.app_module().name_and_flavour()
 
-    description = Config.get([:ui, :theme, :instance_description])
+    description = instance_description()
 
     image = Bonfire.UI.Common.SEOImage.instance_icon_url()
 

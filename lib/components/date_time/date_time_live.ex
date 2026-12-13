@@ -60,17 +60,30 @@ defmodule Bonfire.UI.Common.DateTimeLive do
   def date_time(date, _activity_id, _object_id), do: DatesTimes.to_date_time(date)
 
   @doc "What to show: the prop's `format`, or, for the timestamp of an activity (no `date` prop), the viewer's setting (`:relative` or one of `DatesTimes.available_format_keys/0`)."
-  def display_format(nil, :relative, context) do
-    Settings.get([:ui, :date_time_format], :relative,
-      context: context,
-      name: l("Date format"),
-      description: l("How to display the date/time of activities"),
-      type: :select,
-      options: Keyword.merge([relative: l("Relative")], DatesTimes.available_formats())
+  def display_format(nil, :relative, context), do: date_format(context)
+  def display_format(_date, format, _context), do: format
+
+  @doc "How the viewer chose to show the date of activities: `:relative`, or one of `date_format_options/1`."
+  def date_format(context) do
+    Settings.declare_and_get(
+      [
+        category: :appearance,
+        name: l("Date format"),
+        description: l("Select how to display the date/time of activities"),
+        scopes: [:user, :instance],
+        type: {:enum_from_fun, {__MODULE__, :date_format_options}},
+        # the formats are atoms (`{#match :relative}` in the template), which a select posts as text
+        stored_as: :atom
+      ],
+      [:ui, :date_time_format],
+      :relative,
+      context: context
     )
   end
 
-  def display_format(_date, format, _context), do: format
+  @doc "The date formats to choose from, as `{format, label}` options: relative, then those of CLDR for the current locale (`Bonfire.Common.DatesTimes.available_formats/2`), which are only known at runtime."
+  def date_format_options(_context \\ nil),
+    do: Keyword.merge([relative: l("Relative")], DatesTimes.available_formats())
 
   @doc "The server's text for `:date` and `:datetime`: the moment where `timezone` is, with that zone's offset."
   def absolute_text(date_time, format, timezone, hour_cycle \\ :locale) do

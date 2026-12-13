@@ -451,6 +451,8 @@ defmodule Bonfire.UI.Common.ThemeHelper do
           description: l("Light, dark, following the device, or custom colours."),
           scopes: [:user, :instance],
           type: {:enum, [:system, :light, :dark, :custom]},
+          # the picker edits the custom colours too, which a select of the mode alone would leave out
+          component: Bonfire.UI.Common.ChangeThemesLive,
           labels: %{
             system: l("Automatic"),
             light: l("Light"),

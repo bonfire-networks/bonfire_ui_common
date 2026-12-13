@@ -177,13 +177,32 @@ defmodule Bonfire.UI.Common.LivePlugs.Locale do
   # the language and the extras set in the settings of whoever `scope_opts` names (a user, or an account when no user is chosen), then the browser's and the instance's
   defp scoped_preferred_locales(scope_opts, default_locale, browser_extras) do
     [
-      Bonfire.Common.Settings.get(
+      Bonfire.Common.Settings.declare_and_get(
+        [
+          category: :appearance,
+          name: l("Preferred language"),
+          description: l("Used for the interface and as default when creating or displaying content."),
+          scopes: [:user, :instance],
+          type: {:enum_from_fun, {Bonfire.Common.Localise, :locale_options}}
+        ],
         [Bonfire.Common.Localise.Cldr, :default_locale],
         default_locale || Bonfire.Common.Localise.default_locale(),
         scope_opts
       )
     ] ++
-      Bonfire.Common.Settings.get([Bonfire.Common.Localise, :extra_locales], [], scope_opts) ++
+      Bonfire.Common.Settings.declare_and_get(
+        [
+          category: :appearance,
+          name: l("Other languages"),
+          scopes: [:user, :instance],
+          type: {:list, :string},
+          # ordered by priority, which the list row (chips) can't show or change
+          component: Bonfire.UI.Common.ExtraLocalesLive
+        ],
+        [Bonfire.Common.Localise, :extra_locales],
+        [],
+        scope_opts
+      ) ++
       browser_extras ++ instance_extra_locales()
   end
 

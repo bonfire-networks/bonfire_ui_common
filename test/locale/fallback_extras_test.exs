@@ -11,7 +11,7 @@ defmodule Bonfire.UI.Common.FallbackExtrasTest do
   alias Bonfire.Common.Settings
   alias Bonfire.UI.Common.LivePlugs.Locale
   alias Plug.Conn
-  import Phoenix.LiveViewTest, only: [live: 2, element: 2, render_change: 2]
+  import Phoenix.LiveViewTest, only: [live: 2, element: 2, render: 1, render_change: 2]
 
   @domain "bonfire_ui_common"
   @italian_only "3 days ago"
@@ -506,14 +506,24 @@ defmodule Bonfire.UI.Common.FallbackExtrasTest do
     end
   end
 
-  # the language picker on the settings page, as a user uses it
+  # the language row of the Appearance page, as a user uses it, posted under the name its select has
   defp pick_language(user, account, locale) do
-    {:ok, view, _html} =
-      live(conn(user: user, account: account), "/settings/user/preferences/appearance")
+    {:ok, view, _html} = live(conn(user: user, account: account), "/settings/user/appearance")
+
+    row =
+      Bonfire.UI.Common.DeclaredSettingLive.dom_id(
+        Bonfire.Common.Config.keys_tree([Bonfire.Common.Localise.Cldr, :default_locale])
+      )
+
+    [name] =
+      view
+      |> render()
+      |> Floki.parse_fragment!()
+      |> Floki.attribute("form[data-scope=#{row}] select", "name")
 
     view
-    |> element("form[data-scope=set_language]")
-    |> render_change(%{"Elixir.Bonfire.Common.Localise.Cldr" => %{"default_locale" => locale}})
+    |> element("form[data-scope=#{row}]")
+    |> render_change(Plug.Conn.Query.decode("#{name}=#{locale}"))
   end
 
   # what the account itself holds, read from its own scope alone and from a fresh load

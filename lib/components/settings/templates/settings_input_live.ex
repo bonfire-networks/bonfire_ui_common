@@ -1,6 +1,8 @@
 defmodule Bonfire.UI.Common.SettingsInputLive do
   use Bonfire.UI.Common.Web, :stateless_component
 
+  @doc "The input's DOM id, if given (a generated row passes its own); otherwise one is made from the scope and the input name."
+  prop id, :any, default: nil
   prop keys, :any, required: true
   prop default_value, :string, default: nil
   prop hidden, :boolean, default: false
@@ -24,12 +26,7 @@ defmodule Bonfire.UI.Common.SettingsInputLive do
     assigns = Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys(assigns)
 
     assigns
-    # so the setting's name can be the input's `<label>`
-    |> assign(
-      :input_id,
-      "setting_" <>
-        String.replace("#{assigns.scope}_#{assigns.input}", ~r/[^A-Za-z0-9]+/, "_")
-    )
+    |> assign(:input_id, Bonfire.Common.Settings.LiveHandler.input_id(assigns))
     |> render_sface()
   end
 end

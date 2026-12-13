@@ -134,8 +134,17 @@ html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="sub
   @apply -mt-4 py-2 bg-base-200 rounded-t-box;
 }
 
+/* "Posted in <group>" reads as a newspaper kicker: small tracked capitals, the group at full strength (an opacity on the label would fade the link too). Ink, not the accent: a red accent such as Jacobin's is under 4.5:1 at 12px. */
+html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="published_in"] :is(.text-muted, a) {
+  @apply text-xs uppercase tracking-label;
+}
+
+html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="published_in"] .text-muted {
+  color: color-mix(in oklab, var(--color-base-content) 70%, var(--color-base-100));
+}
+
 html[data-ui-preset="typographic"] .activity_wrapper .activity > [data-role="published_in"] a {
-  @apply font-bold text-base-content hover:text-primary;
+  @apply font-bold text-base-content hover:underline;
 }
 
 /* Lighter than Stream's action grey but kept above 3:1 on white; the mockups' #bcbcbc would fail WCAG non-text contrast. Not scoped to `.activity_wrapper`: a thread's main post and its replies sit outside it. */
@@ -395,8 +404,9 @@ html[data-ui-preset="typographic"] [data-role="profile-links"] {
   --divider-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
 }
 
-html[data-ui-preset="typographic"] [data-role="profile-websites"] .text-primary {
-  color: var(--color-base-content);
+/* Links in post bodies and profile websites are blue and underlined: ink links vanished in ink text, and colour alone fails WCAG 1.4.1. */
+html[data-ui-preset="typographic"] :is([data-role="html_body"] :is(p, li, blockquote) a:not(.media_container), [data-role="profile-websites"] .text-primary) {
+  @apply text-info underline;
 }
 
 html[data-ui-preset="typographic"] [data-role="profile-websites"] span.text-primary {
@@ -616,6 +626,11 @@ html[data-ui-preset="typographic"] .sidebar-widgets [data-role="widget-heading"]
   text-transform: inherit;
 }
 
+/* Every widget title is bold, rail widgets included: the rule above resets their font, so this comes after it. Ink, not the accent: a red accent such as Jacobin's is under 4.5:1 at 12px. */
+html[data-ui-preset="typographic"] [data-role="widget-header"] [data-role="widget-heading"] {
+  @apply font-bold;
+}
+
 /* Typographic nests the reply beneath its parent; Stream keeps a full-width reply. */
 html[data-ui-preset="typographic"] [data-reply-context]
   > div:not([data-role="thread_header"]):not([data-role="published_in"]) {
@@ -701,4 +716,30 @@ html[data-ui-preset="typographic"] [data-reply-context] > [data-role="thread_hea
 html[data-ui-preset="typographic"] [data-reply-context]:has(> [data-role="published_in"])
   > [data-role="thread_header"]::before {
   height: 100%;
+}
+
+@layer base {
+  /* Bonfire uses h1-h3 for small dialog and empty-state titles too, where a display-tight leading clips wrapped descenders. In base, so a heading's own leading utility still wins. */
+  html[data-ui-preset="typographic"] :where(h1, h2, h3) {
+    line-height: 1.15;
+  }
+
+  /* A narrower nav rail with even 24px sides: at 300px the rail left an empty band right of its content; 256px still fits group names with their lock badge. nav-inset/nav-gutter are !important utilities, and an important declaration in an earlier layer beats a later one, so these sit in base. */
+  @media (min-width: 1024px) {
+    html[data-ui-preset="typographic"] {
+      --spacing-rail: 256px;
+    }
+
+    html[data-ui-preset="typographic"] .nav-inset {
+      @apply !px-6;
+    }
+
+    html[data-ui-preset="typographic"] .nav-gutter {
+      @apply !px-2;
+    }
+
+    html[data-ui-preset="typographic"] [data-role="composer_button"] {
+      @apply mb-3;
+    }
+  }
 }

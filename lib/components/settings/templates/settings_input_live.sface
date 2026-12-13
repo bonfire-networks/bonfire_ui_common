@@ -33,9 +33,10 @@
           id={@input_id}
           name={@input}
           value={to_string(@current_value)}
+          disabled={@read_only}
           class="flex-1 input input-bordered input-sm"
         />
-        <button :if={@submit_button} type="submit" class="btn btn-sm btn-primary">
+        <button :if={@submit_button and not @read_only} type="submit" class="btn btn-sm btn-primary">
           {l("Save")}
         </button>
       </div>
@@ -56,9 +57,10 @@
         id={@input_id}
         name={@input}
         value={to_string(@current_value)}
+        disabled={@read_only}
         class="flex-1 input input-bordered input-sm"
       />
-      <button :if={@submit_button} type="submit" class="btn btn-sm btn-primary">
+      <button :if={@submit_button and not @read_only} type="submit" class="btn btn-sm btn-primary">
         {l("Save")}
       </button>
     </div>

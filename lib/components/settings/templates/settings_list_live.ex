@@ -9,6 +9,7 @@ defmodule Bonfire.UI.Common.SettingsListLive do
     * `name`/`description`/`placeholder` — labels.
     * `normalize` — optional `(String.t -> String.t)` applied to each added item (default trims).
     * `allow_bulk_paste` — when true, an added value is split on commas/newlines into several items.
+    * `read_only` — shows the items without the add field or the remove buttons (a role that may only read the setting).
   """
   use Bonfire.UI.Common.Web, :stateful_component
 
@@ -21,6 +22,7 @@ defmodule Bonfire.UI.Common.SettingsListLive do
   prop placeholder, :string, default: nil
   prop normalize, :any, default: nil
   prop allow_bulk_paste, :boolean, default: false
+  prop read_only, :boolean, default: false
 
   def update(assigns, socket) do
     socket = assign(socket, assigns)
@@ -74,8 +76,13 @@ defmodule Bonfire.UI.Common.SettingsListLive do
     Settings.put_raw(keys, items, scope: scope, current_user: current_user(socket))
   end
 
+  # the items shown are read back once stored, as a declared type may cast them (eg. `{:list, :domain}` normalises each), and a refused write returns its `{:error, message}` for the handler to flash, leaving the items as they were
   defp save(socket, items) do
-    save_items(socket.assigns.keys, items, socket.assigns.scope, socket)
-    {:noreply, assign(socket, items: items)}
+    %{keys: keys, scope: scope} = socket.assigns
+
+    case save_items(keys, items, scope, socket) do
+      {:ok, _} -> {:noreply, assign(socket, items: read_items(keys, scope, socket))}
+      error -> error
+    end
   end
 end

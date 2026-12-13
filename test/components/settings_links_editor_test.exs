@@ -11,10 +11,10 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
   use Bonfire.Common.Settings
 
-  @url "/settings/instance/about"
+  # a generated row of the Identity page, `{:list, :link}` (`GuestBoardLive.community_links/0`)
+  @url "/settings/instance/identity"
   @keys [:ui, :theme, :instance_welcome, :links]
   @form ~s(form[phx-submit="save_links"])
-  @editor "#instance_welcome_links_editor"
 
   @seed_links [
     %{name: "Forum", url: "https://forum.example.com"},
@@ -40,6 +40,12 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     Settings.get(@keys, [], scope: :instance)
     |> Bonfire.UI.Common.WidgetCommunityLinksLive.normalize_links(as: :map)
   end
+
+  # the row's id, which the editor's own ids start with
+  defp editor,
+    do:
+      "#" <>
+        Bonfire.UI.Common.DeclaredSettingLive.dom_id(Bonfire.Common.Config.keys_tree(@keys))
 
   defp names(links), do: Enum.map(links, & &1.name)
 
@@ -90,7 +96,7 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
     end
   end
 
-  defp add_row(view), do: view |> element("#{@editor} [data-role=add_link]") |> render_click()
+  defp add_row(view), do: view |> element("#{editor()} [data-role=add_link]") |> render_click()
 
   defp remove_all_rows(view) do
     if has_element?(view, ~s(button[phx-value-index="0"])) do
@@ -105,11 +111,11 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
       # the config default has a Forum and a Chat of its own: check the seed's rows, and only those
       for {link, i} <- Enum.with_index(@seed_links) do
-        assert has_element?(view, "#{@editor}-name-#{i}[value='#{link.name}']")
-        assert has_element?(view, "#{@editor}-url-#{i}[value='#{link.url}']")
+        assert has_element?(view, "#{editor()}-name-#{i}[value='#{link.name}']")
+        assert has_element?(view, "#{editor()}-url-#{i}[value='#{link.url}']")
       end
 
-      refute has_element?(view, "#{@editor}-row-3")
+      refute has_element?(view, "#{editor()}-row-3")
     end
   end
 
@@ -125,8 +131,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
       add_row(view)
 
-      assert has_element?(view, "#{@editor}-name-0[value='Forum, renamed']")
-      assert has_element?(view, "#{@editor}-row-3")
+      assert has_element?(view, "#{editor()}-name-0[value='Forum, renamed']")
+      assert has_element?(view, "#{editor()}-row-3")
     end
 
     test "a link without a label isn't saved", %{conn: conn} do
@@ -161,48 +167,58 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
       |> element(@form)
       |> render_change(%{"links" => %{"x" => %{"name" => "No index"}, "1" => "not a row"}})
 
-      assert has_element?(view, @editor)
+      assert has_element?(view, editor())
     end
   end
 
-  describe "deleting via the UI then saving (integration)" do
-    test "CONTROL: deleting one row and saving removes exactly that row", %{conn: conn} do
+  describe "removing a row saves" do
+    test "removing one row saves exactly the others, with no Save", %{conn: conn} do
       {:ok, view, _html} = live(conn, @url)
 
       view
-      |> element(~s(#{@editor} button[phx-value-index="0"]))
+      |> element(~s(#{editor()} button[phx-value-index="0"]))
       |> render_click()
-
-      view
-      |> form(@form)
-      |> render_submit()
 
       assert names(stored_links()) == ["Chat", "Docs"]
     end
 
-    test "deleting MULTIPLE rows then saving once removes all of them", %{conn: conn} do
+    test "removing several rows saves each removal", %{conn: conn} do
       {:ok, view, _html} = live(conn, @url)
 
       # remove first two rows (index shifts to 0 after each removal)
       view |> element(~s(button[phx-value-index="0"])) |> render_click()
       view |> element(~s(button[phx-value-index="0"])) |> render_click()
 
-      view
-      |> form(@form)
-      |> render_submit()
-
-      links = stored_links()
-      assert names(links) == ["Docs"]
+      assert names(stored_links()) == ["Docs"]
     end
 
-    test "removing the LAST remaining row and saving persists an empty list", %{conn: conn} do
+    # as on a dev instance: nothing saved, the links come from the config file's keyword list
+    test "removing a link from the config's list stays removed after a reload and a restart",
+         %{conn: conn} do
+      Settings.delete(@keys, scope: :instance, skip_boundary_check: true)
+      config_links = [Forum: "https://forum.example.com", Chat: "https://chat.example.com"]
+      Bonfire.Common.Config.put(@keys, config_links)
+
+      {:ok, view, _html} = live(conn, @url)
+      view |> element(~s(#{editor()} button[phx-value-index="0"])) |> render_click()
+
+      {:ok, view, _html} = live(conn, @url)
+      refute has_element?(view, "#{editor()}-row-1")
+      assert has_element?(view, "#{editor()}-name-0[value='Chat']")
+
+      # as after a restart: the config file's list is back in Config, then boot loads the stored settings over it
+      Bonfire.Common.Config.put(@keys, config_links)
+      Bonfire.Common.Settings.LoadInstanceConfig.load_config()
+
+      assert Bonfire.Common.Config.get(@keys)
+             |> Bonfire.UI.Common.WidgetCommunityLinksLive.normalize_links(as: :map)
+             |> names() == ["Chat"]
+    end
+
+    test "removing the last remaining row saves an empty list", %{conn: conn} do
       {:ok, view, _html} = live(conn, @url)
 
       remove_all_rows(view)
-
-      view
-      |> form(@form)
-      |> render_submit()
 
       assert stored_links() == []
     end

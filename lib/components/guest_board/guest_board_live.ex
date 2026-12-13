@@ -60,7 +60,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
                 scopes: [:instance],
                 # instance moderators hold `:edit` and get the upload on the configuration page
                 access: [edit: {:any, [:configure, :edit]}],
-                type: :image
+                type: :image,
+                upload: {:icon, Bonfire.Files.InstanceIconUploader}
               ],
               [:ui, :theme, :instance_icon],
               nil
@@ -168,7 +169,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
           scopes: [:instance],
           # instance moderators hold `:edit` and get the upload on the configuration page
           access: [edit: {:any, [:configure, :edit]}],
-          type: :image
+          type: :image,
+          upload: :banner
         ],
         [:ui, :theme, :instance_image],
         nil

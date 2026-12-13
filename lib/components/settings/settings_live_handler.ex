@@ -18,7 +18,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
   Put a calm-settings consumer (see `Bonfire.Common.Settings.Calm`) back to its defaults: drop the admin's saved preset/toggles/knobs and undo whatever those had projected onto the running system.
 
-  The module arrives as a form param, so it is resolved to an EXISTING module and then required to implement the Calm behaviour and expose `reset_to_defaults/0`, as a param can never name something arbitrary to call. Instance settings are admin-only, so it checks that too rather than relying on the page's admin gate alone.
+  The module arrives as a form param, so it is resolved to an EXISTING module and then required to implement the Calm behaviour and expose `reset_to_defaults/0`, as a param can never name something arbitrary to call. The reset skips the boundary check, so it checks here, rather than relying on the page's gate, that the user may configure the instance (`Bonfire.Common.Settings.can_configure_instance?/1`: the admin flag or `:configure`, as for the saves on the same page).
 
   ## "reset_theme"
 
@@ -68,7 +68,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   end
 
   def handle_event("calm_reset", %{"module" => module}, socket) do
-    with true <- admin?(socket),
+    with true <- Bonfire.Common.Settings.can_configure_instance?(socket),
          mod when not is_nil(mod) <- calm_consumer(module) do
       mod.reset_to_defaults()
 
@@ -87,6 +87,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
            |> Map.put("scope", scope_selector(attrs) || e(assigns(socket), :scope, nil))
            |> Bonfire.Common.Settings.set(socket: socket) do
       # debug(settings, "settings saved")
+      maybe_put_locale(attrs)
       look_attrs = unprefixed_look_attrs(attrs)
 
       {:noreply,
@@ -277,12 +278,9 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   # LiveHandler
   def handle_event(
         "set_locale",
-        %{"Elixir.Bonfire.Common.Localise.Cldr" => %{"default_locale" => locale}} = params,
+        %{"Elixir.Bonfire.Common.Localise.Cldr" => %{"default_locale" => _locale}} = params,
         socket
       ) do
-    Bonfire.Common.Localise.put_locale(locale)
-    |> debug("set current UI locale")
-
     handle_event("set", params, socket)
   end
 
@@ -339,14 +337,37 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     end
   end
 
-  defp admin?(socket) do
-    Bonfire.Common.Utils.maybe_apply(
-      Bonfire.Me.Accounts,
-      :is_admin?,
-      [current_account_or_id(socket)],
-      fallback_return: false
-    ) == true
+  @doc "Stores an uploaded image's address at `settings_key` for `scope`: the `set_fn` of the upload components (`Bonfire.Files.Web.UploadIconLive` and its siblings), which pass `:icon` or `:banner` for the version whose address to keep."
+  def set_image_setting(kind, scope, uploaded_media, settings_key, socket)
+      when kind in [:icon, :banner] do
+    url = image_url(kind, uploaded_media)
+
+    with {:ok, settings} <-
+           Bonfire.Common.Settings.put(
+             settings_key,
+             url,
+             scope: scope,
+             socket: socket
+           ) do
+      {
+        :noreply,
+        socket
+        |> assign_flash(:info, if(kind == :icon, do: l("Icon changed!"), else: l("Image changed!")))
+        |> assign(src: url)
+        |> maybe_assign_context(settings)
+      }
+    else
+      # refused by the key's declared type (eg. `:image`, `Bonfire.UI.Common.GuestBoardLive.banner_image/0`)
+      {:error, message} when is_binary(message) ->
+        {:noreply, assign_flash(socket, :error, message)}
+
+      other ->
+        other
+    end
   end
+
+  defp image_url(:icon, uploaded_media), do: Bonfire.Files.permanent_url(nil, uploaded_media)
+  defp image_url(:banner, uploaded_media), do: Bonfire.Files.BannerUploader.permanent_url(uploaded_media)
 
   # a param names a module only if that module already exists, implements Calm, and opts into being resettable, anything else resolves to nil
   defp calm_consumer(name) do
@@ -688,6 +709,25 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
       _ ->
         current_user(context)
+    end
+  end
+
+  @doc "A text control's DOM id: its `id` if given, else one made from its scope and input name, so the setting's name can be its `<label>`."
+  def input_id(%{id: id}) when not is_nil(id) and id != false, do: id
+
+  def input_id(assigns),
+    do: "setting_" <> String.replace("#{assigns[:scope]}_#{assigns[:input]}", ~r/[^A-Za-z0-9]+/, "_")
+
+  # a language chosen in settings applies to the rest of this page at once, whichever control saved it: `set_locale`, or a generated row, whose keys start with the extension's name (`Bonfire.Common.Config.keys_tree/1`)
+  defp maybe_put_locale(attrs) do
+    case e(attrs, "Elixir.Bonfire.Common.Localise.Cldr", "default_locale", nil) ||
+           e(attrs, "bonfire_common", "Elixir.Bonfire.Common.Localise.Cldr", "default_locale", nil) do
+      locale when is_binary(locale) and locale != "" ->
+        Bonfire.Common.Localise.put_locale(locale)
+        |> debug("set current UI locale")
+
+      _ ->
+        nil
     end
   end
 

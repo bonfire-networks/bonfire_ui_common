@@ -1,8 +1,8 @@
 defmodule Bonfire.UI.Common.DeclaredSettingLive do
   @moduledoc """
-  One settings row built from a declaration (`Bonfire.Common.Settings.declare_and_get/4`), for pages generated from `Bonfire.Common.ConfigSettingsRegistry.in_category/3`: the declared `type:` picks one of the existing settings widgets (`widget/1`), its `name:`, `description:` and `labels:` fill it, and it saves through `Bonfire.Common.Settings:set` like any hand-written row.
+  One settings row built from a declaration (`Bonfire.Common.Settings.declare_and_get/4`), for pages generated from `Bonfire.Common.ConfigSettingsRegistry.in_category/3`: the declared `type:` picks one of the existing settings widgets (`widget/1`), its `name:`, `description:` and `labels:` fill it, toggles and selects save on change, text on submit, and lists, links and images through their own components. A declaration that names a `component:` (an editor of its own, eg. the theme picker) renders it as the row, given the `scope`.
 
-  The type→widget map of the Settings overhaul (Phase 2): a type with no widget yet renders nothing, and gains one when a migrated setting needs it.
+  The type→widget map of the Settings overhaul (Phase 2): a type with no widget yet shows its value in force without a control, as the registry page shows values, and gains a widget when a migrated setting needs one.
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
@@ -23,13 +23,76 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   @doc "The `dom_id/1` of the row to highlight (a search result's link), if it is this one."
   prop highlight, :string, default: nil
 
-  @doc "Which widget a declared value type renders with, or `nil` for a type with none yet (the row then renders nothing, so such a setting can only be changed in code or config). A `:float` renders as the `:number` widget, which shows the stored value as text and has no slider or unit of its own. This is by type only: a row can also get the `:calm_knobs` widget from its keys, which `widget/2` decides (an implicit rule, with limits, stated there)."
+  def render(assigns) do
+    # a secret's value never reaches the page, whatever its type would render
+    row =
+      cond do
+        Bonfire.Common.ConfigSettingsRegistry.secret?(assigns.keys) -> :secret
+        # decided by the keys, not the declaration (see `widget/2`); the block shows itself read-only
+        calm_module(assigns.keys) -> :calm_knobs
+        true -> row(row_widget(assigns.declaration), assigns.read_only)
+      end
+
+    assigns
+    |> assign(:row, row)
+    |> assign(:shown_value, if(row == :value, do: value_in_force(assigns)))
+    |> assign(
+      :secret,
+      if(row == :secret, do: secret_in_force(assigns.keys, assigns.scope, assigns[:__context__]))
+    )
+    |> render_sface()
+  end
+
+  # the links editor and a declaration's own editor have no read-only state, so a viewer who may only look gets the value
+  defp row(:links, true), do: :value
+  defp row(:component, true), do: :value
+  # a read-only row shows its value with no control, which the select does already
+  defp row(:radios, true), do: :select
+  defp row(row, _read_only), do: row
+
+  # read as the controls read theirs, the parent scope's value when this scope has none
+  defp value_in_force(assigns) do
+    assigns
+    |> assign(
+      current_value: :load_from_settings,
+      default_value: assigns.declaration[:default],
+      input: nil
+    )
+    |> Bonfire.Common.Settings.LiveHandler.maybe_assign_input_value_from_keys()
+    |> Bonfire.Common.Settings.LiveHandler.show_inherited_value()
+    |> Map.get(:current_value)
+  end
+
+  @doc "A secret's value for the scope being edited, as a `Bonfire.Common.Secret` that says where it comes from (shown as set or not, never revealed), or `nil` when none is set: the instance's layers at instance scope, else the member's own over them."
+  def secret_in_force(keys, scope, _context) when scope in [:instance, "instance"],
+    do: Bonfire.Common.Settings.get(keys, nil, type: :secret, scope: :instance)
+
+  def secret_in_force(keys, _scope, context),
+    do: Bonfire.Common.Settings.get(keys, nil, type: :secret, current_user: current_user(context))
+
+  @doc "Which widget a declared value type renders with, or `nil` for a type with none yet. A `:float` renders as the `:number` widget, which shows the stored value as text and has no slider or unit of its own. This is by type only: a row can also get the `:calm_knobs` widget from its keys, which `widget/2` decides."
   def widget(:boolean), do: :toggle
   def widget(:integer), do: :number
   def widget(:float), do: :number
   def widget({:enum, _}), do: :select
   def widget({:enum_from, _}), do: :select
+  def widget({:enum_from_fun, _}), do: :select
+  # text saves on submit with its own Save button, not on every keystroke (see the row's form)
+  def widget(:string), do: :input
+  def widget(:url), do: :input
+  def widget(:text), do: :textarea
+  def widget(:markdown), do: :textarea
+  # a list edits through its own add and remove forms, so it renders outside the row's form
+  def widget({:list, type}) when type in [:string, :domain], do: :list
+  # an upload has its own form too, so it renders outside the row's form like a list
+  def widget(:image), do: :image
+  # the links editor saves through its own form too
+  def widget({:list, :link}), do: :links
   def widget(_), do: nil
+
+  @doc "Whether a declared `component:` is a stateful one, which is rendered with the row's id."
+  def stateful_component?(module),
+    do: Code.ensure_loaded?(module) and function_exported?(module, :__live__, 0)
 
   @doc """
   The widget of a row, from its keys and its declared type: `:calm_knobs` for a row whose keys end in `:values` under a module that implements `Bonfire.Common.Settings.Calm`, else `widget/1` of the type.
@@ -44,13 +107,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   - to give a row of another shape the block, implement `Calm` in its module and end its keys in `:values`; for any other widget, declare a `type:`
   """
   def widget(keys, declaration) when is_list(declaration) do
-    cond do
-      calm_module(keys) -> :calm_knobs
-      enum?(declaration[:type]) -> enum_widget(declaration)
-      # a choice whose two sides each need words, which a toggle's one description can't give both
-      declaration[:type] == :boolean and declaration[:widget] == :radios -> :radios
-      true -> widget(declaration[:type])
-    end
+    if calm_module(keys), do: :calm_knobs, else: type_widget(declaration)
   end
 
   def widget(keys, type) do
@@ -76,9 +133,15 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
     end
   end
 
-  # a read-only row shows its value with no control, which the select does already
-  defp shown_widget(:radios, true), do: :select
-  defp shown_widget(widget, _read_only), do: widget
+  # the widget its declaration gives, by type, with `widget:` and the labels' length choosing between a select and radios
+  defp type_widget(declaration) do
+    cond do
+      enum?(declaration[:type]) -> enum_widget(declaration)
+      # a choice whose two sides each need words, which a toggle's one description can't give both
+      declaration[:type] == :boolean and declaration[:widget] == :radios -> :radios
+      true -> widget(declaration[:type])
+    end
+  end
 
   defp enum?({:enum, _}), do: true
   defp enum?({:enum_from, _}), do: true
@@ -199,9 +262,68 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   end
 
   @doc """
-  The options of an enum (or of a boolean declared `widget: :radios`: `false` then `true`), as `{value, label}` pairs for `SettingsSelectLive` and `SettingsRadiosLive`, in the enum's declared order: each value with its label from the declared `labels:` map, or itself as its label. A label for `nil` (picking no value) comes first. A `{:enum_from, keys}` lists the values configured at `keys` when rendered.
+  The widget of a declared setting's row, or `nil` when it gets none: `widget/1` of its type, or `:value` (the value shown without a control) for a type with none, except an image whose declaration names no `upload:`, which stays where it is edited by hand (eg. the sign-in images, shown only for one layout), and a select with fewer than two options, which leaves nothing to choose (eg. the sign-in layout where the flavour lists only one).
+
+      iex> row_widget(type: :image, upload: :banner)
+      :image
+
+      iex> row_widget(type: :image)
+      nil
+
+      iex> row_widget(type: :boolean)
+      :toggle
+
+      iex> row_widget(type: {:enum, ~w(minimal two_panels)})
+      :select
+
+      iex> row_widget(type: {:enum, ~w(minimal)})
+      nil
+
+      iex> row_widget(type: :map)
+      :value
+
+      iex> row_widget(name: "No type")
+      :value
+
+      iex> row_widget(type: {:enum, [:system, :dark]}, component: Bonfire.UI.Common.ChangeThemesLive)
+      :component
+
+      iex> row_widget(type: :url)
+      :input
+
+      iex> row_widget(type: {:enum_from_fun, {NotCalled, :options}})
+      :select
   """
-  def options(declaration) do
+  def row_widget(declaration) do
+    # an editor of its own (eg. the theme picker) is the row, whatever the type of the key it edits
+    if declaration[:component], do: :component, else: type_row_widget(declaration)
+  end
+
+  defp type_row_widget(declaration) do
+    case type_widget(declaration) do
+      nil -> :value
+      :image -> if upload(declaration), do: :image
+      :select -> if options_per_viewer?(declaration) or length(options(declaration)) > 1, do: :select
+      widget -> widget
+    end
+  end
+
+  @doc """
+  The options of an enum (or of a boolean declared `widget: :radios`: `false` then `true`), as `{value, label}` pairs for `SettingsSelectLive` and `SettingsRadiosLive`, in the enum's declared order: each value with its label from the declared `labels:` map, or itself as its label. A label for `nil` (picking no value) comes first. A `{:enum_from, keys}` lists the values configured at `keys` when rendered. A `{:enum_from_fun, {module, fun}}` lists what `module.fun(context)` gives for the viewer in `context`, labels included.
+  """
+  def options(declaration, context \\ nil)
+
+  def options(declaration, context) when is_list(declaration) do
+    case declaration[:type] do
+      {:enum_from_fun, {module, fun}} -> module |> apply(fun, [context]) |> List.wrap()
+      _ -> listed_options(declaration)
+    end
+  end
+
+  # options worked out per viewer are not counted for the one-option rule: there is no viewer to count them for, and asking would query on every row lookup
+  defp options_per_viewer?(declaration), do: match?({:enum_from_fun, _}, declaration[:type])
+
+  defp listed_options(declaration) do
     labels = declaration[:labels] || %{}
 
     values =
@@ -218,6 +340,36 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
 
   # keys known only at runtime: `__get__/2` rather than the `get` macro, which registers its keys at compile time (as `ValueType.cast/3` does)
   defp enum_values({:enum_from, keys}), do: List.wrap(Config.__get__(keys, []))
+
+  @doc """
+  How an image row uploads, from its declaration's `upload:`: `{:icon, uploader}` (square, resized by `uploader`) or `:banner` (cropped wide). `nil` when it says none, and the row then only shows the image. A hint in the declaration, as each image is processed differently on upload.
+
+      iex> upload(upload: {:icon, Bonfire.Files.InstanceIconUploader})
+      {:icon, Bonfire.Files.InstanceIconUploader}
+
+      iex> upload(upload: :banner)
+      :banner
+
+      iex> upload(type: :image)
+      nil
+  """
+  def upload(declaration) do
+    case declaration[:upload] do
+      {:icon, uploader} when is_atom(uploader) -> {:icon, uploader}
+      :banner -> :banner
+      _ -> nil
+    end
+  end
+
+  @doc "The address of the image a row shows: the instance's stored one, or for a member's row their own or the one they inherit."
+  def image_src(keys, :instance, context),
+    do: Bonfire.Common.Settings.get(keys, nil, context[:instance_settings] || :instance)
+
+  def image_src(keys, _scope, context), do: Bonfire.Common.Settings.get(keys, nil, context)
+
+  # whom an upload is checked against and stored for (the upload handler passes `object || user` on): the instance, or the member uploading
+  def upload_object(:instance), do: :instance
+  def upload_object(_scope), do: nil
 
   @doc "A DOM id made from the key, stable across renders (`Bonfire.Common.Text.slug/2`, so module names' dots don't read as CSS classes in a selector)."
   def dom_id(keys),

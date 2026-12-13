@@ -2,6 +2,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
   @moduledoc """
   Edits a list of links (`[%{name, url}]`) saved under `keys`, eg. the instance's community links.
 
+  Removing a link saves the list at once; added and edited rows are saved with the Save button.
+
   Each link is a label and an address: a web address (`https://…`) or a page of this instance (`/about`). What is saved is checked by the type the key is declared with (eg. `{:list, :link}` with `max: 6` for the community links, `Bonfire.UI.Common.GuestBoardLive.community_links/0`): a link without a label, to any other kind of address (`Bonfire.Common.URIs.safe_link?/1`), or past the declared limit refuses the save, and its message shows as an error. With `max`, no more rows than that can be added (the site design Studio's Header tab uses the declared 6).
 
   After a save it pushes `site_studio:reload` for the Studio's preview, and assigns `unpublished: true` on the page (`{:assign, …}`, handled by `Bonfire.UI.Common.LiveHandlers`).
@@ -45,10 +47,14 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
     end
   end
 
+  # removing saves at once, as a removed row that comes back on reload reads as a bug; rows typed but not yet saved are saved with it, and an invalid one refuses the removal too
   def handle_event("remove_link", %{"index" => index}, socket) do
     case Integer.parse(to_string(index)) do
       {index, ""} ->
-        {:noreply, assign(socket, links: List.delete_at(socket.assigns.links, index))}
+        socket.assigns.links
+        |> List.delete_at(index)
+        |> Enum.reject(&(&1.name == "" and &1.url == ""))
+        |> save(socket)
 
       _ ->
         {:noreply, socket}
@@ -61,9 +67,9 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
   end
 
   # rows left blank are dropped; the rest are checked by the key's declared type when saved (a list type also replaces what is stored rather than merging into it)
-  def handle_event("save_links", params, socket) do
-    links = links_from(params)
+  def handle_event("save_links", params, socket), do: params |> links_from() |> save(socket)
 
+  defp save(links, socket) do
     case Bonfire.Common.Settings.put(socket.assigns.keys, links,
            scope: socket.assigns.scope,
            socket: socket

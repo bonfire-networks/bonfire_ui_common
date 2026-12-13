@@ -1,6 +1,6 @@
 {#for kind <- Vocabulary.kinds()}
   <form
-    class="p-4"
+    class="py-2"
     data-scope={"set_wording_#{kind}"}
     name="settings"
     phx-change="Bonfire.Common.Settings:set"
@@ -18,7 +18,7 @@
 
   <form
     :if={custom?(kind, @scoped)}
-    class="px-4 pb-4 flex flex-col gap-4"
+    class="pb-4 flex flex-col gap-4"
     data-scope={"set_wording_words_#{kind}"}
     name="settings"
     phx-submit="Bonfire.Common.Settings:save"

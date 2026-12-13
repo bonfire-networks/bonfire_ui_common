@@ -47,10 +47,24 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
            nil
          ) do
       text when is_binary(text) and text != "" ->
-        %{title: Config.get([:ui, :theme, :instance_welcome, :title], nil), text: text}
+        %{title: welcome_title(), text: text}
 
       _ ->
         nil
     end
   end
+
+  defp welcome_title,
+    do:
+      Config.declare_and_get(
+        [
+          category: :identity,
+          name: l("Welcome title"),
+          description: l("The heading above the welcome text."),
+          scopes: [:instance],
+          type: :string
+        ],
+        [:ui, :theme, :instance_welcome, :title],
+        nil
+      )
 end
