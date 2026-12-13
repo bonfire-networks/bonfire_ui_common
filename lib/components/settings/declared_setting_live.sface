@@ -29,6 +29,7 @@
             object={upload_object(@scope)}
             boundary_verb={:edit}
             uploader={uploader}
+            upload_opts={%{metadata_check: :location}}
             label={@declaration[:name]}
             src={image_src(@keys, @scope, @__context__)}
             set_field={@keys}
@@ -40,6 +41,7 @@
             id={dom_id(@keys)}
             object={upload_object(@scope)}
             boundary_verb={:edit}
+            upload_opts={%{metadata_check: :location}}
             src={image_src(@keys, @scope, @__context__)}
             set_field={@keys}
             set_fn={&Bonfire.Common.Settings.LiveHandler.set_image_setting/5}
