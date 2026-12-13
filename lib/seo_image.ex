@@ -7,19 +7,14 @@ defmodule Bonfire.UI.Common.SEOImage do
   require Config
 
   @instance_icon_size 512
-  # Facebook, Signal and Slack ignore an `og:image` below 200×200 and fall back to whatever
-  # else they can scrape, and `Bonfire.Files.IconUploader` thumbnails uploads to 142px by
-  # default, so a smaller icon is re-rendered rather than advertised as-is.
+  # Facebook, Signal and Slack ignore an `og:image` below 200×200 and fall back to whatever else they can scrape, and `Bonfire.Files.IconUploader` thumbnails uploads to 142px by default, so a smaller icon is re-rendered rather than advertised as-is.
   @min_social_icon_size 200
   @instance_icon_cache_dir "data/uploads/instance/seo"
   @instance_icon_public_path "/data/uploads/instance/seo"
   @max_source_bytes 5_000_000
   # Only ever paid for an icon hosted elsewhere: icons served by this instance are read from disk.
   @fetch_timeout 5_000
-  # Resolving an icon can stat/read a file, fetch a URL and rasterise, while the result is
-  # needed on every dead render (`SEO.juice` for guests, `include_assets/2` for everyone) and
-  # on every `/favicon.ico` hit. `Cache.maybe_apply_cached/3` also caches errors (with a short
-  # TTL of its own), which is what stops a broken icon from making every render pay again.
+  # Resolving an icon can stat/read a file, fetch a URL and rasterise, while the result is needed on every dead render (`SEO.juice` for guests, `include_assets/2` for everyone) and on every `/favicon.ico` hit. `Cache.maybe_apply_cached/3` also caches errors (with a short TTL of its own), which is what stops a broken icon from making every render pay again.
   @resolve_cache_ttl 1_000 * 60 * 60 * 6
   @bundled_instance_icons [
     "/images/bonfire-icon.png",
@@ -30,8 +25,7 @@ defmodule Bonfire.UI.Common.SEOImage do
   @doc """
   Ensure an image path/URL is absolute, as required by social crawlers/unfurlers.
 
-  Note `generate_path/6` returns a bare relative path (no leading `/`), and can
-  return `nil`/`false`, so `Bonfire.Common.URIs.based_url/2` is not a substitute.
+  Note `generate_path/6` returns a bare relative path (no leading `/`), and can return `nil`/`false`, so `Bonfire.Common.URIs.based_url/2` is not a substitute.
   """
   def absolute_url(nil), do: nil
   def absolute_url(false), do: nil
@@ -48,9 +42,7 @@ defmodule Bonfire.UI.Common.SEOImage do
   def custom_instance_icon?(icon)
 
   def custom_instance_icon?(icon) when is_binary(icon) and icon != "" do
-    # compared as absolute URLs, because `favicon.ico` and `https://<this instance>/favicon.ico`
-    # are the bundled icon just as much as `/favicon.ico` is: treating those as custom would
-    # make `InstanceFaviconPlug` redirect `/favicon.ico` to itself, forever.
+    # compared as absolute URLs, because `favicon.ico` and `https://<this instance>/favicon.ico` are the bundled icon just as much as `/favicon.ico` is: treating those as custom would make `InstanceFaviconPlug` redirect `/favicon.ico` to itself, forever.
     case absolute_url(icon) do
       url when is_binary(url) -> url not in bundled_instance_icon_urls()
       _ -> false
@@ -73,10 +65,7 @@ defmodule Bonfire.UI.Common.SEOImage do
   @doc """
   Returns an absolute social-preview icon URL for the given icon path/URL.
 
-  An SVG source, or a raster too small to be accepted as an `og:image`, is rendered once to a
-  square transparent PNG under `#{@instance_icon_public_path}` and served from there; anything
-  else is returned as a plain absolute URL. Any failure falls back to the original URL rather
-  than emitting nothing.
+  An SVG source, or a raster too small to be accepted as an `og:image`, is rendered once to a square transparent PNG under `#{@instance_icon_public_path}` and served from there; anything else is returned as a plain absolute URL. Any failure falls back to the original URL rather than emitting nothing.
 
   Results are memoised, so this stays cheap on the render path — see `@resolve_cache_ttl`.
 
@@ -111,8 +100,7 @@ defmodule Bonfire.UI.Common.SEOImage do
       &prepare_social_icon/2,
       [icon_url, opts],
       opts
-      # the cache dir is part of the key so that callers pointing at their own dir (i.e. tests)
-      # cannot be served a URL under somebody else's
+      # the cache dir is part of the key so that callers pointing at their own dir (i.e. tests) cannot be served a URL under somebody else's
       |> Keyword.put(
         :cache_key,
         "social_icon_url:#{cache_dir(opts)}:#{always_render?(opts)}:#{icon_url}"
@@ -138,8 +126,7 @@ defmodule Bonfire.UI.Common.SEOImage do
       is_binary(local_path) ->
         with {:ok, bytes} <- File.read(local_path), do: classify_source(icon_url, bytes, opts)
 
-      # a URL on our own host that maps to no file on disk: fetching it would be this instance
-      # calling itself mid-render, so leave it alone rather than pay for that (and its timeouts)
+      # a URL on our own host that maps to no file on disk: fetching it would be this instance calling itself mid-render, so leave it alone rather than pay for that (and its timeouts)
       own_host? ->
         {:ok, :as_is}
 
@@ -147,17 +134,13 @@ defmodule Bonfire.UI.Common.SEOImage do
         with {:ok, bytes} <- fetch_source(icon_url, opts),
              do: classify_source(icon_url, bytes, opts)
 
-      # A raster hosted elsewhere is taken at face value: fetching it just to measure it would
-      # put a third-party HTTP round trip on the render path, for a URL an admin set by hand.
+      # A raster hosted elsewhere is taken at face value: fetching it just to measure it would put a third-party HTTP round trip on the render path, for a URL an admin set by hand.
       true ->
         {:ok, :as_is}
     end
   end
 
-  # an SVG always has to be rasterised; a raster only when it is too small to be used as an
-  # og:image. The rendered PNG is named after the source's contents, so it is stable across
-  # nodes and deploys, and never stale — which a name derived from the URL alone would not be,
-  # for a flavour that ships `/images/logo.svg` and updates it in place.
+  # an SVG always has to be rasterised; a raster only when it is too small to be used as an og:image. The rendered PNG is named after the source's contents, so it is stable across nodes and deploys, and never stale, which a name derived from the URL alone would not be, for a flavour that ships `/images/logo.svg` and updates it in place.
   defp classify_source(icon_url, bytes, opts) do
     if svg_url?(icon_url) or always_render?(opts) or too_small_for_social?(bytes),
       do: {:ok, {bytes, Bonfire.Common.Text.hash(bytes, algorithm: :sha256)}},
@@ -249,10 +232,7 @@ defmodule Bonfire.UI.Common.SEOImage do
 
     result =
       with :ok <- File.mkdir_p(Path.dirname(output_path)),
-           # `thumbnail_buffer` asks the loader to rasterise at the requested size, so a vector
-           # source is rendered crisply at 512px. Loading it first (`svgload_buffer`) and resizing
-           # the result would instead blow up whatever its intrinsic size happens to be — an icon
-           # authored as `viewBox="0 0 32 32"` renders at 32px and upscales to a blurry mess.
+           # `thumbnail_buffer` asks the loader to rasterise at the requested size, so a vector source is rendered crisply at 512px. Loading it first (`svgload_buffer`) and resizing the result would instead blow up whatever its intrinsic size happens to be, an icon authored as `viewBox="0 0 32 32"` renders at 32px and upscales to a blurry mess.
            {:ok, resized_image} <-
              Vix.Vips.Operation.thumbnail_buffer(bytes, inner,
                height: inner,
@@ -294,9 +274,7 @@ defmodule Bonfire.UI.Common.SEOImage do
     end
   end
 
-  # Maps a URL served by this instance back to the file on disk, mirroring the `Plug.Static`
-  # mounts in `EndpointTemplate`. Reading the file keeps a page render from depending on an HTTP
-  # round trip to ourselves, and gives us a fingerprint that changes when the file does.
+  # Maps a URL served by this instance back to the file on disk, mirroring the `Plug.Static` mounts in `EndpointTemplate`. Reading the file keeps a page render from depending on an HTTP round trip to ourselves, and gives us a fingerprint that changes when the file does.
   defp local_path(icon_url) do
     with %URI{path: "/" <> _ = path} <- URI.parse(icon_url),
          path = URI.decode(path),
@@ -335,7 +313,7 @@ defmodule Bonfire.UI.Common.SEOImage do
 
   defp too_small_for_social?(bytes) do
     # when unmeasurable (or bonfire_files disabled), assume it needs no re-rendering
-    case maybe_apply(Bonfire.Files.MediaEdit, :dimensions, [bytes], fallback_return: nil) do
+    case maybe_apply(Bonfire.Files.MediaEdit, :dimensions_of_bytes, [bytes], fallback_return: nil) do
       {width, height} -> max(width, height) < @min_social_icon_size
       _ -> false
     end
@@ -353,8 +331,7 @@ defmodule Bonfire.UI.Common.SEOImage do
            Bonfire.Common.HTTP.get(icon_url, [],
              # the instance's own icon (admin config), which may be on a private address
              ssrf_check: false,
-             # an unbounded fetch here would stall page renders, not just this one: the names
-             # differ per adapter (Finch vs Hackney), and each ignores the ones it does not know
+             # an unbounded fetch here would stall page renders, not just this one: the names differ per adapter (Finch vs Hackney), and each ignores the ones it does not know
              adapter: [
                receive_timeout: @fetch_timeout,
                request_timeout: @fetch_timeout,
@@ -387,9 +364,7 @@ defmodule Bonfire.UI.Common.SEOImage do
         :ok
 
       error ->
-        # `rename/2` overwrites an existing regular file, so a failure means either a real
-        # problem or another process having just won the same race. Only the latter is `:ok`,
-        # and only because the destination filename is fingerprinted: same name, same contents.
+        # `rename/2` overwrites an existing regular file, so a failure means either a real problem or another process having just won the same race. Only the latter is `:ok`, and only because the destination filename is fingerprinted: same name, same contents.
         if File.regular?(output_path), do: :ok, else: error
     end
   end
