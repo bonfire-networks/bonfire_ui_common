@@ -1,4 +1,4 @@
-{#case widget(@keys, @declaration[:type])}
+{#case shown_widget(widget(@keys, @declaration), @read_only)}
   {#match nil}
   {#match :calm_knobs}
     {!-- the block has its own form, and forms don't nest --}
@@ -32,9 +32,30 @@
             keys={@keys}
             default_value={@declaration[:default]}
             options={options(@declaration)}
+            label={@declaration[:label]}
             scope={@scope}
             read_only={@read_only}
           />
+        {#match :radios}
+          {!-- the `:list` radios draw no name, description or id of their own --}
+          <div id={dom_id(@keys)} class="flex flex-col gap-3">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex flex-row items-center gap-2">
+                <div class="text-sm font-medium text-base-content">{@declaration[:name]}</div>
+                <div
+                  :if={@declaration[:label]}
+                  class="badge border! border-warning/30! badge-outline badge-warning badge-sm"
+                >{@declaration[:label]}</div>
+              </div>
+              <div :if={@declaration[:description]} class="text-sm text-muted">{@declaration[:description]}</div>
+            </div>
+            <Bonfire.UI.Common.SettingsRadiosLive
+              keys={@keys}
+              default_value={@declaration[:default]}
+              options={options(@declaration)}
+              scope={@scope}
+            />
+          </div>
         {#match :toggle}
           <Bonfire.UI.Common.SettingsToggleLive
             id={dom_id(@keys)}
@@ -42,6 +63,8 @@
             description={@declaration[:description]}
             keys={@keys}
             default_value={@declaration[:default]}
+            label={@declaration[:label]}
+            show_label={not is_nil(@declaration[:label])}
             scope={@scope}
             read_only={@read_only}
           />
@@ -56,6 +79,7 @@
             min={@declaration[:min]}
             max={@declaration[:max]}
             step={if @declaration[:type] == :float, do: "any"}
+            unit={@declaration[:unit]}
             scope={@scope}
             read_only={@read_only}
           />
