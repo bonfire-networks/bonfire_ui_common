@@ -46,6 +46,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   # the links editor and a declaration's own editor have no read-only state, so a viewer who may only look gets the value
   defp row(:links, true), do: :value
   defp row(:component, true), do: :value
+  defp row(:ordered_subset, true), do: :value
   # a read-only row shows its value with no control, which the select does already
   defp row(:radios, true), do: :select
   defp row(row, _read_only), do: row
@@ -84,6 +85,9 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   def widget(:markdown), do: :textarea
   # a list edits through its own add and remove forms, so it renders outside the row's form
   def widget({:list, type}) when type in [:string, :domain], do: :list
+
+  # shown and hidden lists with arrows, which move the saved list as a whole (`Bonfire.UI.Common.SettingsListsLive`)
+  def widget({:ordered_subset, _}), do: :ordered_subset
   # an upload has its own form too, so it renders outside the row's form like a list
   def widget(:image), do: :image
   # the links editor saves through its own form too
@@ -319,6 +323,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   def options(declaration, context) when is_list(declaration) do
     case declaration[:type] do
       {:enum_from_fun, {module, fun}} -> module |> apply(fun, [context]) |> List.wrap()
+      {:ordered_subset, {module, fun}} -> module |> apply(fun, [context]) |> List.wrap()
       _ -> listed_options(declaration)
     end
   end
@@ -338,11 +343,51 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   end
 
   defp enum_values({:enum, values}), do: values
+  defp enum_values({:ordered_subset, values}) when is_list(values), do: values
   # a boolean shown as radios (`widget: :radios`): off first, as it is the usual default
   defp enum_values(:boolean), do: [false, true]
 
   # keys known only at runtime: `__get__/2` rather than the `get` macro, which registers its keys at compile time (as `ValueType.cast/3` does)
   defp enum_values({:enum_from, keys}), do: List.wrap(Config.__get__(keys, []))
+
+  @doc """
+  The two lists of an `{:ordered_subset, options}` row, as `[shown, hidden]` lists of items (the options' values as texts): what the key holds, in its order, then the other options in their declared order. What it holds is read for the scope being edited as the app reads it (a member's own, else the instance's), and `nil` (nothing stored) is every option shown. An item stored that is no longer an option is left out.
+
+  Limits: a member's page shows the instance's list until they change it, and their first change saves the whole list as theirs. For `{module, fun}` options it calls `module.fun(socket)` (one call per load). `SettingsListsLive` calls it with the scope and the socket after `keys` and `declaration`.
+  """
+  def load_ordered_subset(keys, declaration, scope, socket) do
+    all = declaration |> options(socket) |> Enum.map(fn option -> to_string(elem(option, 0)) end)
+
+    stored =
+      Bonfire.Common.Settings.__get__(keys, nil, ordered_subset_read_opts(scope, socket))
+
+    shown =
+      Bonfire.Common.Settings.OrderedSubset.arrange(stored, all, fixed_items(declaration, socket))
+
+    [shown, all -- shown]
+  end
+
+  @doc "Saves the shown list of an `{:ordered_subset, options}` row (the first of `[shown, hidden]`) at `keys` for `scope`, in one write that replaces what was stored, without the fixed options, which are always shown where the options put them. The items stay texts (`put_raw`). The write is checked against the declaration as any write is, so one that is refused is not saved. Called by `SettingsListsLive` after `keys` and `declaration`."
+  def save_ordered_subset(keys, declaration, [shown, _hidden], scope, socket) do
+    Bonfire.Common.Settings.put_raw(keys, shown -- fixed_items(declaration, socket),
+      scope: scope,
+      current_user: current_user(socket)
+    )
+  end
+
+  @doc "The text shown for each item of an `{:ordered_subset, options}` row, as a map of the item (the option's value as text) to its label (`options/2`)."
+  def ordered_subset_labels(declaration, context),
+    do:
+      Map.new(options(declaration, context), fn option ->
+        {to_string(elem(option, 0)), elem(option, 1)}
+      end)
+
+  @doc "The items of an `{:ordered_subset, options}` row that are fixed: always shown, in the place the options give them, and neither moved nor hidden. An option is fixed when it is given as `{value, label, :fixed}` (in a `{module, fun}` list of options)."
+  def fixed_items(declaration, context),
+    do: for({value, _label, :fixed} <- options(declaration, context), do: to_string(value))
+
+  defp ordered_subset_read_opts(:user, socket), do: [current_user: current_user(socket)]
+  defp ordered_subset_read_opts(scope, _socket), do: [scope: scope]
 
   @doc """
   How an image row uploads, from its declaration's `upload:`: `{:icon, uploader}` (square, resized by `uploader`) or `:banner` (cropped wide). `nil` when it says none, and the row then only shows the image. A hint in the declaration, as each image is processed differently on upload.

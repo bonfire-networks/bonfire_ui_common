@@ -89,6 +89,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
 
   prop no_backdrop, :boolean, default: false
 
+  @doc "For a guest (no LiveView socket), render the modal in the page (`Bonfire.UI.Common.InlineModalLive`) rather than nothing. Its content is in every guest page that has it, so use it for light content; content that needs the socket (events, lazy-loaded components) won't work in it. Needs the hook in `bonfire_basic.js`."
   prop enable_fallback, :boolean, default: false
 
   @doc """

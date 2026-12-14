@@ -11,8 +11,9 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
     * `placeholder`, `normalize`, `allow_bulk_paste` — as `Bonfire.UI.Common.SettingsListLive`.
     * `fixed` — the items are a set that stays the same (no add field, no remove button), so each is in one of the lists.
     * `toggle` — for two lists: each item has a toggle, on in the first list and off in the second, that moves it to the other, in place of the arrows between lists.
+    * `locked` — items that stay where they are: shown with no toggle and no buttons, and the arrows of a neighbour that would move past one are off. The callbacks (`load`/`save`) keep them in place.
     * `labels` — the text shown for an item, by item, where it isn't the item itself.
-    * `load`/`save` — `{module, function}` to read all the lists (called with the scope and the socket, returning a list of items per list) and save them (called with those lists, the scope and the socket), for a setting stored in another shape than one list per key.
+    * `load`/`save` — `{module, function}` to read all the lists (called with the scope and the socket, returning a list of items per list) and save them (called with those lists, the scope and the socket), for a setting stored in another shape than one list per key. `{module, function, args}` calls it with `args` first, for a callback that needs to know which setting it is for.
   """
   use Bonfire.UI.Common.Web, :stateful_component
 
@@ -28,6 +29,7 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
   prop fixed, :boolean, default: false
   prop toggle, :boolean, default: false
   prop labels, :map, default: %{}
+  prop locked, :list, default: []
   prop load, :any, default: nil
   prop save, :any, default: nil
 
@@ -44,6 +46,10 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
       match?({_, _}, assigns[:load]) ->
         {module, fun} = assigns.load
         {:ok, assign(socket, items: apply(module, fun, [assigns.scope, socket]))}
+
+      match?({_, _, _}, assigns[:load]) ->
+        {module, fun, args} = assigns.load
+        {:ok, assign(socket, items: apply(module, fun, args ++ [assigns.scope, socket]))}
 
       true ->
         items =
@@ -111,6 +117,13 @@ defmodule Bonfire.UI.Common.SettingsListsLive do
   defp save(%{assigns: %{save: {module, fun}}} = socket, items) do
     if items != socket.assigns.items,
       do: apply(module, fun, [items, socket.assigns.scope, socket])
+
+    {:noreply, assign(socket, items: items)}
+  end
+
+  defp save(%{assigns: %{save: {module, fun, args}}} = socket, items) do
+    if items != socket.assigns.items,
+      do: apply(module, fun, args ++ [items, socket.assigns.scope, socket])
 
     {:noreply, assign(socket, items: items)}
   end

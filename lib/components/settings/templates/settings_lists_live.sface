@@ -43,7 +43,7 @@
             >
               {!-- on in the first list, off in the second: flipping it moves the item to the other list --}
               <form
-                :if={@toggle}
+                :if={@toggle and item not in @locked}
                 id={"#{list_id(@id, list)}-item-#{index}-toggle"}
                 phx-change="move_item"
                 phx-target={@myself}
@@ -66,14 +66,15 @@
                   <span class="text-sm">{@labels[item] || item}</span>
                 </label>
               </form>
-              <span :if={!@toggle} class="text-sm">{@labels[item] || item}</span>
-              <div :if={list[:reorder]} class="ml-auto flex">
+              <span :if={!@toggle or item in @locked} class="text-sm">{@labels[item] || item}</span>
+              <div :if={list[:reorder] && item not in @locked} class="ml-auto flex">
                 <Bonfire.UI.Common.MoveButtonsLive
+                  id={"#{list_id(@id, list)}-item-#{index}"}
                   event="reorder_item"
                   values={%{list: list_index, index: index}}
                   label={@labels[item] || item}
-                  first={index == 0}
-                  last={index == length(items) - 1}
+                  first={index == 0 or Enum.at(items, index - 1) in @locked}
+                  last={index == length(items) - 1 or Enum.at(items, index + 1) in @locked}
                   target={@myself}
                   class="btn btn-ghost btn-xs btn-square"
                 />

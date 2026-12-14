@@ -1,13 +1,19 @@
+{!-- opened and closed by the hook, which moves the dialog to the page's body first, so a dropdown that hides its panel can't hide the dialog with it. The inline handlers it replaced broke on ids that aren't JS names (eg. with a `-`), and the dialog shared its id with `OpenModalLive`'s wrapper:
 <div class="w-full open_modal_wrapper" data-id={@id}>
   <label class={@open_btn_wrapper_class} onclick={"#{@id}.showModal()"}>
+  ...
+  <dialog id={@id} ...>
+--}
+<div class="w-full open_modal_wrapper" id={"#{@id}_inline"} :hook>
+  <button type="button" data-role="open_modal" class={"w-full text-left", @open_btn_wrapper_class}>
     <#slot {@open_btn, value: @value}>
       <div class={@open_btn_class}>
         {@open_btn_text || "Open modal"}
       </div>
     </#slot>
-  </label>
+  </button>
 
-  <dialog id={@id} class={@modal_class, "modal modal-bottom sm:modal-middle"}>
+  <dialog id={"#{@id}_dialog"} class={@modal_class, "modal modal-bottom sm:modal-middle"}>
     <Phoenix.Component.dynamic_tag
       tag_name={if @form_opts != %{}, do: "form", else: "div"}
       id={@form_opts[:id] || "#{@id}_box"}
@@ -20,7 +26,7 @@
         <button
           formmethod="dialog"
           type="button"
-          onclick={"#{@id}.close(); return;"}
+          data-role="close_modal"
           class="absolute top-3 right-3 z-30 block normal-case btn btn-sm btn-ghost"
         >
           <span class="sr-only">{@cancel_label || l("Close")}</span>
@@ -40,7 +46,7 @@
             <button
               formmethod="dialog"
               type="button"
-              onclick={"#{@id}.close(); return;"}
+              data-role="close_modal"
               class={@cancel_btn_class || "btn btn-outline btn-sm"}
             >
               {@cancel_label || l("Close")}
@@ -58,7 +64,7 @@
       method="dialog"
       class="modal-backdrop"
     >
-      <button formmethod="dialog" type="button" onclick={"#{@id}.close(); return;"}>close</button>
+      <button formmethod="dialog" type="button" data-role="close_modal">close</button>
     </Phoenix.Component.dynamic_tag>
   </dialog>
 </div>

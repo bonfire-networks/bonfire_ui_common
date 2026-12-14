@@ -181,11 +181,12 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
      )}
   end
 
-  defp known_timezone(zone) when is_binary(zone) and zone != "" do
+  @doc "The zone if it is a real IANA zone name (in the time zone database), else `nil`: what a browser sends as its time zone (a connect param, or the `timezone` cookie, `Bonfire.UI.Common.Plugs.ClientTimezonePlug`) is not trusted as such."
+  def known_timezone(zone) when is_binary(zone) and zone != "" do
     if Code.ensure_loaded?(Tzdata) and Tzdata.zone_exists?(zone), do: zone
   end
 
-  defp known_timezone(_), do: nil
+  def known_timezone(_), do: nil
 
   defp maybe_get_connect_info(socket, key) do
     #  if current_view !=Bonfire.UI.Common.PersistentLive and

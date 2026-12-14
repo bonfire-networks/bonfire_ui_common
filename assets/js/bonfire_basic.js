@@ -16,6 +16,8 @@ import * as c2 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.
 import * as c3 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.GuestBoardLive.hooks";
 // moments: relative ("3 h ago", "in 3 h") and in the browser's time zone
 import * as c4 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.DateTimeLive.hooks";
+// modals for guests (`OpenModalLive` with `enable_fallback`), eg. Subscribe in external app
+import * as c5 from "../../../../config/current_flavour/assets/hooks/Bonfire.UI.Common.InlineModalLive.hooks";
 
 // Universal JS executor - uses vanilla JS when there's no LiveView 
 window.JS_exec = function (_lv_js, vanilla_js_b64) {
@@ -36,8 +38,9 @@ let FeedHooks = ns(c1, "Bonfire.UI.Common.PreviewContentLive");
 let TruncatableHooks = ns(c2, "Bonfire.UI.Common.TruncatableLive");
 let GuestBoardHooks = ns(c3, "Bonfire.UI.Common.GuestBoardLive");
 let DateTimeHooks = ns(c4, "Bonfire.UI.Common.DateTimeLive");
+let InlineModalHooks = ns(c5, "Bonfire.UI.Common.InlineModalLive");
 
-Object.assign(Hooks, CopyHooks, TooltipHooks, ScrollHooks, FeedHooks, TruncatableHooks, GuestBoardHooks, DateTimeHooks);
+Object.assign(Hooks, CopyHooks, TooltipHooks, ScrollHooks, FeedHooks, TruncatableHooks, GuestBoardHooks, DateTimeHooks, InlineModalHooks);
 // ImageHooks
 
 // the part of a hook's `this.js()` our hooks use, done on the DOM directly: without LiveView there are no patches to survive
@@ -107,6 +110,22 @@ function phxClick(event) {
 			}
 		}
 	});
+})();
+
+// keep the browser's time zone in a cookie, so the server knows it for requests that have no LiveView socket (a guest's, or a link followed from a page): only written when it changed
+(function () {
+	try {
+		const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		if (zone && !document.cookie.split("; ").includes("timezone=" + encodeURIComponent(zone))) {
+			document.cookie =
+				"timezone=" +
+				encodeURIComponent(zone) +
+				"; path=/; max-age=31536000; SameSite=Lax" +
+				(location.protocol === "https:" ? "; Secure" : "");
+		}
+	} catch (e) {
+		// no time zone support: the server falls back to the event's own zone
+	}
 })();
 
 function getPhxValues(el) {

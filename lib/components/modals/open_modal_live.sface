@@ -61,7 +61,7 @@
     {/if}
   {#else}
     {#if @enable_fallback}
-      {!-- FIXME: make this fallback modal (which doesn't require LV) work when this component is included in a dropdown. For now we simply don't render a modal and instead show action_btn (or a link if href is provided) if enable_fallback is not set. --}
+      {!-- a modal that needs no LiveView, which also works inside a dropdown (its hook moves the dialog out of the panel). Without `enable_fallback`, a guest gets no modal, only `action_btns` (or a link if `href` is set) --}
 
       <Bonfire.UI.Common.InlineModalLive
         id={@id}

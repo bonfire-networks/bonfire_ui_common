@@ -168,6 +168,8 @@ defmodule Bonfire.UI.Common.Routes do
           "xml",
           "atom+xml",
           "rss+xml",
+          # calendar feeds and event files: Apple Calendar asks for `text/calendar` alone
+          "ics",
           "swiftui",
           "jetpack"
         ])
@@ -228,6 +230,9 @@ defmodule Bonfire.UI.Common.Routes do
       pipeline :browser_render_common do
         # detect Accept headers to serve JSON or HTML
         plug(Bonfire.UI.Common.Plugs.MaybeActivityRedirectPlug)
+
+        # the browser's time zone, from its cookie, for controllers (a LiveView connect sends its own)
+        plug(Bonfire.UI.Common.Plugs.ClientTimezonePlug)
 
         plug(:put_root_layout,
           html: {Bonfire.UI.Common.LayoutView, :root},

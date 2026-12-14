@@ -125,6 +125,26 @@
         />
       {/if}
     </div>
+  {#match :ordered_subset}
+    <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <span :if={@highlight == dom_id(@keys)} id="highlighted" />
+      <Bonfire.UI.Common.SettingsListsLive
+        id={dom_id(@keys)}
+        scope={@scope}
+        name={@declaration[:name]}
+        description={@declaration[:description]}
+        lists={[
+          %{id: "shown", name: l("Shown, in order"), reorder: true},
+          %{id: "hidden", name: l("Hidden")}
+        ]}
+        labels={ordered_subset_labels(@declaration, @__context__)}
+        locked={fixed_items(@declaration, @__context__)}
+        load={{__MODULE__, :load_ordered_subset, [@keys, @declaration]}}
+        save={{__MODULE__, :save_ordered_subset, [@keys, @declaration]}}
+        fixed
+        toggle
+      />
+    </div>
   {#match :list}
     <div class={"p-4 relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
       <span :if={@highlight == dom_id(@keys)} id="highlighted" />
