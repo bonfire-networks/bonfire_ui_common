@@ -29,7 +29,8 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop context_id, :string, default: nil
   prop reply_to_id, :string, default: nil
   prop showing_within, :atom, default: nil
-  prop no_header, :boolean, default: false
+  @doc "`true` for no page header, or `:desktop` to still give members one on phones, where it holds the menu button"
+  prop no_header, :any, default: false
   prop no_mobile_header, :boolean, default: false
   prop hide_mobile_dock, :boolean, default: false
   # prop force_live, :boolean, default: false
@@ -95,10 +96,29 @@ defmodule Bonfire.UI.Common.LayoutLive do
           paths: ["/dashboard"]
         ),
       groups: page in [:groups, "groups"],
-      messages: selected_tab in [:messages, "messages"],
+      search: page in [:search, "search"],
+      messages: page in [:messages, "messages"] or selected_tab in [:messages, "messages"],
       notifications: page in [:notifications, "notifications"]
     }
   end
+
+  # pages the dock or the main menu link straight to, which set `back` for desktop. A top-level page without a `back` (the dashboard, feeds) needs no entry.
+  @top_level_pages ["groups", "notifications", "messages", "events", "search"]
+
+  @doc """
+  Whether the page header shows the menu button on phones: for members, on top-level pages and on any page that has no back button, so a page always offers one of the two.
+
+      iex> show_menu?(%{current_user_id: "me", page: "groups", back: true})
+      true
+      iex> show_menu?(%{current_user_id: "me", page: "topic", back: "/groups"})
+      false
+      iex> show_menu?(%{current_user_id: "me", page: "about", back: false})
+      true
+      iex> show_menu?(%{current_user_id: nil, page: "groups", back: true})
+      false
+  """
+  def show_menu?(%{current_user_id: nil}), do: false
+  def show_menu?(%{page: page, back: back}), do: !back or to_string(page) in @top_level_pages
 
   @doc "LinkLive `opts` marking a dock tab as the current page for screen readers"
   def aria_current(true), do: ["aria-current": "page"]
@@ -169,7 +189,13 @@ defmodule Bonfire.UI.Common.LayoutLive do
     |> assign_new(:sidebar_widgets, fn -> [] end)
     |> assign_new(:preview_sidebar_widgets, fn -> [] end)
     |> assign(:nav_items, nav_items)
-    |> then(&assign(&1, :dock_active, dock_active(&1)))
+    |> then(
+      &assign(&1,
+        dock_active: dock_active(&1),
+        show_menu: show_menu?(&1),
+        phone_header_only: &1.no_header == :desktop and not is_nil(&1.current_user_id)
+      )
+    )
 
     # |> assign_new(:hero, fn -> nil end)
     # |> assign_new(:custom_page_header, fn -> nil end)

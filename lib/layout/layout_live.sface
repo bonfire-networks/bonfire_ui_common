@@ -57,9 +57,12 @@
                     }
                   >
                     <div
-                      :if={!@no_header}
+                      :if={!@no_header or @phone_header_only}
                       data-role="page_header_bar"
-                      class="sticky top-0 pt-safe z-[9999999] bg-base-100 mb-[1px] lg:bg-base-200/70 backdrop-blur-sm flex items-center place-content-center lg:min-h-page-header"
+                      class={
+                        "sticky top-0 pt-safe z-[9999999] bg-base-100 mb-[1px] lg:bg-base-200/70 backdrop-blur-sm flex items-center place-content-center lg:min-h-page-header",
+                        "lg:hidden": @phone_header_only
+                      }
                     >
                       <div class="flex pt-2 lg:pt-0 pb-2 lg:pb-0 place-content-center flex-1 w-full transition-colors duration-150 ease-in-out">
                         <StatelessComponent
@@ -71,6 +74,7 @@
                           show_widgets_toggle={@without_secondary_widgets != true}
                           back={@back}
                           back_patch={@back_patch}
+                          show_menu={@show_menu}
                           extra={@extra}
                         >
                           <:right_action>
@@ -293,22 +297,12 @@
         </LinkLive>
       {#else}
         <LinkLive
-          to={~p"/messages"}
-          class={"tap-feedback", "dock-active": @dock_active.messages}
-          opts={aria_current(@dock_active.messages)}
+          to="/search"
+          class={"tap-feedback", "dock-active": @dock_active.search}
+          opts={aria_current(@dock_active.search)}
         >
-          <span class="relative inline-flex">
-            <#Icon iconify="ph:tray-fill" class="size-6" aria-hidden="true" />
-            <span class="absolute inset-0 pointer-events-none">
-              <StatefulComponent
-                id="dock-messages-badge"
-                module={maybe_component(Bonfire.UI.Common.BadgeCounterLive, @__context__)}
-                counter_class="dock-badge"
-                feed_id={e(current_user(@__context__), :character, :inbox_id, nil)}
-              />
-            </span>
-          </span>
-          <span class="sr-only">{l("Messages")}</span>
+          <#Icon iconify="ph:magnifying-glass-fill" class="size-6" aria-hidden="true" />
+          <span class="sr-only">{l("Search")}</span>
         </LinkLive>
       {/if}
 
@@ -342,26 +336,24 @@
         <span class="sr-only">{l("Notifications")}</span>
       </LinkLive>
 
-      {!-- "You": opens the navigation drawer, which holds everything the dock doesn't (profile, settings, search below lg) --}
-      <label for="sidebar-drawer" aria-label={l("Open navigation sidebar")} class="tap-feedback">
-        {!-- 28px: a little over the 24px tab icons, as native tab bars size a profile picture; `shrink-0` wrapper so it centres in its slot (AvatarLive's default is `w-full`) --}
-        {#if @__context__[:current_view] in [Bonfire.UI.Me.SettingsLive, Bonfire.UI.Me.InstanceSettingsLive]}
-          <div class="size-7 rounded-full ring-[0.7px] ring-primary flex items-center justify-center">
-            <#Icon iconify="ph:gear-fill" class="size-4 text-primary" />
-          </div>
-        {#else}
-          <Bonfire.UI.Common.AvatarLive
-            ring
-            bg_class="rounded-full"
-            wrapper_class="border-0 avatar !flex shrink-0"
-            title={e(current_user(@__context__), :profile, :name, "Anon")}
-            class="inline-block object-cover cursor-pointer rounded-full size-7"
-            src={Media.avatar_url(current_user(@__context__))}
-            user_id={current_user_id(@__context__)}
-            is_remote={false}
-          />
-        {/if}
-      </label>
+      <LinkLive
+        to={~p"/messages"}
+        class={"tap-feedback", "dock-active": @dock_active.messages}
+        opts={aria_current(@dock_active.messages)}
+      >
+        <span class="relative inline-flex">
+          <#Icon iconify="ph:tray-fill" class="size-6" aria-hidden="true" />
+          <span class="absolute inset-0 pointer-events-none">
+            <StatefulComponent
+              id="dock-messages-badge"
+              module={maybe_component(Bonfire.UI.Common.BadgeCounterLive, @__context__)}
+              counter_class="dock-badge"
+              feed_id={e(current_user(@__context__), :character, :inbox_id, nil)}
+            />
+          </span>
+        </span>
+        <span class="sr-only">{l("Messages")}</span>
+      </LinkLive>
     {#else}
       <div class="flex flex-row items-center justify-between basis-full max-w-none gap-3 mb-0">
         <Bonfire.UI.Common.LogoLinkLive

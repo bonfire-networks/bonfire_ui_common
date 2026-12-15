@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  {!-- below lg the dock has no Search tab, so the drawer shows the search bar, on the nav rows' edges --}
+  {!-- below lg the dock has no Search tab where Groups is on, so the drawer shows the search bar, on the nav rows' edges --}
   {#if current_user_id(@__context__) && @__context__[:current_view] != Bonfire.Search.Web.SearchLive}
     <div role="search" class="w-full nav-gutter mt-1 mb-2 block lg:hidden">
       <StatelessComponent
