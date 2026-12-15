@@ -8,6 +8,9 @@ defmodule Bonfire.UI.Common.PageHeaderLiveTest do
 
   alias Bonfire.UI.Common.PageHeaderLive
 
+  # which of the menu and back buttons this header shows on phones
+  doctest Bonfire.UI.Common.LayoutLive, only: [show_menu?: 1], import: true
+
   defp render_header(assigns),
     do:
       render_component(
