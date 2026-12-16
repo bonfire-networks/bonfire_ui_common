@@ -106,7 +106,7 @@ defmodule Bonfire.UI.Common.LayoutLive do
   @top_level_pages ["groups", "notifications", "messages", "events", "search"]
 
   @doc """
-  Whether the page header shows the menu button on phones: for members, on top-level pages and on any page that has no back button, so a page always offers one of the two.
+  Whether the page header shows the menu button on phones: for members, on top-level pages and on any page that has no back button. Never where `without_sidebar` is `true`, as there is no drawer to open: such a page should set `back`.
 
       iex> show_menu?(%{current_user_id: "me", page: "groups", back: true})
       true
@@ -116,8 +116,11 @@ defmodule Bonfire.UI.Common.LayoutLive do
       true
       iex> show_menu?(%{current_user_id: nil, page: "groups", back: true})
       false
+      iex> show_menu?(%{current_user_id: "me", page: "write", back: false, without_sidebar: true})
+      false
   """
   def show_menu?(%{current_user_id: nil}), do: false
+  def show_menu?(%{without_sidebar: true}), do: false
   def show_menu?(%{page: page, back: back}), do: !back or to_string(page) in @top_level_pages
 
   @doc "LinkLive `opts` marking a dock tab as the current page for screen readers"

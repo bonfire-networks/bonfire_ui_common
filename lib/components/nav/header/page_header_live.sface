@@ -1,8 +1,12 @@
 <header role="banner" class="flex flex-1 w-full transition-colors duration-150 ease-in-out">
   <div class="relative z-20 flex items-center w-full">
     <div data-role="page_header_row" class="flex items-center gap-2 w-full px-4">
-      {!-- Back button (when present, all breakpoints) --}
-      <div :if={@back} data-role="page_header_back" class="shrink-0 flex items-center">
+      {!-- Back button; below lg the menu button takes its place on top-level pages --}
+      <div
+        :if={@back}
+        data-role="page_header_back"
+        class={"shrink-0 flex items-center", "max-lg:hidden": @show_menu}
+      >
         {!-- smaller than the bell and widgets toggle (BackButtonLive's 40px default): its inner air pushed the title right; the 44px hit area stays --}
         <Bonfire.UI.Common.BackButtonLive
           back={@back}
@@ -11,41 +15,17 @@
           class="btn btn-sm btn-circle btn-ghost z-50"
         />
       </div>
-      {!-- Mobile nav toggle (no back, logged in) — hidden on desktop so the title sits flush-left --}
-      <!-- <div
-        :if={!@back and is_map(current_user(@__context__))}
-        class="lg:hidden shrink-0 flex items-center"
-        >
+      {!-- opens the navigation drawer; only below lg, where the sidebar isn't on screen --}
+      <div :if={@show_menu} data-role="page_header_menu" class="lg:hidden shrink-0 flex items-center">
         <label
           for="sidebar-drawer"
           aria-label={l("Open navigation sidebar")}
-          class="btn btn-circle btn-ghost"
+          class="btn btn-sm btn-circle btn-ghost touch-target-expanded"
         >
-          <div class="relative">
-            {#if @__context__[:current_view] in [Bonfire.UI.Me.SettingsLive, Bonfire.UI.Me.InstanceSettingsLive]}
-              <div class="size-9 rounded-full ring-[0.7px] ring-primary flex items-center justify-center">
-                <#Icon iconify="ph:gear-fill" class="size-5 text-primary" />
-              </div>
-            {#else}
-              <Bonfire.UI.Common.AvatarLive
-                ring
-                bg_class="rounded-full"
-                title={e(current_user(@__context__), :profile, :name, "Anon")}
-                class="inline-block object-cover cursor-pointer rounded-full size-9"
-                src={Media.avatar_url(current_user(@__context__))}
-                user_id={current_user_id(@__context__)}
-                is_remote={false}
-              />
-            {/if}
-            <span
-              aria-hidden="true"
-              class="rounded-full bg-base-100 absolute -right-1 -bottom-1 leading-none"
-            >
-              <#Icon iconify="ph:list-bold" class="size-4 text-primary" />
-            </span>
-          </div>
+          <span class="touch-target-hit-area" aria-hidden="true" />
+          <#Icon iconify="ph:list" class="size-5" aria-hidden="true" />
         </label>
-      </div> -->
+      </div>
 
       {!-- Center column: title (Stream centres it, see interface.css) --}
       <div data-role="page_header_title" class="flex-1 min-w-0">
@@ -99,7 +79,11 @@
             <h1
               data-page={@page}
               data-role="page_title"
-              class="first-letter:capitalize truncate font-medium text-left text-base text-base-content"
+              class={
+                "first-letter:capitalize font-medium text-left text-base text-base-content",
+                "line-clamp-2 leading-tight": settings_page?(@__context__),
+                truncate: !settings_page?(@__context__)
+              }
             >
               {@page_title}
             </h1>

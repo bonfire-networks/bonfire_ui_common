@@ -21,6 +21,7 @@ defmodule Bonfire.UI.Common.StyleguideLive do
        page: "styleguide",
        selected_tab: :styleguide,
        page_title: l("Design system"),
+       back: true,
        # Focused, full-width canvas — the styleguide is the content.
        without_sidebar: true,
        without_secondary_widgets: true,
