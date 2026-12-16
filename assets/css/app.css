@@ -1387,9 +1387,9 @@ hex-input::part(input) {
   @apply truncate min-w-0 text-sm tracking-[-0.028px];
 }
 
-/* Warning colours are often a light yellow (1.6:1 as text on white); text keeps the hue as a darker ochre. Fills and borders keep --color-warning. Unlayered, because a same-named @utility is emitted before Tailwind's own and loses. */
+/* Warning colours are often a light yellow (1.6:1 as text on white); on a light theme text keeps the hue as a darker ochre, and on a dark one it is the colour itself. Fills and borders keep --color-warning. Unlayered, because a same-named @utility is emitted before Tailwind's own and loses. */
 .text-warning {
-  color: color-mix(in oklab, var(--color-warning) 45%, black);
+  color: light-dark(color-mix(in oklab, var(--color-warning) 45%, black), var(--color-warning));
 }
 
 /* Side padding of a nav row list; important so `p-0` and DaisyUI `menu` can't win. */
@@ -2810,6 +2810,30 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
   }
 }
 
+/* A group of settings rows: filled rather than outlined, with dividers that stop at the rows' text. The dividers are a background so a row can still fill its whole width on hover, and they don't rely on pseudo-elements, which a closed `details` row may not draw. No `overflow: hidden`: rows open menus. */
+@utility settings-group {
+  background-color: var(--color-fill);
+  border-radius: var(--radius-box);
+  /* a form or a list inside a group holds rows of its own, on the same fill */
+  & & {
+    background-color: transparent;
+  }
+  & > :not(:last-child) {
+    background: linear-gradient(var(--color-divider), var(--color-divider))
+      bottom / calc(100% - var(--spacing) * 8) var(--border) no-repeat;
+  }
+  & > :first-child,
+  & > :first-child > summary {
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+  & > :last-child,
+  & > :last-child > summary {
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+}
+
 /* ============================================
    TRANSITION UTILITIES
    Never use transition-all - always specify properties
@@ -3189,7 +3213,7 @@ html [data-widget-place] .carousel-scroll {
   visibility: hidden;
 }
 
-/* A floating glass pill (measured reference: team-docs/prototypes/x-mobile-dock.html), `--dock-bottom` from the bottom edge and 16px from the sides.
+/* A floating glass pill, `--dock-bottom` from the bottom edge and 16px from the sides.
    Matched old→new, so it stays put instead of fading with the page. Height from `--dock-height` (daisyUI hardcodes 4rem), so the dock and the room reserved for it can't drift apart. */
 .dock {
   view-transition-name: bonfire-dock;
