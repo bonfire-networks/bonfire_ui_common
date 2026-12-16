@@ -389,12 +389,15 @@ html:not([data-ui-preset="typographic"]) {
     line-height: var(--text-sm--line-height);
   }
 
+  /* a step above the author's name and the body, so the subject leads */
   .activity_wrapper [data-role="name"] {
     color: var(--color-base-content);
-    font-size: var(--text-prose);
-    line-height: 22px;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
     font-weight: var(--font-weight-bold);
-    text-wrap: pretty;
+    letter-spacing: var(--tracking-tight);
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   .activity_wrapper [data-role="html_body"] {

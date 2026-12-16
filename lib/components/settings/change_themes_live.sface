@@ -1,348 +1,229 @@
-<div class="w-full mt-4 form-control">
-  <div class="mb-3 text-sm font-medium text-muted">{l("Theme mode")}</div>
-  <div class="grid grid-cols-2 gap-2">
-    {!-- FOLLOW INSTANCE (the default: no choice of this scope's own, so the instance's
-         theme — light, dark, system or custom — cascades through) --}
-    <button
-      :if={@show_follow_option}
-      id={"#{@id_prefix}-follow-button"}
-      type="button"
-      class={"btn flex-1 justify-between gap-2 min-h-12 col-span-2 #{if @selected == :instance_default, do: "btn-primary"}"}
-      phx-click={JS.push("Bonfire.Common.Settings:reset_theme", value: %{scope: @scope})
-      |> JS.add_class("btn-primary", to: "##{@id_prefix}-follow-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-dark-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-light-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-system-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-custom-button")
-      |> JS.hide(to: "##{@id_prefix}-dark-themes")
-      |> JS.hide(to: "##{@id_prefix}-light-themes")
-      |> JS.hide(to: "##{@id_prefix}-custom-themes")}
-    >
-      <span class="flex items-center gap-2">
-        <#Icon iconify="ph:buildings" class="size-4" />
-        <span>{l("Follow instance theme")}</span>
-      </span>
-      <span :if={@selected == :instance_default} class="badge badge-sm">{l("Active")}</span>
-    </button>
+<div id={"#{@id_prefix}-picker"} class="w-full">
+  <div id={"#{@id_prefix}-label"} class="type-meta font-medium">{l("Theme")}</div>
 
-    {!-- DARK --}
-    <button
-      id={"#{@id_prefix}-dark-button"}
-      type="button"
-      class={"btn flex-1 justify-between gap-2 min-h-12 #{if @selected in [:dark], do: "btn-primary"}"}
-      phx-click={JS.push("Bonfire.Common.Settings:put_theme",
-        value: %{keys: "ui:theme:preferred", values: :dark, scope: @scope}
-      )
-      |> JS.add_class("btn-primary", to: "##{@id_prefix}-dark-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-follow-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-light-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-system-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-custom-button")
-      |> JS.show(to: "##{@id_prefix}-dark-themes")
-      |> JS.hide(to: "##{@id_prefix}-light-themes")
-      |> JS.hide(to: "##{@id_prefix}-custom-themes")}
-    >
-      <span class="flex items-center gap-2">
-        <#Icon iconify="ph:moon" class="size-4" />
-        <span>{l("Use dark")}</span>
-      </span>
-      <span :if={@selected == :dark} class="badge badge-sm">{l("Active")}</span>
-    </button>
-
-    <button
-      id={"#{@id_prefix}-light-button"}
-      type="button"
-      class={"btn flex-1 justify-between gap-2 min-h-12 #{if @selected in [:light], do: "btn-primary"}"}
-      phx-click={JS.push("Bonfire.Common.Settings:put_theme",
-        value: %{keys: "ui:theme:preferred", values: :light, scope: @scope}
-      )
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-follow-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-dark-button")
-      |> JS.add_class("btn-primary", to: "##{@id_prefix}-light-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-system-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-custom-button")
-      |> JS.hide(to: "##{@id_prefix}-dark-themes")
-      |> JS.show(to: "##{@id_prefix}-light-themes")
-      |> JS.hide(to: "##{@id_prefix}-custom-themes")}
-    >
-      <span class="flex items-center gap-2">
-        <#Icon iconify="ph:sun" class="size-4" />
-        <span>{l("Use light")}</span>
-      </span>
-      <span :if={@selected == :light} class="badge badge-sm">{l("Active")}</span>
-    </button>
-
-    <button
-      id={"#{@id_prefix}-system-button"}
-      type="button"
-      class={"btn flex-1 justify-between gap-2 min-h-12 #{if @selected in [:system], do: "btn-primary"}"}
-      phx-click={JS.push("Bonfire.Common.Settings:put_theme",
-        value: %{keys: "ui:theme:preferred", values: :system, scope: @scope}
-      )
-      |> JS.add_class("btn-primary", to: "##{@id_prefix}-system-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-follow-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-dark-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-light-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-custom-button")
-      |> JS.show(to: "##{@id_prefix}-dark-themes")
-      |> JS.show(to: "##{@id_prefix}-light-themes")
-      |> JS.hide(to: "##{@id_prefix}-custom-themes")}
-    >
-      <span class="flex items-center gap-2">
-        <#Icon iconify="ph:desktop" class="size-4" />
-        <span>{l("Use system")}</span>
-      </span>
-      <span :if={@selected == :system} class="badge badge-sm">{l("Active")}</span>
-    </button>
-
-    <button
-      phx-click={JS.push("Bonfire.Common.Settings:put_theme",
-        value: %{keys: "ui:theme:preferred", values: :custom, scope: @scope}
-      )
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-follow-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-dark-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-light-button")
-      |> JS.remove_class("btn-primary", to: "##{@id_prefix}-system-button")
-      |> JS.add_class("btn-primary", to: "##{@id_prefix}-custom-button")
-      |> JS.hide(to: "##{@id_prefix}-dark-themes")
-      |> JS.hide(to: "##{@id_prefix}-light-themes")
-      |> JS.show(to: "##{@id_prefix}-custom-themes")}
-      id={"#{@id_prefix}-custom-button"}
-      type="button"
-      class={"btn flex-1 justify-between gap-2 min-h-12 #{if @selected == :custom, do: "btn-primary"}"}
-    >
-      <span class="flex items-center gap-2">
-        <#Icon iconify="ph:paint-brush-fill" class="size-4" />
-        <span>{l("Use custom")}</span>
-      </span>
-      <span :if={@selected == :custom} class="badge badge-sm">{l("Active")}</span>
-    </button>
-  </div>
-
-  <div>
-    <div id={"#{@id_prefix}-dark-themes"} class={if @selected not in [:dark, :system], do: "hidden"}>
-      <div class="shadow rounded-box border bg-base-200 border-divider p-4 mt-4">
-        <div class="mb-1 text-sm font-medium text-muted">{l("Dark mode theme")}</div>
-        <div class="mb-4 text-xs text-muted">
-          {l("Used when theme mode is Dark, or when System switches to dark.")}
-        </div>
-        <Bonfire.UI.Common.ChangeThemeLive
-          key="instance_theme"
-          theme={@theme}
-          themes={@themes}
-          action_label={l("Choose")}
-          scope={@scope}
-        />
-      </div>
-    </div>
-    <div
-      id={"#{@id_prefix}-light-themes"}
-      class={if @selected not in [:light, :system], do: "hidden"}
-    >
-      <div class="shadow rounded-box border bg-base-200 border-divider p-4 mt-4">
-        <div class="mb-1 text-sm font-medium text-muted">{l("Light mode theme")}</div>
-        <div class="mb-4 text-xs text-muted">
-          {l("Used when theme mode is Light, or when System switches to light.")}
-        </div>
-        <Bonfire.UI.Common.ChangeThemeLive
-          key="instance_theme_light"
-          theme={@theme_light}
-          themes={@themes_light}
-          action_label={l("Choose")}
-          scope={@scope}
-        />
-      </div>
-    </div>
-  </div>
+  {!-- the default: no choice of this scope's own, so the instance's theme cascades through --}
+  <button
+    :if={@instance}
+    id={"#{@id_prefix}-follow-button"}
+    type="button"
+    aria-pressed={to_string(@selected == :instance_default)}
+    phx-click={JS.push("Bonfire.Common.Settings:reset_theme", value: %{scope: @scope})}
+    class="group focus-ring mt-3 flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-box px-3 py-2 text-start ring-1 ring-inset ring-divider transition-colors duration-150 hover:bg-fill aria-pressed:ring-2 aria-pressed:ring-base-content motion-reduce:transition-none"
+  >
+    <Bonfire.UI.Common.ThemeThumbnailLive
+      mode={@instance.mode}
+      light={@instance.light}
+      dark={@instance.dark}
+      custom_style={@instance.style}
+      class="w-13 shrink-0 rounded"
+    />
+    <span class="min-w-0 grow">
+      <span class="block type-meta font-medium">{l("Follow instance theme")}</span>
+      <span class="block type-caption text-muted">{l("Now: %{theme}", theme: mode_name(@instance.mode))}</span>
+    </span>
+    <#Icon iconify="ph:check-circle-fill" class="hidden size-5 shrink-0 group-aria-pressed:block" />
+  </button>
 
   <div
-    id={"#{@id_prefix}-custom-themes"}
-    class={"shadow rounded-box border bg-base-200 border-divider p-4 mt-4 #{if @selected != :custom, do: "hidden"}"}
-    data-scope={@scope}
-    data-theme={@theme}
-    style={@theme_style}
+    class="mt-4 grid grid-cols-4 gap-2.5 sm:gap-3"
+    role="group"
+    aria-labelledby={"#{@id_prefix}-label"}
   >
-    <div class="mb-4 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <#Icon iconify="ph:paint-brush-fill" class="size-5 text-primary" />
-        <span class="text-base font-bold">{l("Custom theme")}</span>
-        <span :if={@selected == :custom} class="badge badge-primary badge-sm">{l("Active now")}</span>
+    {#for {mode, name} <- modes()}
+      <button
+        id={"#{@id_prefix}-#{mode}-button"}
+        type="button"
+        aria-pressed={to_string(@selected == mode)}
+        phx-click={JS.push("Bonfire.Common.Settings:put_theme",
+          value: %{keys: "ui:theme:preferred", values: mode, scope: @scope}
+        )}
+        class="group focus-ring min-w-0 cursor-pointer rounded-box"
+      >
+        <span class="relative block">
+          <Bonfire.UI.Common.ThemeThumbnailLive
+            mode={mode}
+            light={@light}
+            dark={@dark}
+            custom_style={@theme_style}
+            live_preview={mode == :custom}
+            class="rounded-box outline-offset-2 outline-base-content transition-shadow duration-150 group-hover:ring-muted group-aria-pressed:outline-2 motion-reduce:transition-none"
+          />
+          {!-- with no colours of its own yet it would look the same as Dark --}
+          <span
+            :if={mode == :custom and @selected != :custom and @theme_style == ""}
+            class="absolute inset-0 grid place-items-center rounded-box bg-base-200 ring-1 ring-divider"
+          >
+            <#Icon iconify="ph:plus" class="size-5 text-muted" />
+          </span>
+        </span>
+        <span class="mt-2.5 block text-center text-xs text-muted sm:text-sm group-aria-pressed:font-medium group-aria-pressed:text-base-content">{name}</span>
+      </button>
+    {/for}
+  </div>
+
+  {!-- which theme a mode uses, where there is a choice --}
+  <Bonfire.UI.Common.ChangeThemeLive
+    :if={@selected in [:light, :system] and length(@themes_light) > 1}
+    id={"#{@id_prefix}-light-themes"}
+    label={l("Light theme")}
+    key="instance_theme_light"
+    theme={@light}
+    themes={@themes_light}
+    scope={@scope}
+  />
+  <Bonfire.UI.Common.ChangeThemeLive
+    :if={@selected in [:dark, :system] and length(@themes_dark) > 1}
+    id={"#{@id_prefix}-dark-themes"}
+    label={l("Dark theme")}
+    key="instance_theme"
+    theme={@dark}
+    themes={@themes_dark}
+    scope={@scope}
+  />
+
+  <section
+    :if={@selected == :custom}
+    id={"#{@id_prefix}-custom-themes"}
+    aria-labelledby={"#{@id_prefix}-custom-label"}
+    class="mt-6 border-t-hair border-divider pt-5"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h3 id={"#{@id_prefix}-custom-label"} class="type-meta font-medium">{l("Custom colours")}</h3>
+        <p class="type-caption text-muted">{l("Starts from the %{theme} theme. Change only what you want.", theme: @dark)}</p>
       </div>
       {!-- only offer a reset once there's at least one override to clear --}
       <button
         :if={map_size(@custom_tokens) > 0}
         type="button"
         data-role="reset_custom_theme"
-        class="btn btn-sm btn-ghost text-error gap-1"
+        class="btn btn-ghost btn-sm shrink-0"
         data-confirm={l("Remove all saved custom theme overrides? This cannot be undone.")}
         phx-click={JS.push("Bonfire.Common.Settings:reset_custom_theme", value: %{scope: @scope})}
       >
-        <#Icon iconify="ph:arrow-counter-clockwise" class="size-4" />
         {l("Reset all")}
       </button>
     </div>
+    <p :if={@instance_scope} class="mt-3 type-caption text-muted">
+      {l("Everyone following the instance theme sees these colours. Check that they stay readable.")}
+    </p>
 
-    <div :if={@show_accessibility_caution}>
-      <div class="alert alert-info shadow-sm mb-6" role="alert">
-        <#Icon iconify="ph:info-fill" class="size-5 shrink-0" />
-        <span>
-          {l(
-            "Caution: Modifying the color palette can affect readability and accessibility. Consider accessibility guidelines when making changes."
-          )}
+    {!-- a sample post in the custom theme. The corners inherit the page's: a `data-theme` inside the page would set its own, and not the interface preset's. --}
+    <div
+      id={"#{@id_prefix}-custom-preview"}
+      data-custom-preview="true"
+      data-theme={@dark}
+      style={@preview_style}
+      aria-hidden="true"
+      class="mt-4 rounded-box bg-base-100 p-4 text-base-content ring-1 ring-divider [--radius-button:inherit]!"
+    >
+      <div class="flex items-center gap-3">
+        <span class="grid size-9 shrink-0 place-items-center rounded-full bg-secondary type-meta font-medium text-secondary-content">M</span>
+        <span class="min-w-0 grow">
+          <span class="block truncate type-meta font-medium">Marta Rinaldi</span>
+          <span class="block truncate type-caption text-muted">@marta</span>
         </span>
+        <span class="btn btn-primary btn-sm pointer-events-none">{l("Follow")}</span>
+      </div>
+      <p class="mt-2 type-meta sm:ms-12">
+        {l("The library reopens on Saturday.")}
+        <span class="text-primary underline">{l("See the programme")}</span>
+      </p>
+      <div class="mt-3 rounded-box bg-base-200 px-3 py-2.5 type-caption ring-1 ring-inset ring-divider sm:ms-12">
+        {l("Saturday, 10:00")}
       </div>
     </div>
 
-    <div class="space-y-6">
-      {!-- Colors Section --}
-      <section>
-        <h3 class="divider divider-start text-sm mt-6">
-          <span class="flex items-center gap-1.5">
-            <svg class="opacity-60 size-5" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M37 37C39.2091 37 41 35.2091 41 33C41 31.5272 39.6667 29.5272 37 27C34.3333 29.5272 33 31.5272 33 33C33 35.2091 34.7909 37 37 37Z"
-                fill="currentColor"
-              />
-              <path
-                d="M20.8535 5.50439L24.389 9.03993"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
-              <path
-                d="M23.6818 8.33281L8.12549 23.8892L19.4392 35.2029L34.9955 19.6465L23.6818 8.33281Z"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M12 20.0732L28.961 25.6496"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
-            </svg>
-            <span class="font-medium">{l("Colors")}</span>
-          </span>
-        </h3>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2">
-          {#for group <- @color_groups}
-            <div class={Map.get(group, :wrapper_class, "col-span-2")}>
-              <h4 class="text-xs font-medium text-muted mb-2">{group.label}</h4>
-              <div class={"grid gap-2", Map.get(group, :grid_class, "grid-cols-2")}>
-                {#for color <- group.colors}
-                  <Bonfire.UI.Common.CustomThemeColourLive
-                    color={color}
-                    custom_tokens={@custom_tokens}
-                    id_prefix={@id_prefix}
-                    scope={@scope}
-                    base_theme={@theme}
-                    theme_style={@theme_style}
-                  />
-                {/for}
-              </div>
-            </div>
-          {/for}
-        </div>
-      </section>
-
-      {!-- Radius Section --}
-      <section>
-        <h3 class="divider divider-start text-sm mt-6">
-          <span class="flex items-center gap-1.5">
-            <svg class="opacity-60 size-5" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M24 42V27M42 24H27"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <circle
-                cx="24"
-                cy="24"
-                r="3"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M42 6H24C14.0589 6 6 14.0589 6 24V42"
-                stroke="currentColor"
-                stroke-width="4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span class="font-medium">{l("Radius")}</span>
-          </span>
-        </h3>
-
-        {!-- one group per line: five choices don't fit a third of the page --}
-        <div class="grid grid-cols-1 gap-3 pt-2">
-          {#for group <- @radius_groups}
-            <div class="border border-divider p-3 bg-base-100 rounded">
-              <div class="mb-2 flex flex-col" id={"#{@id_prefix}-#{group.token}-group"}>
-                <span class="text-muted text-sm font-medium">{group.label}</span>
-                <span class="text-muted text-xs italic">{group.description}</span>
-              </div>
-              <div
-                class="flex flex-wrap gap-2"
-                role="radiogroup"
-                aria-labelledby={"#{@id_prefix}-#{group.token}-group"}
-              >
-                {#for radius <- [nil, "0rem", "0.5rem", "1rem", "2rem"]}
-                  <label
-                    class={
-                      "flex-1 min-h-11 rounded-selector bg-base-200 hover:bg-base-300 focus-within:outline-base-content relative cursor-pointer overflow-hidden transition-colors focus-within:outline-2 focus-within:outline-offset-2 p-1",
-                      "bg-primary/10": radius_selected?(@custom_tokens, group.token, radius)
-                    }
-                    title={radius || l("Inherited")}
-                  >
-                    <input
-                      id={"#{@id_prefix}-#{group.token}-#{String.replace(radius || "inherited", ".", "_")}"}
-                      type="radio"
-                      class="sr-only"
-                      name={"#{@id_prefix}-#{group.token}"}
-                      value={radius || "inherited"}
-                      aria-label={if(is_nil(radius),
-                        do: l("Inherit %{group} radius", group: group.label),
-                        else: l("%{radius} %{group} radius", radius: radius, group: group.label)
-                      )}
-                      checked={radius_selected?(@custom_tokens, group.token, radius)}
-                      phx-click={if(is_nil(radius),
-                        do:
-                          JS.push("Bonfire.Common.Settings:reset_custom_theme_token",
-                            value: %{token: group.token, scope: @scope}
-                          ),
-                        else:
-                          JS.push("Bonfire.Common.Settings:put_custom_theme_token",
-                            value: %{token: group.token, value: radius, scope: @scope}
-                          )
-                      )}
-                    />
-                    <div class="flex flex-col items-center justify-center gap-1 py-1" aria-hidden="true">
-                      <div
-                        class={
-                          "h-5 w-7 border-e-2 border-t-2 bg-base-300",
-                          "border-primary": radius_selected?(@custom_tokens, group.token, radius),
-                          "border-divider": !radius_selected?(@custom_tokens, group.token, radius)
-                        }
-                        style={"border-start-end-radius:#{radius || "var(--#{group.token})"}"}
-                      />
-                      <span class="text-xs leading-none">{radius || l("Base")}</span>
-                    </div>
-                  </label>
-                {/for}
-              </div>
-            </div>
-          {/for}
-        </div>
-      </section>
+    <div class="mt-2 divide-hair divide-divider">
+      {#for group <- main_colour_groups()}
+        <Bonfire.UI.Common.CustomThemeGroupLive
+          group={group}
+          editing={@editing}
+          target={@myself}
+          custom_tokens={@custom_tokens}
+          id_prefix={@id_prefix}
+          scope={@scope}
+          base_theme={@dark}
+          theme_style={@theme_style}
+        />
+      {/for}
     </div>
-  </div>
+
+    <details
+      id={"#{@id_prefix}-more"}
+      class="group/more border-t-hair border-divider"
+      phx-hook="Bonfire.UI.Common.Settings.Calm.AdvancedKnobsLive#PersistDetails"
+    >
+      <summary class="focus-ring flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 type-meta font-medium [&::-webkit-details-marker]:hidden">
+        {l("More colours and corners")}
+        <#Icon
+          iconify="ph:caret-right"
+          class="size-4 shrink-0 text-muted transition-transform duration-150 ease-out group-open/more:rotate-90 motion-reduce:transition-none"
+        />
+      </summary>
+      <div class="divide-hair divide-divider border-t-hair border-divider">
+        {#for group <- more_colour_groups()}
+          <Bonfire.UI.Common.CustomThemeGroupLive
+            group={group}
+            editing={@editing}
+            target={@myself}
+            custom_tokens={@custom_tokens}
+            id_prefix={@id_prefix}
+            scope={@scope}
+            base_theme={@dark}
+            theme_style={@theme_style}
+          />
+        {/for}
+        {#for group <- radius_groups()}
+          <div class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div id={"#{@id_prefix}-#{group.token}-group"} class="min-w-0">
+              <div class="type-meta font-medium">{group.label}</div>
+              <div class="type-caption text-muted">{group.description}</div>
+            </div>
+            <div
+              class="flex shrink-0 gap-0.5 rounded-field bg-fill p-0.5 sm:w-60"
+              role="radiogroup"
+              aria-labelledby={"#{@id_prefix}-#{group.token}-group"}
+            >
+              {#for radius <- [nil, "0rem", "0.5rem", "1rem", "2rem"]}
+                <label
+                  class="grid min-h-11 flex-1 cursor-pointer place-items-center rounded-field text-muted transition-colors duration-150 hover:bg-fill has-checked:bg-base-100 has-checked:text-base-content has-checked:ring-1 has-checked:ring-divider has-focus-visible:outline-2 has-focus-visible:outline-base-content motion-reduce:transition-none"
+                  title={radius || l("Inherited")}
+                >
+                  <input
+                    id={"#{@id_prefix}-#{group.token}-#{String.replace(radius || "inherited", ".", "_")}"}
+                    type="radio"
+                    class="sr-only"
+                    name={"#{@id_prefix}-#{group.token}"}
+                    value={radius || "inherited"}
+                    aria-label={radius || l("Inherited")}
+                    checked={radius_selected?(@custom_tokens, group.token, radius)}
+                    phx-click={if(is_nil(radius),
+                      do:
+                        JS.push("Bonfire.Common.Settings:reset_custom_theme_token",
+                          value: %{token: group.token, scope: @scope}
+                        ),
+                      else:
+                        JS.push("Bonfire.Common.Settings:put_custom_theme_token",
+                          value: %{token: group.token, value: radius, scope: @scope}
+                        )
+                    )}
+                  />
+                  {#if radius}
+                    <span
+                      class="size-4 border-e-2 border-t-2 border-current"
+                      style={"border-start-end-radius: calc(#{radius} / 2)"}
+                      aria-hidden="true"
+                    />
+                  {#else}
+                    <span class="type-caption" aria-hidden="true">{l("Auto")}</span>
+                  {/if}
+                </label>
+              {/for}
+            </div>
+          </div>
+        {/for}
+      </div>
+    </details>
+  </section>
 </div>

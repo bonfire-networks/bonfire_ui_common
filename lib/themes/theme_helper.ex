@@ -497,6 +497,13 @@ defmodule Bonfire.UI.Common.ThemeHelper do
         context
       )
 
+    %{light: light, dark: dark} = theme_names(context)
+
+    resolve_theme_config(preferred, light, dark)
+  end
+
+  @doc "The light and dark theme names a scope uses, each one that exists: what the page falls back to, and what the theme picker draws."
+  def theme_names(context) do
     themes_light = Settings.get([:ui, :themes_light], ["light"], context) |> List.wrap()
     themes_dark = Settings.get([:ui, :themes_dark], ["dark"], context) |> List.wrap()
     # a name is kept if either mode lists it (eg. a flavour using its one light theme as dark too)
@@ -510,7 +517,7 @@ defmodule Bonfire.UI.Common.ThemeHelper do
       Settings.get([:ui, :theme, :instance_theme], "dark", context)
       |> known_theme_or_default(known, themes_dark, "dark")
 
-    resolve_theme_config(preferred, light, dark)
+    %{light: light, dark: dark}
   end
 
   # A stale name (eg. a theme that is no longer compiled) matches no CSS, so the page would render unstyled: use the first theme listed for that mode instead.
@@ -557,14 +564,15 @@ defmodule Bonfire.UI.Common.ThemeHelper do
     end
   end
 
-  defp normalize_preference(preferred) when preferred in [:light, :dark, :custom, :system],
+  @doc "A stored theme mode as an atom (settings can hold it as a string)."
+  def normalize_preference(preferred) when preferred in [:light, :dark, :custom, :system],
     do: preferred
 
-  defp normalize_preference("light"), do: :light
-  defp normalize_preference("dark"), do: :dark
-  defp normalize_preference("custom"), do: :custom
-  defp normalize_preference("system"), do: :system
-  defp normalize_preference(preferred), do: preferred
+  def normalize_preference("light"), do: :light
+  def normalize_preference("dark"), do: :dark
+  def normalize_preference("custom"), do: :custom
+  def normalize_preference("system"), do: :system
+  def normalize_preference(preferred), do: preferred
 
   defp normalize_theme_name(theme, fallback) when is_binary(theme) do
     if theme == "" do

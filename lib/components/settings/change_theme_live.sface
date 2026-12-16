@@ -1,69 +1,25 @@
-<div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div id={@id} class="mt-5" role="group" aria-labelledby={"#{@id}-label"}>
+  <div id={"#{@id}-label"} class="mb-2 type-caption text-muted">{@label}</div>
+  <div class="flex flex-wrap gap-2">
     {#for t <- @themes}
-      <div class={
-        "bg-base-100",
-        "ring-2 ring-primary": to_string(t) == to_string(@theme)
-      }>
-        <div data-theme={t} class="w-full rounded-box font-sans text-base-content">
-          <div class="grid grid-cols-5 grid-rows-3">
-            <div class="flex flex-col col-span-5 col-start-1 row-span-3 row-start-1 gap-1 p-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-bold">{t}</div>
-                <span :if={to_string(t) == to_string(@theme)} class="badge badge-primary badge-sm">{l("Selected")}</span>
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <div class="flex items-center justify-center w-5 rounded bg-primary aspect-square lg:w-6">
-                  <div class="text-sm font-bold text-primary-content">A</div>
-                </div>
-                <div class="flex items-center justify-center w-5 rounded bg-secondary aspect-square lg:w-6">
-                  <div class="text-sm font-bold text-secondary-content">A</div>
-                </div>
-                <div class="flex items-center justify-center w-5 rounded bg-accent aspect-square lg:w-6">
-                  <div class="text-sm font-bold text-accent-content">A</div>
-                </div>
-                <div class="flex items-center justify-center w-5 rounded bg-neutral aspect-square lg:w-6">
-                  <div class="text-sm font-bold text-neutral-content">A</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="flex p-2 gap-2 items-center">
-            <div class="flex-1 min-w-0">
-              <Bonfire.UI.Common.OpenModalLive
-                id={"preview_theme_#{@key}_#{t}"}
-                title_text={l("Previewing theme:") <> " #{t}"}
-                no_actions
-              >
-                <div class="mt-3 rounded-box">
-                  <Bonfire.UI.Common.ThemePreviewLive theme={t} />
-                </div>
-
-                <:open_btn>
-                  <div class="w-full btn btn-sm">{l("Preview")}</div>
-                </:open_btn>
-              </Bonfire.UI.Common.OpenModalLive>
-            </div>
-            <button
-              type="button"
-              class={
-                "flex-1 min-w-0 btn btn-sm",
-                "btn-primary": to_string(t) == to_string(@theme),
-                "btn-primary btn-soft": to_string(t) != to_string(@theme)
-              }
-              phx-click={JS.push("Bonfire.Common.Settings:put_theme",
-                value: %{keys: "ui:theme:#{@key}", values: t, scope: @scope}
-              )}
-            >
-              {if to_string(t) == to_string(@theme),
-                do: l("Selected"),
-                else: @action_label || l("Choose theme")}
-            </button>
-          </div>
-        </div>
-      </div>
-    {#else}
-      {l("No known themes")}
+      <button
+        id={"#{@id}-#{t}"}
+        type="button"
+        aria-pressed={to_string(to_string(t) == to_string(@theme))}
+        phx-click={JS.push("Bonfire.Common.Settings:put_theme",
+          value: %{keys: "ui:theme:#{@key}", values: t, scope: @scope}
+        )}
+        class="focus-ring flex min-h-11 cursor-pointer items-center gap-2 rounded-field ps-2 pe-3.5 type-meta ring-1 ring-inset ring-divider transition-colors duration-150 hover:bg-fill aria-pressed:font-medium aria-pressed:ring-2 aria-pressed:ring-base-content motion-reduce:transition-none"
+      >
+        <span
+          data-theme={t}
+          aria-hidden="true"
+          class="flex items-center gap-1.5 rounded bg-base-100 px-2 py-1 font-medium text-base-content ring-1 ring-inset ring-divider"
+        >
+          <span class="size-2 rounded-full bg-primary" />Aa
+        </span>
+        {t |> to_string() |> String.capitalize()}
+      </button>
     {/for}
   </div>
 </div>

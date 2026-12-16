@@ -1,0 +1,28 @@
+<span
+  class={"relative block aspect-4/3 overflow-hidden ring-1 ring-divider", @class}
+  aria-hidden="true"
+>
+  {#for {theme, style, cut} <- layers(@mode, @light, @dark, @custom_style)}
+    <svg
+      data-theme={theme}
+      style={style}
+      data-custom-preview={@live_preview}
+      viewBox="0 0 40 30"
+      class={"absolute inset-0 size-full bg-base-100", cut}
+    >
+      <rect class="fill-primary" x="2" y="2" width="8" height="2.5" rx="1.25" />
+      {#for y <- [7.5, 10, 12.5]}
+        <rect class="fill-base-content/20" x="2" y={y} width="6.5" height="1" rx="0.5" />
+      {/for}
+      <rect class="fill-divider" x="12" width="0.3" height="30" />
+      {#for y <- [3, 14]}
+        <g transform={"translate(15 #{y})"}>
+          <circle class="fill-base-content/20" cx="1.75" cy="1.75" r="1.75" />
+          <rect class="fill-base-content" x="5" width="8" height="1.2" rx="0.6" />
+          <rect class="fill-base-content/20" x="5" y="2.5" width="17" height="1.2" rx="0.6" />
+          <rect class="fill-base-content/20" x="5" y="5" width="13" height="1.2" rx="0.6" />
+        </g>
+      {/for}
+    </svg>
+  {/for}
+</span>

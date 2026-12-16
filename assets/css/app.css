@@ -320,6 +320,14 @@ body {
   display: none;
 }
 
+/* the composer stays mounted, so an open draft and the keyboard shortcut keep working */
+[data-id="nav_sidebar"][data-sidebar-minimal] #main_smart_input_button,
+[data-id="nav_sidebar"][data-sidebar-minimal]
+  [data-role="persistent_skeleton"]
+  .skeleton {
+  display: none;
+}
+
 .max-h-liveselect {
   max-height: 150px !important;
 }

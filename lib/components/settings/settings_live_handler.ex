@@ -28,7 +28,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
   ## "put_custom_theme_token"
 
-  Saves one allow-listed custom-theme token, applies the updated theme immediately, and optionally closes the shared colour-picker modal.
+  Saves one allow-listed custom-theme token, and applies the updated theme immediately.
 
   ## "reset_custom_theme_token"
 
@@ -169,8 +169,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
              scope: params["scope"],
              socket: socket
            ) do
-      maybe_close_theme_modal(params)
-
       {:noreply,
        socket
        |> maybe_assign_context(settings)
@@ -195,8 +193,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     with true <- Enum.any?(DaisyTheme.keys(), &(&1.name == token)),
          {:ok, socket} <-
            delete_custom_theme_token_variants(socket, theme_key, token, params["scope"]) do
-      maybe_close_theme_modal(params)
-
       {:noreply,
        socket
        |> Bonfire.UI.Common.ThemeHelper.push_current_theme()
@@ -594,11 +590,6 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   rescue
     ArgumentError -> nil
   end
-
-  defp maybe_close_theme_modal(%{"close_modal" => close?}) when close? in [true, "true"],
-    do: Bonfire.UI.Common.OpenModalLive.close()
-
-  defp maybe_close_theme_modal(_params), do: :ok
 
   defp extension_toggle(extension, disabled?, attrs, socket) do
     scope =

@@ -1,47 +1,20 @@
 defmodule Bonfire.UI.Common.CustomThemeColourLive do
+  @moduledoc "The picker of one custom theme colour. A colour being chosen shows in the editor's previews only; the page takes it when it is saved."
   use Bonfire.UI.Common.Web, :stateless_component
 
-  prop color, :string
-  prop custom_tokens, :map, default: %{}
-  prop id_prefix, :string
+  prop color, :string, required: true
+  @doc "What the colour is for, as the field's label"
+  prop name, :string, required: true
+  prop saved_color, :any, default: nil
+  prop id_prefix, :string, required: true
   prop scope, :any, default: nil
-  prop base_theme, :string
-  prop theme_style, :string, default: ""
+  prop base_theme, :string, required: true
+  @doc "The component that opens and closes the picker, ie. handles `edit_colour`"
+  prop target, :any, default: nil
 
-  def render(assigns) do
-    color_key = "color-#{assigns.color}"
-    saved_color = Map.get(assigns.custom_tokens, color_key)
-
-    assigns
-    |> assign(
-      color_key: color_key,
-      saved_color: saved_color,
-      preview_style: preview_style(assigns.color),
-      preview_label: preview_label(assigns.color)
-    )
-    |> render_sface()
-  end
-
-  defp preview_style(color) do
-    cond do
-      color == "base-content" ->
-        "background-color: var(--color-base-100); color: var(--color-base-content);"
-
-      String.ends_with?(color, "-content") ->
-        base_color = String.replace_suffix(color, "-content", "")
-
-        "background-color: var(--color-#{base_color}); color: var(--color-#{color});"
-
-      true ->
-        "background-color: var(--color-#{color}); color: var(--color-base-content);"
-    end
-  end
-
-  defp preview_label(color) do
-    cond do
-      String.ends_with?(color, "-content") -> "A"
-      String.starts_with?(color, "base-") -> String.replace_prefix(color, "base-", "")
-      true -> nil
-    end
+  defp close(js \\ %JS{}, assigns) do
+    js
+    |> JS.push("edit_colour", target: assigns.target, value: %{colour: nil})
+    |> JS.focus(to: "##{assigns.id_prefix}-swatch-#{assigns.color}")
   end
 end
