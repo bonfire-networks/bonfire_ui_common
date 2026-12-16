@@ -11,6 +11,10 @@ defmodule Bonfire.UI.Common.MaskedSecretInputLive do
   prop name, :string, required: true
   prop id, :string, default: nil
   prop label, :string, default: nil
+
+  @doc "Show the label; off where the row around the field names it already, and the label then only reaches screen readers."
+  prop show_label, :boolean, default: true
+
   prop description, :string, default: nil
   prop placeholder, :string, default: nil
   prop required, :boolean, default: false

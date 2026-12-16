@@ -1,0 +1,12 @@
+{!-- the first group of a page sits 16px under the header: its own, or its `page-panel`'s --}
+<section
+  id={@id}
+  aria-labelledby={if @title, do: "#{@id}-heading"}
+  class={"first:pt-4 [.page-panel_&]:first:pt-0", "pt-6": @title, "pt-4": !@title}
+>
+  <h2 :if={@title} id={"#{@id}-heading"} class="px-4 pb-1 text-base font-bold text-base-content">{@title}</h2>
+  <p :if={@description} class="px-4 pb-2 text-sm text-muted max-w-prose">{@description}</p>
+  <div class={"mx-4 settings-group", "mt-1": @title}>
+    <#slot />
+  </div>
+</section>

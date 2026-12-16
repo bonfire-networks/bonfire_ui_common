@@ -13,6 +13,7 @@
         <input
           id={@id}
           type="number"
+          aria-label={if is_nil(@id), do: @name}
           name={@input}
           value={to_string(@current_value)}
           placeholder={@inherited_value}

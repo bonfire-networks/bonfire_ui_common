@@ -33,6 +33,9 @@ defmodule Bonfire.UI.Common.SettingsRadiosLive do
   prop theme_names, :map, default: %{light: "light", dark: "dark"}
 
   prop current_value, :any, default: :load_from_settings
+
+  @doc "The option (as text) that carries a declared `badge:`: its radio gets `data-badge`, which a surrounding `group/badge` reads with CSS to show the badge while it is checked (`:list` variant only)"
+  prop badge_on, :string, default: nil
   prop input, :string, default: nil
 
   data dom_id, :string, default: nil

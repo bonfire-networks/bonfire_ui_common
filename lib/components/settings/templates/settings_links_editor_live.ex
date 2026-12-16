@@ -13,6 +13,8 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
   prop keys, :any, required: true
   prop scope, :any, default: :instance
   prop name, :string, default: nil
+  @doc "Off when the name already shows around the field (a drill-in row's summary): kept for screen readers, hidden from view."
+  prop show_name, :boolean, default: true
   prop description, :string, default: nil
 
   @doc "The most links that can be added and saved."
@@ -74,11 +76,13 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLive do
            scope: socket.assigns.scope,
            socket: socket
          ) do
-      {:ok, _} ->
+      {:ok, settings} ->
         send(self(), {:assign, unpublished: true})
 
         {:noreply,
          socket
+         # the folded row around the links shows how many, and renders with the page
+         |> maybe_send_context(settings)
          |> assign(links: links)
          |> Phoenix.LiveView.push_event("site_studio:reload", %{})
          |> assign_flash(:info, l("Links saved"))}

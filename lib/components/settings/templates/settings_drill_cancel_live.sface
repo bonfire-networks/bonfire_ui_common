@@ -1,0 +1,5 @@
+<button
+  type="reset"
+  class="btn btn-sm btn-ghost"
+  phx-click={JS.remove_attribute("open", to: "##{@drill}")}
+>{l("Cancel")}</button>

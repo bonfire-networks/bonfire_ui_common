@@ -18,6 +18,9 @@ defmodule Bonfire.UI.Common.SettingsToggleLive do
   prop input, :string, default: nil
   prop show_label, :boolean, default: false
 
+  @doc "For a declared `badge:`: `:checked` or `:unchecked`, the switch state the label shows in, read by CSS from the switch itself so it follows a flip with no trip to the server; `nil` shows the label as `show_label` says"
+  prop label_follows, :atom, default: nil
+
   @doc "Show the switch in its state but disabled, sending nothing, for a viewer who may see the setting but not change it."
   prop read_only, :boolean, default: false
 

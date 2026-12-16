@@ -1,4 +1,4 @@
-<div>
+<div class="group/toggle">
   <input :if={!@read_only} name="scope" value={@scope} type="hidden">
   <input :if={!@read_only} name={@input} value={to_string(@disabled_value)} type="hidden">
 
@@ -17,8 +17,12 @@
           <#Icon iconify="ph:info" class="size-4" aria-hidden="true" />
         </span>
         <div
-          :if={@show_label}
-          class="badge !border !border-warning/30 badge-outline badge-warning badge-sm"
+          :if={@show_label or @label_follows}
+          class={
+            "badge !border !border-warning/30 badge-outline badge-warning badge-sm",
+            "hidden group-has-[input[type=checkbox]:checked]/toggle:inline-flex": @label_follows == :checked,
+            "group-has-[input[type=checkbox]:checked]/toggle:hidden": @label_follows == :unchecked
+          }
         >{@label}</div>
       </div>
       <span :if={@description && @description_tooltip} id={"#{@id}-description"} class="sr-only">{@description}</span>

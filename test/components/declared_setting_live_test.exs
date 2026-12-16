@@ -1,5 +1,5 @@
 defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
-  @moduledoc "Every row a declaration generates carries the anchor a settings search result links to (`#` + `DeclaredSettingLive.dom_id/1`, `Bonfire.UI.Me.SettingsSearchLive`), and a control named for screen readers. See `team-docs/plans/settings-bug-batch-2.md` (A7)."
+  @moduledoc "Every row a declaration generates carries the anchor a settings search result links to (`#` + `DeclaredSettingLive.dom_id/1`, `Bonfire.UI.Me.SettingsSearchLive`), and a control named for screen readers."
   use Bonfire.UI.Common.ConnCase, async: true
   use Surface.LiveViewTest
 
@@ -9,7 +9,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
 
   @keys [:bonfire_ui_common, :test_batch_2, :row]
 
-  doctest Bonfire.UI.Common.DeclaredSettingLive, only: [upload: 1, row_widget: 1], import: true
+  doctest Bonfire.UI.Common.DeclaredSettingLive, only: [upload: 1, row_widget: 1, summary: 2], import: true
 
   defp render_row(declaration, props \\ []) do
     assigns = %{keys: @keys, declaration: declaration, props: Map.new(props)}

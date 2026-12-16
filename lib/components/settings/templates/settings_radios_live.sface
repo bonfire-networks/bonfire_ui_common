@@ -10,6 +10,7 @@
             name={@input}
             value={to_string(key)}
             checked={if @current_value == key or to_string(@current_value) == to_string(key), do: "checked"}
+            data-badge={@badge_on == to_string(key)}
             class="radio radio-sm"
           />
           <span class="text-sm text-base-content">

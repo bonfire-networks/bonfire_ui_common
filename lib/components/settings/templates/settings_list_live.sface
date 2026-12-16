@@ -1,6 +1,6 @@
 <div id={@id} class="form-control">
   <fieldset :if={@name || @description} class="fieldset">
-    <legend :if={@name} class="text-sm font-medium text-base-content">{@name}</legend>
+    <legend :if={@name} class={"text-sm font-medium text-base-content", "sr-only": not @show_name}>{@name}</legend>
     <p :if={@description} class="text-muted text-sm text-pretty">{@description}</p>
   </fieldset>
 

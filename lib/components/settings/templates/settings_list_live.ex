@@ -18,6 +18,8 @@ defmodule Bonfire.UI.Common.SettingsListLive do
   prop keys, :any, required: true
   prop scope, :any, default: :instance
   prop name, :string, default: nil
+  @doc "Off when the name already shows around the field (a drill-in row's summary): kept for screen readers, hidden from view."
+  prop show_name, :boolean, default: true
   prop description, :string, default: nil
   prop placeholder, :string, default: nil
   prop normalize, :any, default: nil
@@ -81,8 +83,15 @@ defmodule Bonfire.UI.Common.SettingsListLive do
     %{keys: keys, scope: scope} = socket.assigns
 
     case save_items(keys, items, scope, socket) do
-      {:ok, _} -> {:noreply, assign(socket, items: read_items(keys, scope, socket))}
-      error -> error
+      {:ok, settings} ->
+        {:noreply,
+         socket
+         # the folded row around the list shows its value, and renders with the page
+         |> maybe_send_context(settings)
+         |> assign(items: read_items(keys, scope, socket))}
+
+      error ->
+        error
     end
   end
 end

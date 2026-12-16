@@ -22,7 +22,7 @@
         id={@id}
         class={
           "select select-bordered",
-          "select-sm max-w-xs": !@stacked,
+          "select-sm max-w-xs lg:w-auto lg:max-w-1/2 lg:shrink-0": !@stacked,
           "w-full max-w-none min-h-11 text-base rounded-box": @stacked
         }
         name={@input}

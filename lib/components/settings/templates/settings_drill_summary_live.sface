@@ -1,0 +1,9 @@
+<summary class="flex min-h-11 cursor-pointer list-none items-center gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-fill motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
+  {!-- the value gives way first, down to a few letters, then the name wraps --}
+  <span class={"min-w-0 type-meta font-medium", "text-error": @danger}>{@name}</span>
+  <span class="ml-auto min-w-16 shrink-[999] truncate text-right type-meta text-muted">{@value}</span>
+  <#Icon
+    iconify="ph:caret-right"
+    class="size-4 shrink-0 text-muted transition-transform duration-150 ease-out group-open/drill:rotate-90 motion-reduce:transition-none"
+  />
+</summary>
