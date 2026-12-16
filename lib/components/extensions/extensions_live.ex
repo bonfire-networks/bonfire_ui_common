@@ -17,6 +17,7 @@ defmodule Bonfire.UI.Common.ExtensionsLive do
     scopes: [:instance],
     order: 9
   )
+
   # import Bonfire.Common.Extensions
 
   prop scope, :any, default: nil

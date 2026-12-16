@@ -16,8 +16,17 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   )
 
   # Identity's groups: child categories, so each shows as a headed section of the page; the sign-in group is declared with its keys, in `Bonfire.UI.Me.AuthLayoutLive`
-  Settings.declare_settings_category(:identity_name, name: l("Name & welcome"), parent: :identity, order: 1)
-  Settings.declare_settings_category(:identity_images, name: l("Images"), parent: :identity, order: 2)
+  Settings.declare_settings_category(:identity_name,
+    name: l("Name & welcome"),
+    parent: :identity,
+    order: 1
+  )
+
+  Settings.declare_settings_category(:identity_images,
+    name: l("Images"),
+    parent: :identity,
+    order: 2
+  )
 
   Settings.declare_settings_category(:identity_visitors,
     name: l("Visitors' pages"),
@@ -26,7 +35,11 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     order: 3
   )
 
-  Settings.declare_settings_category(:identity_announcement, name: l("Announcement"), parent: :identity, order: 4)
+  Settings.declare_settings_category(:identity_announcement,
+    name: l("Announcement"),
+    parent: :identity,
+    order: 4
+  )
 
   @doc "The page shown, for the nav state and to leave out its own masthead action."
   prop page, :atom, default: :home

@@ -25,8 +25,7 @@ defmodule Bonfire.UI.Common.PageHeaderLive do
 
   # beside the settings' scope switch a long title gets a second line on a phone; elsewhere the header keeps to one
   defp settings_page?(context),
-    do:
-      context[:current_view] in [Bonfire.UI.Me.SettingsLive, Bonfire.UI.Me.InstanceSettingsLive]
+    do: context[:current_view] in [Bonfire.UI.Me.SettingsLive, Bonfire.UI.Me.InstanceSettingsLive]
 
   slot default
   slot breadcrumbs

@@ -22,6 +22,7 @@ defmodule Bonfire.UI.Common.ConfigSettingsRegistryLive do
     order: 7,
     if: {Bonfire.UI.Me.SettingsNavConditions, :experimental?}
   )
+
   alias Bonfire.Common.ConfigSettingsRegistry
   alias Bonfire.UI.Common.ConfigSettingsListLive
 

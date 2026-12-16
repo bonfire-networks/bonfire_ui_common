@@ -89,7 +89,10 @@
         {/if}
       </div>
     {#match :links}
-      <div class={@pad, "relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <div
+        class={@pad, "relative", highlighted: @highlight == dom_id(@keys)}
+        data-scope={dom_id(@keys)}
+      >
         <span :if={not @drill and @highlight == dom_id(@keys)} id="highlighted" />
         <StatefulComponent
           module={maybe_component(Bonfire.UI.Common.SettingsLinksEditorLive, @__context__)}
@@ -130,7 +133,10 @@
       </form>
     {#match :component}
       {!-- the component brings its own forms and saves, so it renders outside the row's form --}
-      <div class={@pad, "relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <div
+        class={@pad, "relative", highlighted: @highlight == dom_id(@keys)}
+        data-scope={dom_id(@keys)}
+      >
         <span :if={not @drill and @highlight == dom_id(@keys)} id="highlighted" />
         {#if Bonfire.UI.Common.stateful_component?(@declaration[:component])}
           <StatefulComponent
@@ -146,7 +152,10 @@
         {/if}
       </div>
     {#match :ordered_subset}
-      <div class={@pad, "relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <div
+        class={@pad, "relative", highlighted: @highlight == dom_id(@keys)}
+        data-scope={dom_id(@keys)}
+      >
         <span :if={not @drill and @highlight == dom_id(@keys)} id="highlighted" />
         <Bonfire.UI.Common.SettingsListsLive
           id={dom_id(@keys)}
@@ -166,7 +175,10 @@
         />
       </div>
     {#match :list}
-      <div class={@pad, "relative", highlighted: @highlight == dom_id(@keys)} data-scope={dom_id(@keys)}>
+      <div
+        class={@pad, "relative", highlighted: @highlight == dom_id(@keys)}
+        data-scope={dom_id(@keys)}
+      >
         <span :if={not @drill and @highlight == dom_id(@keys)} id="highlighted" />
         <Bonfire.UI.Common.SettingsListLive
           id={dom_id(@keys)}

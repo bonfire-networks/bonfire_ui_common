@@ -63,8 +63,8 @@ defmodule Bonfire.UI.Common.LiveSelectIntegrationLive do
       |> assign(
         :ls_dropdown_class,
         if(filter_variant? or inline_variant?,
+          # floats over the rows below rather than pushing them down (daisyUI's `dropdown` styles, which would, are excluded in app.css)
           do:
-            # floats over the rows below rather than pushing them down (daisyUI's `dropdown` styles, which would, are excluded in app.css)
             if(inline_variant?, do: "absolute inset-x-0 ", else: "") <>
               "z-popover top-full mt-1 max-h-liveselect flex-nowrap overflow-y-auto rounded-box border border-divider !bg-base-100 p-1.5 shadow-xl",
           else:

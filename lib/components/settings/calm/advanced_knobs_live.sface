@@ -1,17 +1,8 @@
 {!-- id + hook: `open` is client-side DOM state that LV patches reset — the hook re-opens after re-renders (e.g. the save-triggered one), so the editor doesn't collapse mid-edit --}
-<details
-  id={@details_role}
-  :hook="PersistDetails"
-  class="group/drill"
-  data-role={@details_role}
->
+<details id={@details_role} :hook="PersistDetails" class="group/drill" data-role={@details_role}>
   <Bonfire.UI.Common.SettingsDrillSummaryLive name={@summary} value={@value} />
 
-  <form
-    class="px-4 pb-4"
-    data-scope={@form_name}
-    phx-change="Bonfire.Common.Settings:set"
-  >
+  <form class="px-4 pb-4" data-scope={@form_name} phx-change="Bonfire.Common.Settings:set">
     <input :if={@scope} name="scope" value={@scope} type="hidden">
     {!-- editing a knob means this is now a custom configuration --}
     <input :if={@preset_field} name={@preset_field} value="custom" type="hidden">

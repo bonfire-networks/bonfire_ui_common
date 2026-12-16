@@ -102,6 +102,7 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
       nil
   """
   def summary(_row, value) when value in [nil, "", []], do: nil
+
   def summary(:links, links) when is_list(links),
     do: lp("%{count} link", "%{count} links", length(links), count: length(links))
 

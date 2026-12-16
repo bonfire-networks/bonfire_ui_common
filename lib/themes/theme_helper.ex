@@ -8,17 +8,72 @@ defmodule Bonfire.UI.Common.ThemeHelper do
 
   # the nav sections, one list for both sidebars, each shown at a scope only when it holds a page there; ordered by task, slugs apart from the hand-written tabs'
   Settings.declare_settings_category(:you, name: l("You"), order: 1, icon: "ph:user-duotone")
-  Settings.declare_settings_category(:look, name: l("Look"), order: 2, icon: "ph:paint-brush-duotone")
-  Settings.declare_settings_category(:content, name: l("Feeds & content"), order: 3, icon: "ph:rss-duotone")
-  Settings.declare_settings_category(:members_section, name: l("Members"), order: 4, icon: "ph:users-duotone")
-  Settings.declare_settings_category(:notifications_section, name: l("Notifications"), order: 5, icon: "ph:bell-duotone")
-  Settings.declare_settings_category(:privacy_safety, name: l("Privacy & safety"), order: 6, icon: "ph:shield-check-duotone")
-  Settings.declare_settings_category(:boundaries_section, name: l("Boundaries"), order: 7, icon: "ph:circles-three-duotone")
-  Settings.declare_settings_category(:features, name: l("Features"), order: 8, icon: "ph:squares-four-duotone")
-  Settings.declare_settings_category(:federation, name: l("Federation"), order: 9, icon: "ph:globe-duotone")
-  Settings.declare_settings_category(:integrations, name: l("Integrations"), order: 10, icon: "ph:plugs-duotone")
-  Settings.declare_settings_category(:your_data, name: l("Your data"), order: 11, icon: "ph:download-duotone")
-  Settings.declare_settings_category(:advanced, name: l("Advanced"), order: 12, icon: "ph:gear-six-duotone")
+
+  Settings.declare_settings_category(:look,
+    name: l("Look"),
+    order: 2,
+    icon: "ph:paint-brush-duotone"
+  )
+
+  Settings.declare_settings_category(:content,
+    name: l("Feeds & content"),
+    order: 3,
+    icon: "ph:rss-duotone"
+  )
+
+  Settings.declare_settings_category(:members_section,
+    name: l("Members"),
+    order: 4,
+    icon: "ph:users-duotone"
+  )
+
+  Settings.declare_settings_category(:notifications_section,
+    name: l("Notifications"),
+    order: 5,
+    icon: "ph:bell-duotone"
+  )
+
+  Settings.declare_settings_category(:privacy_safety,
+    name: l("Privacy & safety"),
+    order: 6,
+    icon: "ph:shield-check-duotone"
+  )
+
+  Settings.declare_settings_category(:boundaries_section,
+    name: l("Boundaries"),
+    order: 7,
+    icon: "ph:circles-three-duotone"
+  )
+
+  Settings.declare_settings_category(:features,
+    name: l("Features"),
+    order: 8,
+    icon: "ph:squares-four-duotone"
+  )
+
+  Settings.declare_settings_category(:federation,
+    name: l("Federation"),
+    order: 9,
+    icon: "ph:globe-duotone"
+  )
+
+  Settings.declare_settings_category(:integrations,
+    name: l("Integrations"),
+    order: 10,
+    icon: "ph:plugs-duotone"
+  )
+
+  Settings.declare_settings_category(:your_data,
+    name: l("Your data"),
+    order: 11,
+    icon: "ph:download-duotone"
+  )
+
+  Settings.declare_settings_category(:advanced,
+    name: l("Advanced"),
+    order: 12,
+    icon: "ph:gear-six-duotone"
+  )
 
   Settings.declare_settings_category(:appearance,
     name: l("Appearance"),
@@ -28,7 +83,11 @@ defmodule Bonfire.UI.Common.ThemeHelper do
   )
 
   # Appearance's groups: child categories, so each shows as a headed section of the page
-  Settings.declare_settings_category(:appearance_look, name: l("Look"), parent: :appearance, order: 1)
+  Settings.declare_settings_category(:appearance_look,
+    name: l("Look"),
+    parent: :appearance,
+    order: 1
+  )
 
   Settings.declare_settings_category(:appearance_language,
     name: l("Language & time"),
@@ -42,7 +101,11 @@ defmodule Bonfire.UI.Common.ThemeHelper do
     order: 3
   )
 
-  Settings.declare_settings_category(:appearance_wording, name: l("Wording"), parent: :appearance, order: 4)
+  Settings.declare_settings_category(:appearance_wording,
+    name: l("Wording"),
+    parent: :appearance,
+    order: 4
+  )
 
   import Bonfire.Common.Utils,
     only: [current_user: 1, current_account: 1, current_account_or_id: 1]

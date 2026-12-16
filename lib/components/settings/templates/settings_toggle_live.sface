@@ -20,7 +20,8 @@
           :if={@show_label or @label_follows}
           class={
             "badge !border !border-warning/30 badge-outline badge-warning badge-sm",
-            "hidden group-has-[input[type=checkbox]:checked]/toggle:inline-flex": @label_follows == :checked,
+            "hidden group-has-[input[type=checkbox]:checked]/toggle:inline-flex":
+              @label_follows == :checked,
             "group-has-[input[type=checkbox]:checked]/toggle:hidden": @label_follows == :unchecked
           }
         >{@label}</div>

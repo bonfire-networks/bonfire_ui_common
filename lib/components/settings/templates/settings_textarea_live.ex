@@ -8,6 +8,7 @@ defmodule Bonfire.UI.Common.SettingsTextareaLive do
   prop hidden, :boolean, default: false
 
   prop name, :string, required: true
+
   @doc "Off when the name already shows around the field (a drill-in row's summary): kept for screen readers, hidden from view."
   prop show_name, :boolean, default: true
   prop description, :string, default: nil

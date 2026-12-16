@@ -9,7 +9,9 @@ defmodule Bonfire.UI.Common.DeclaredSettingLiveTest do
 
   @keys [:bonfire_ui_common, :test_batch_2, :row]
 
-  doctest Bonfire.UI.Common.DeclaredSettingLive, only: [upload: 1, row_widget: 1, summary: 2], import: true
+  doctest Bonfire.UI.Common.DeclaredSettingLive,
+    only: [upload: 1, row_widget: 1, summary: 2],
+    import: true
 
   defp render_row(declaration, props \\ []) do
     assigns = %{keys: @keys, declaration: declaration, props: Map.new(props)}

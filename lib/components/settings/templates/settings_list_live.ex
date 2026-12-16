@@ -18,6 +18,7 @@ defmodule Bonfire.UI.Common.SettingsListLive do
   prop keys, :any, required: true
   prop scope, :any, default: :instance
   prop name, :string, default: nil
+
   @doc "Off when the name already shows around the field (a drill-in row's summary): kept for screen readers, hidden from view."
   prop show_name, :boolean, default: true
   prop description, :string, default: nil

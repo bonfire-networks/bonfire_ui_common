@@ -45,7 +45,11 @@
 {#else}
   <div>
     <div :if={@name || @description} class="flex flex-col gap-0.5 mb-3">
-      <label :if={@name} for={@input_id} class={"text-sm font-medium text-base-content", "sr-only": not @show_name}>{@name}</label>
+      <label
+        :if={@name}
+        for={@input_id}
+        class={"text-sm font-medium text-base-content", "sr-only": not @show_name}
+      >{@name}</label>
       <div :if={@description} class="text-sm text-muted">{@description}</div>
     </div>
 

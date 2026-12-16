@@ -29,6 +29,7 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop context_id, :string, default: nil
   prop reply_to_id, :string, default: nil
   prop showing_within, :atom, default: nil
+
   @doc "`true` for no page header, or `:desktop` to still give members one on phones, where it holds the menu button"
   prop no_header, :any, default: false
   prop no_mobile_header, :boolean, default: false
