@@ -49,6 +49,23 @@ defmodule Bonfire.UI.Common.SettingsLinksEditorLiveTest do
 
   defp names(links), do: Enum.map(links, & &1.name)
 
+  test "the folded row around the links shows how many are saved", %{conn: conn} do
+    {:ok, view, _html} = live(conn, @url)
+    folded = "#{editor()}_drill > summary"
+    refute has_element?(view, folded, "1 link")
+
+    remove_all_rows(view)
+    add_row(view)
+
+    view
+    |> form(@form, %{"links" => %{"0" => %{"name" => "Only", "url" => "https://only.example"}}})
+    |> render_submit()
+
+    # drawn by the page, which the editor tells in a message: `render/1` waits for it
+    render(view)
+    assert has_element?(view, folded, "1 link")
+  end
+
   describe "links stored as a name → address object (the config's shape)" do
     test "adding a link and saving replaces them with the list", %{conn: conn} do
       # cleared first: on top of the seed's list a keyword would be appended, not stored as an object

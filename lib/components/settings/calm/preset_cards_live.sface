@@ -1,64 +1,35 @@
 <form
-  id={@form_id || "#{@form_name}_form"}
-  class={@class}
+  id={"#{@form_name}_form"}
+  class="px-4 py-3"
   data-scope={@form_name}
   name={@form_name}
-  phx-change={@event_name}
-  phx-target={@event_target}
+  phx-change="Bonfire.Common.Settings:set"
 >
   <input :if={@scope} name="scope" value={@scope} type="hidden">
   {!-- picking a preset clears any Level-3 overrides (so it's a pure preset again) --}
   <input :if={@clear_field} name={@clear_field} value="" type="hidden">
 
-  <div :if={@title || @description} class="flex flex-col gap-1 mb-4">
-    <span :if={@title} class="text-sm font-medium text-base-content">{@title}</span>
-    <p :if={@description} class="text-sm text-muted">{@description}</p>
-  </div>
+  <div :if={@title} class="mb-4 text-sm font-medium text-base-content">{@title}</div>
 
   <fieldset>
     <legend :if={@legend} class="sr-only">{@legend}</legend>
     {!-- radios are initialized once; after that, native radio behavior owns selection instantly --}
-    <div id={@options_id} phx-update="ignore" class={@options_class}>
+    <div id={@options_id} phx-update="ignore" class="flex flex-col gap-3">
       {#for card <- @cards}
-        <label class={@card_class}>
+        <label class="flex cursor-pointer items-start gap-3">
           <input
             type="radio"
             name={@field_name}
             value={card.value}
             checked={@current == card.value}
-            class="peer sr-only"
+            class="radio radio-sm"
           />
-          <span class={@icon_wrapper_class}>
-            <Iconify.iconify icon={card.icon} class="size-4" />
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="text-sm text-base-content" data-role={@preset_role}>{card.name}</span>
+            <span :if={description = Map.get(card, :description)} class="text-sm text-muted">{description}</span>
           </span>
-
-          <div class="flex flex-col gap-0.5 min-w-0 flex-1">
-            <span class={@name_class} data-role={@preset_role}>{card.name}</span>
-            <span :if={description = Map.get(card, :description)} class={@description_class}>{description}</span>
-          </div>
-
-          <#Icon
-            iconify="ph:check-circle-fill"
-            class="hidden peer-checked:block size-5 text-primary flex-shrink-0"
-          />
         </label>
       {/for}
     </div>
   </fieldset>
-
-  {!-- type="button" so it can't submit the surrounding phx-change form --}
-  <div :if={@reset_module} class="flex justify-end mt-3">
-    <button
-      type="button"
-      class="btn btn-ghost btn-xs gap-1 text-muted"
-      data-role="calm_reset"
-      phx-click={@reset_event}
-      phx-target={@event_target}
-      phx-value-module={@reset_module}
-      data-confirm={@reset_confirm}
-    >
-      <#Icon iconify="ph:arrow-counter-clockwise" class="size-4" />
-      {@reset_label || l("Reset to defaults")}
-    </button>
-  </div>
 </form>

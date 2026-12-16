@@ -20,6 +20,8 @@ defmodule Bonfire.UI.Common.LiveSelectIntegrationLive do
     # box with a ghost field inside; single mode keeps the input as the pill.
     tags? = assigns[:mode] in [:tags, :quick_tags]
     filter_variant? = tags? and assigns[:variant] == :filter
+    # a bare field for a row of a list (single mode): the row it sits in shows the focus
+    inline_variant? = not tags? and assigns[:variant] == :inline
 
     assigns =
       assigns
@@ -31,6 +33,9 @@ defmodule Bonfire.UI.Common.LiveSelectIntegrationLive do
 
           tags? ->
             "w-full flex flex-col gap-1.5 rounded-box border border-divider bg-fill px-3 py-2 transition-colors focus-within:border-primary"
+
+          inline_variant? ->
+            "relative w-full flex flex-col"
 
           true ->
             "w-full flex flex-col"
@@ -46,17 +51,22 @@ defmodule Bonfire.UI.Common.LiveSelectIntegrationLive do
           tags? ->
             "w-full bg-transparent border-0 shadow-none outline-none focus:outline-none focus:ring-0 px-1 py-1 text-sm h-auto"
 
+          inline_variant? ->
+            "w-full min-h-11 bg-transparent border-0 shadow-none outline-none focus:outline-none focus:ring-0 px-0 text-base placeholder:text-muted"
+
           true ->
             "input input-sm border-hair border-divider bg-base-100 flex items-center gap-2 w-full text-base"
         end
       )
-      # "" avoids the default `input-primary` orange border on the ghost tags field
-      |> assign(:ls_text_input_selected_class, if(tags?, do: "", else: nil))
+      # "" avoids the default `input-primary` orange border on the ghost fields
+      |> assign(:ls_text_input_selected_class, if(tags? or inline_variant?, do: "", else: nil))
       |> assign(
         :ls_dropdown_class,
-        if(filter_variant?,
+        if(filter_variant? or inline_variant?,
           do:
-            "z-popover top-full mt-1 max-h-liveselect flex-nowrap overflow-y-auto rounded-box border border-divider !bg-base-100 p-1.5 shadow-xl",
+            # floats over the rows below rather than pushing them down (daisyUI's `dropdown` styles, which would, are excluded in app.css)
+            if(inline_variant?, do: "absolute inset-x-0 ", else: "") <>
+              "z-popover top-full mt-1 max-h-liveselect flex-nowrap overflow-y-auto rounded-box border border-divider !bg-base-100 p-1.5 shadow-xl",
           else:
             "z-50 max-h-liveselect flex-nowrap border border-divider !bg-base-100 overflow-y-auto " <>
               if(tags?, do: "top-full mt-1", else: "top-12")

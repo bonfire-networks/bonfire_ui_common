@@ -25,6 +25,21 @@ defmodule Bonfire.UI.Common do
     end
   end
 
+  # a row of the Safety page, declared beside its reader
+  Bonfire.Common.Settings.declare_key([:ui, :show_activity_counts],
+    category: :safety_wellbeing,
+    order: 6,
+    name: l("Show metrics (likes, boosts, followers, posts)"),
+    description:
+      l(
+        "Display reaction counts, follower counts, and post counts on profiles and activities (may not be accurate for federated content)"
+      ),
+    scopes: [:user, :instance],
+    type: :boolean,
+    default: false,
+    badge: [value: true, label: l("Vanity Metrics")]
+  )
+
   @doc """
   Whether to display activity counts (likes/boosts/replies) in the UI.
 
@@ -1174,6 +1189,14 @@ defmodule Bonfire.UI.Common do
     debug(ret, "cannot assign updated data with settings")
     socket
   end
+
+  @doc "As `maybe_assign_context/2`, for a stateful component whose saved setting is also drawn by the page around it: `assign_global/2` only reaches the component's own context, as `live_handler_via_module` isn't set on the socket its handler gets. Setting it there makes every component's `assign_global/2` redraw the page, which then passes components their old props back (eg. a thread's layout)."
+  def maybe_send_context(socket, %{__context__: assigns}), do: send_self_global(socket, assigns)
+
+  def maybe_send_context(socket, %{id: "3SERSFR0MY0VR10CA11NSTANCE", json: settings}),
+    do: send_self_global(socket, instance_settings: settings)
+
+  def maybe_send_context(socket, _ret), do: socket
 
   defp string_for_cookie(message) when byte_size(message) > 2000,
     do: binary_part(message, 0, 2000)

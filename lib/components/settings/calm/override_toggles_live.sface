@@ -19,7 +19,7 @@
     >
       <span class="flex flex-col min-w-0">
         <span class={@name_class} data-role="calm_override_name">{row.name}</span>
-        <span :if={Map.get(row, :description)} class="text-xs text-muted leading-snug">{Map.get(row, :description)}</span>
+        <span :if={Map.get(row, :description)} class={@description_class}>{Map.get(row, :description)}</span>
       </span>
       <span class="shrink-0">
         {!-- in :form mode an unchecked checkbox submits nothing, so this carries the off state --}
@@ -34,7 +34,7 @@
           name={"#{@field_prefix}[#{row.key}]"}
           value="true"
           checked={row.on}
-          class="toggle toggle-primary toggle-xs"
+          class={@toggle_class}
           data-role={@toggle_role}
           phx-click={if @event_mode == :click, do: @event_name}
           phx-target={if @event_mode == :click, do: @event_target}

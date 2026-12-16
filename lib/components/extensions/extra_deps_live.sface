@@ -1,8 +1,4 @@
 <div class="">
-  <p class="p-4 text-sm mt-2 text-muted">{l(
-      "Bonfire includes many open source libraries, some are maintained by Bonfire contributors and others are provided by third party developers."
-    )}</p>
-
   <div class="">
     <div class="p-4 type-title flex items-center gap-4 border-b border-divider">
       <!-- <#Icon iconify="fluent:paint-brush-20-filled" class="size-6 text-muted" /> -->

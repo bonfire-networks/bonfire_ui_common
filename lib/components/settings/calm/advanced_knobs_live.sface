@@ -2,37 +2,34 @@
 <details
   id={@details_role}
   :hook="PersistDetails"
-  class="border-b border-divider"
+  class="group/drill"
   data-role={@details_role}
 >
-  <summary class="p-4 cursor-pointer text-sm font-medium text-base-content flex items-center gap-2 list-none">
-    <Iconify.iconify icon={@icon} class="size-4 text-muted" />
-    {@summary}
-  </summary>
+  <Bonfire.UI.Common.SettingsDrillSummaryLive name={@summary} value={@value} />
 
   <form
     class="px-4 pb-4"
     data-scope={@form_name}
-    phx-change={@event_name}
-    phx-target={@event_target}
+    phx-change="Bonfire.Common.Settings:set"
   >
     <input :if={@scope} name="scope" value={@scope} type="hidden">
     {!-- editing a knob means this is now a custom configuration --}
     <input :if={@preset_field} name={@preset_field} value="custom" type="hidden">
 
-    <div class="grid sm:grid-cols-2 gap-x-4 gap-y-2">
+    {!-- one per line: two columns cut the names short, and a control with no room beside its name drops below it --}
+    <div class="flex flex-col gap-3">
       {#for row <- @rows}
         <label
-          class="flex items-center justify-between gap-2 text-sm"
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm"
           data-role={@row_role}
           title={Map.get(row, :tooltip)}
         >
           {#if label = Map.get(row, :label)}
-            <span class="text-xs text-base-content truncate cursor-help">{label}</span>
+            <span class="text-xs text-base-content cursor-help">{label}</span>
           {#else}
-            <span class="font-mono text-xs text-muted truncate">{row.name}</span>
+            <span class="font-mono text-xs text-muted break-all">{row.name}</span>
           {/if}
-          <span class="flex items-center gap-1 shrink-0">
+          <span class="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
             <span :if={note = Map.get(row, :note)} class="text-xs text-muted italic">{note}</span>
             {#case Map.get(row, :kind, :number)}
               {#match :read_only}
@@ -96,6 +93,4 @@
       {/for}
     </div>
   </form>
-
-  <#slot />
 </details>

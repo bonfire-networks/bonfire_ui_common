@@ -6,6 +6,11 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
+  alias Bonfire.UI.Common.MaskedSecretInputLive
+
+  # a long value folds into a row showing it, opened in place to edit and save on its own
+  @drill_rows [:input, :textarea, :list, :links, :secret]
+
   # an enum whose labels fit a select stays one; a longer label is cut short there, so the row gets radios (`enum_widget/1`)
   @radios_from_label_length 30
 
@@ -33,15 +38,37 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
         true -> row(row_widget(assigns.declaration), assigns.read_only)
       end
 
+    drill? = row in @drill_rows and not assigns.read_only
+
     assigns
     |> assign(:row, row)
+    |> assign(:drill, drill?)
+    |> assign(:pad, if(drill?, do: "px-4 pb-4 pt-1", else: "px-4 py-3"))
+    # a secret's summary says whether it is set, below: its value is never read for it
+    |> assign(:summary, if(drill? and row != :secret, do: summary(row, value_in_force(assigns))))
     |> assign(:shown_value, if(row == :value, do: value_in_force(assigns)))
+    |> assign(:badge_label, get_in(assigns.declaration, [:badge, :label]))
     |> assign(
       :secret,
       if(row == :secret, do: secret_in_force(assigns.keys, assigns.scope, assigns[:__context__]))
     )
+    |> secret_summary()
     |> render_sface()
   end
+
+  defp secret_summary(%{row: :secret, secret: secret} = assigns) do
+    assign(
+      assigns,
+      :summary,
+      MaskedSecretInputLive.status_text(
+        not is_nil(secret),
+        Bonfire.Common.Secret.source(secret),
+        assigns.scope || :user
+      )
+    )
+  end
+
+  defp secret_summary(assigns), do: assigns
 
   # the links editor and a declaration's own editor have no read-only state, so a viewer who may only look gets the value
   defp row(:links, true), do: :value
@@ -63,6 +90,24 @@ defmodule Bonfire.UI.Common.DeclaredSettingLive do
     |> Bonfire.Common.Settings.LiveHandler.show_inherited_value()
     |> Map.get(:current_value)
   end
+
+  @doc """
+  What a folded drill-in row shows of its value: a text as it is (the row cuts it short), a list's items, a links list's count; `nil` when nothing is set.
+
+      iex> summary(:input, "Internazionale")
+      "Internazionale"
+      iex> summary(:list, ["spoiler", "crypto*"])
+      "spoiler, crypto*"
+      iex> summary(:input, "")
+      nil
+  """
+  def summary(_row, value) when value in [nil, "", []], do: nil
+  def summary(:links, links) when is_list(links),
+    do: lp("%{count} link", "%{count} links", length(links), count: length(links))
+
+  def summary(:list, items) when is_list(items), do: Enum.map_join(items, ", ", &to_string/1)
+  def summary(_row, value) when is_binary(value), do: value
+  def summary(_row, value), do: Bonfire.UI.Common.ConfigSettingsListLive.format_value(value)
 
   @doc "A secret's value for the scope being edited, as a `Bonfire.Common.Secret` that says where it comes from (shown as set or not, never revealed), or `nil` when none is set: the instance's layers at instance scope, else the member's own over them."
   def secret_in_force(keys, scope, _context) when scope in [:instance, "instance"],
