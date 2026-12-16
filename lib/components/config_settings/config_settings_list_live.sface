@@ -1,6 +1,7 @@
-<table class="table table-fixed table-zebra">
+{!-- a key is one long word, which would print over the next columns --}
+<table class="table table-fixed table-zebra [overflow-wrap:anywhere]">
   <thead>
-    <tr>
+    <tr class="whitespace-normal">
       <th class="max-w-[200px]">Name</th>
       <th class="max-w-[200px]">Current value</th>
       <th :if={@scope != :instance and @type != :instance_config} class="max-w-[200px]">Default for instance</th>

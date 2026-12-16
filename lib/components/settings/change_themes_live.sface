@@ -282,7 +282,8 @@
           </span>
         </h3>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+        {!-- one group per line: five choices don't fit a third of the page --}
+        <div class="grid grid-cols-1 gap-3 pt-2">
           {#for group <- @radius_groups}
             <div class="border border-divider p-3 bg-base-100 rounded">
               <div class="mb-2 flex flex-col" id={"#{@id_prefix}-#{group.token}-group"}>

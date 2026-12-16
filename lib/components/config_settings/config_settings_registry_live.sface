@@ -10,10 +10,11 @@
             name="search[term]"
             value={@search_term}
             placeholder={l("Search keys or default values...")}
+            aria-label={l("Search keys or default values")}
             class="input input-bordered w-full"
             phx-debounce="300"
           />
-          <button class="btn btn-square" type="submit">
+          <button class="btn btn-square" type="submit" aria-label={l("Search")}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               class="size-6"

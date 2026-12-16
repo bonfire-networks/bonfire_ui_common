@@ -329,7 +329,7 @@
                       {/for}
                       <li :if={current_user_id(@__context__)} class="border-t border-divider mt-1 pt-1">
                         <a
-                          href="/settings/user/preferences/behaviours"
+                          href="/settings/user/appearance#appearance_language"
                           target="_blank"
                           rel="noopener"
                           class="flex items-center gap-2 text-xs text-muted hover:text-primary"
