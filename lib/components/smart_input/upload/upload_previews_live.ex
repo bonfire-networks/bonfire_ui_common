@@ -1,6 +1,20 @@
 defmodule Bonfire.UI.Common.UploadPreviewsLive do
   use Bonfire.UI.Common.Web, :stateless_component
 
+  # a row of the Safety page; saved, but nothing reads it yet
+  Bonfire.Common.Settings.declare_key([Bonfire.UI.Common.UploadPreviewsLive, :mark_as_sensitive],
+    category: :safety_wellbeing,
+    order: 3,
+    name: l("Mark as sensitive media"),
+    description:
+      l(
+        "Mark all your uploaded media as sensitive by default (you can still mark *as not sensitive* when posting)"
+      ),
+    scopes: [:user, :instance],
+    type: :boolean,
+    default: false
+  )
+
   prop uploads, :any
   prop parent_id, :any, default: nil
   prop event_target, :any, default: nil

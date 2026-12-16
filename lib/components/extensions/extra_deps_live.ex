@@ -1,5 +1,22 @@
 defmodule Bonfire.UI.Common.ExtraDepsLive do
   use Bonfire.UI.Common.Web, :stateless_component
+
+  # its link in the settings nav (a link page, see `Bonfire.Common.Settings.declare_settings_category/2`)
+  Bonfire.Common.Settings.declare_settings_category(:advanced_code,
+    name: l("Libraries & licences"),
+    parent: :advanced,
+    link: "/settings/user/code",
+    scopes: [:user],
+    order: 8
+  )
+
+  Bonfire.Common.Settings.declare_settings_category(:advanced_instance_code,
+    name: l("Libraries & licences"),
+    parent: :advanced,
+    link: "/settings/instance/code",
+    scopes: [:instance],
+    order: 8
+  )
   # import Bonfire.Common.Extensions
 
   prop scope, :any, default: nil

@@ -7,10 +7,13 @@ defmodule Bonfire.UI.Common.VocabularySettingsLive do
 
   # declared here rather than where the presets are read (`Vocabulary.preset_id/2`), as one row for every kind: the key is built per kind at runtime, and bonfire_common can't name this editor
   Bonfire.Common.Settings.declare_key([Bonfire.Common.Vocabulary],
-    category: :appearance,
+    category: :appearance_wording,
+    order: 1,
     name: l("Wording"),
     description: l("How some blocks are worded, from a preset or in your own words."),
     scopes: [:user, :instance],
+    # typed so that typed-in phrases stay texts ("true", "2026"): without a type they would be converted as an undeclared key's are
+    type: :map,
     component: __MODULE__
   )
 

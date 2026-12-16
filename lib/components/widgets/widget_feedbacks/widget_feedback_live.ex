@@ -14,7 +14,8 @@ defmodule Bonfire.UI.Common.WidgetFeedbackLive do
   Bonfire.Common.Settings.declare_settings_category(:feedback,
     name: l("Feedback"),
     description: l("The widget that asks people what they want of the place."),
-    parent: :identity
+    parent: :identity,
+    order: 6
   )
 
   def title, do: text_setting(:title) || l("Feedback")

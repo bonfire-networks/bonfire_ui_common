@@ -1,6 +1,18 @@
 defmodule Bonfire.UI.Common.BadgeCounterLive do
   use Bonfire.UI.Common.Web, :stateful_component
 
+  # a row of the Safety page; read in `badge_counter_live.sface`
+  Bonfire.Common.Settings.declare_key([Bonfire.UI.Common.BadgeCounterLive, :highlight],
+    category: :safety_wellbeing,
+    order: 5,
+    name: l("Highlight notifications indicator"),
+    description: l("Use the primary color to highlight the notifications indicator"),
+    scopes: [:user, :instance],
+    type: :boolean,
+    default: false,
+    badge: [value: true, label: l("Dark Pattern")]
+  )
+
   # NOTE: you should put the "indicator" class on the parent element
 
   prop counter_class, :css_class, default: ""

@@ -16,7 +16,8 @@ defmodule Bonfire.UI.Common.FontHelper do
   def font_for(context) do
     Settings.declare_and_get(
       [
-        category: :appearance,
+        category: :appearance_look,
+        order: 4,
         name: l("Typeface"),
         scopes: [:user, :instance],
         type: {:enum_from, [:ui, :font_families]}

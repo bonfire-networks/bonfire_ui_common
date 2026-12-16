@@ -37,7 +37,8 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
   def welcome do
     case Config.declare_and_get(
            [
-             category: :identity,
+             category: :identity_name,
+             order: 5,
              name: l("Welcome text"),
              description: l("What visitors read about the instance on the guest Home and About."),
              scopes: [:instance],
@@ -58,7 +59,8 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
     do:
       Config.declare_and_get(
         [
-          category: :identity,
+          category: :identity_name,
+          order: 4,
           name: l("Welcome title"),
           description: l("The heading above the welcome text."),
           scopes: [:instance],

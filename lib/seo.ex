@@ -85,7 +85,8 @@ defmodule Bonfire.UI.Common.SEO do
   def instance_description do
     Config.declare_and_get(
       [
-        category: :identity,
+        category: :identity_name,
+        order: 3,
         name: l("Description"),
         description:
           l(

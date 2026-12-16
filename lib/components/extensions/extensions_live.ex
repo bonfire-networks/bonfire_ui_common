@@ -1,5 +1,22 @@
 defmodule Bonfire.UI.Common.ExtensionsLive do
   use Bonfire.UI.Common.Web, :stateful_component
+
+  # its link in the settings nav (a link page, see `Bonfire.Common.Settings.declare_settings_category/2`)
+  Bonfire.Common.Settings.declare_settings_category(:advanced_extensions,
+    name: l("Configure extensions"),
+    parent: :advanced,
+    link: "/settings/user/extensions",
+    scopes: [:user],
+    order: 9
+  )
+
+  Bonfire.Common.Settings.declare_settings_category(:advanced_instance_extensions,
+    name: l("Configure extensions"),
+    parent: :advanced,
+    link: "/settings/instance/extensions",
+    scopes: [:instance],
+    order: 9
+  )
   # import Bonfire.Common.Extensions
 
   prop scope, :any, default: nil

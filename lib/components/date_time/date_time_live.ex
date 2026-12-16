@@ -25,7 +25,8 @@ defmodule Bonfire.UI.Common.DateTimeLive do
   def hour_cycle(context) do
     Settings.declare_and_get(
       [
-        category: :appearance,
+        category: :appearance_language,
+        order: 3,
         name: l("Time format"),
         description:
           l("Write times with the 12-hour or the 24-hour clock, or as your language does"),
@@ -67,7 +68,8 @@ defmodule Bonfire.UI.Common.DateTimeLive do
   def date_format(context) do
     Settings.declare_and_get(
       [
-        category: :appearance,
+        category: :appearance_language,
+        order: 4,
         name: l("Date format"),
         description: l("Select how to display the date/time of activities"),
         scopes: [:user, :instance],

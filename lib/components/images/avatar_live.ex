@@ -3,12 +3,24 @@ defmodule Bonfire.UI.Common.AvatarLive do
 
   # declared here rather than with `declare_and_get` because the key is read in `avatar_live.sface`
   Settings.declare_key([Bonfire.UI.Common.AvatarLive, :animal_avatars],
-    category: :appearance,
+    category: :appearance_media,
+    order: 2,
     name: l("Animal avatars"),
     description: l("Show randomly-generated animal avatars for users without a profile picture?"),
     scopes: [:user, :instance],
     type: :boolean,
     default: true
+  )
+
+  # a row of the Safety page; read across the UI, eg. `Bonfire.Common.Media`
+  Settings.declare_key([Bonfire.UI.Common.AvatarLive, :hide_avatars],
+    category: :safety_wellbeing,
+    order: 1,
+    name: l("Hide avatars"),
+    description: l("Hide avatars throughout the app?"),
+    scopes: [:user, :instance],
+    type: :boolean,
+    default: false
   )
 
   prop user_id, :string, default: nil

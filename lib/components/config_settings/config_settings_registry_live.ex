@@ -3,6 +3,25 @@ defmodule Bonfire.UI.Common.ConfigSettingsRegistryLive do
   LiveView for displaying registered configuration and settings keys.
   """
   use Bonfire.UI.Common.Web, :stateful_component
+
+  # its link in the settings nav (a link page, see `Bonfire.Common.Settings.declare_settings_category/2`)
+  Bonfire.Common.Settings.declare_settings_category(:advanced_extra_settings,
+    name: l("Extra settings"),
+    parent: :advanced,
+    link: "/settings/user/config_settings_registry",
+    scopes: [:user],
+    order: 7,
+    if: {Bonfire.UI.Me.SettingsNavConditions, :experimental?}
+  )
+
+  Bonfire.Common.Settings.declare_settings_category(:advanced_instance_extra_settings,
+    name: l("Extra settings"),
+    parent: :advanced,
+    link: "/settings/instance/config_settings_registry",
+    scopes: [:instance],
+    order: 7,
+    if: {Bonfire.UI.Me.SettingsNavConditions, :experimental?}
+  )
   alias Bonfire.Common.ConfigSettingsRegistry
   alias Bonfire.UI.Common.ConfigSettingsListLive
 

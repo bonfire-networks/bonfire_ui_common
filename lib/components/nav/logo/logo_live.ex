@@ -13,7 +13,8 @@ defmodule Bonfire.UI.Common.LogoLive do
     if Types.maybe_to_boolean(
          Config.declare_and_get(
            [
-             category: :identity,
+             category: :identity_images,
+             order: 3,
              name: l("Use the banner instead of the icon"),
              description:
                l("Show the instance banner in the top left corner, in place of the icon."),

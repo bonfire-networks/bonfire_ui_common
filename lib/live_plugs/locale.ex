@@ -179,7 +179,8 @@ defmodule Bonfire.UI.Common.LivePlugs.Locale do
     [
       Bonfire.Common.Settings.declare_and_get(
         [
-          category: :appearance,
+          category: :appearance_language,
+          order: 1,
           name: l("Preferred language"),
           description:
             l("Used for the interface and as default when creating or displaying content."),
@@ -193,7 +194,8 @@ defmodule Bonfire.UI.Common.LivePlugs.Locale do
     ] ++
       Bonfire.Common.Settings.declare_and_get(
         [
-          category: :appearance,
+          category: :appearance_language,
+          order: 2,
           name: l("Other languages"),
           scopes: [:user, :instance],
           type: {:list, :string},

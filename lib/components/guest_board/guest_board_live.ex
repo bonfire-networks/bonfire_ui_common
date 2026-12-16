@@ -11,8 +11,22 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       l(
         "The instance's name, images and welcome text, how the guest Home looks, and the sign-in pages"
       ),
-    parent: :look
+    parent: :look,
+    order: 1
   )
+
+  # Identity's groups: child categories, so each shows as a headed section of the page; the sign-in group is declared with its keys, in `Bonfire.UI.Me.AuthLayoutLive`
+  Settings.declare_settings_category(:identity_name, name: l("Name & welcome"), parent: :identity, order: 1)
+  Settings.declare_settings_category(:identity_images, name: l("Images"), parent: :identity, order: 2)
+
+  Settings.declare_settings_category(:identity_visitors,
+    name: l("Visitors' pages"),
+    description: l("The guest Home and About, before anyone signs in."),
+    parent: :identity,
+    order: 3
+  )
+
+  Settings.declare_settings_category(:identity_announcement, name: l("Announcement"), parent: :identity, order: 4)
 
   @doc "The page shown, for the nav state and to leave out its own masthead action."
   prop page, :atom, default: :home
@@ -54,7 +68,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
           do:
             Config.declare_and_get(
               [
-                category: :identity,
+                category: :identity_images,
+                order: 1,
                 name: l("Icon"),
                 description: l("A small square image for the instance, shown by its name."),
                 scopes: [:instance],
@@ -90,7 +105,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def instance_name do
     Config.declare_and_get(
       [
-        category: :identity,
+        category: :identity_name,
+        order: 1,
         name: l("Name"),
         description: l("The instance's name, shown to visitors and to other instances."),
         scopes: [:instance],
@@ -108,7 +124,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     # as text: see `header_layout/0`
     case Config.declare_and_get(
            [
-             category: :identity,
+             category: :identity_visitors,
+             order: 2,
              name: l("Corners"),
              description: l("How rounded the corners of the pages visitors see are."),
              scopes: [:instance],
@@ -129,7 +146,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       announcement_on?() &&
         Config.declare_and_get(
           [
-            category: :identity,
+            category: :identity_announcement,
+            order: 2,
             name: l("Announcement"),
             description: l("A line shown to visitors above the guest Home."),
             scopes: [:instance],
@@ -148,7 +166,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
       Types.maybe_to_boolean(
         Config.declare_and_get(
           [
-            category: :identity,
+            category: :identity_announcement,
+            order: 1,
             name: l("Show the announcement"),
             scopes: [:instance],
             type: :boolean
@@ -163,7 +182,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     do:
       Config.declare_and_get(
         [
-          category: :identity,
+          category: :identity_images,
+          order: 2,
           name: l("Banner"),
           description: l("A wide image at the top of the pages visitors see."),
           scopes: [:instance],
@@ -202,7 +222,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
     case to_string(
            Config.declare_and_get(
              [
-               category: :identity,
+               category: :identity_visitors,
+               order: 1,
                name: l("Header layout"),
                description: l("How the header of the pages visitors see is laid out."),
                scopes: [:instance],
@@ -245,7 +266,8 @@ defmodule Bonfire.UI.Common.GuestBoardLive do
   def community_links do
     Config.declare_and_get(
       [
-        category: :identity,
+        category: :identity_visitors,
+        order: 3,
         name: l("Header links"),
         description: l("The instance's own links, in the header of the pages visitors see."),
         scopes: [:instance],
