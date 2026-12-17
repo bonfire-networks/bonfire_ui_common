@@ -95,6 +95,7 @@ defmodule Bonfire.UI.Common.ErrorView do
     )
   end
 
+  # TODO: the `activity+json` clauses never run: `render_errors` in config.exs lists only the `html` and `json` formats, so Phoenix renders any other format as html. Enabling them also needs a `400.activity+json` clause (the catch-all below writes 500 in the body) and `ld+json` clauses.
   def render("403.activity+json", assigns) do
     show_error(403, reason(assigns), false)
   end
@@ -113,6 +114,10 @@ defmodule Bonfire.UI.Common.ErrorView do
       reason(assigns) || l("Please try again or contact the instance admins."),
       false
     )
+  end
+
+  def render("400.json", assigns) do
+    json_error(400, reason(assigns))
   end
 
   def render("401.json", assigns) do
