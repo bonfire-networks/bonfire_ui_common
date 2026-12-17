@@ -4,7 +4,11 @@
       <div class="type-meta font-medium">{@group.name}</div>
       <div class="flex flex-wrap gap-x-1.5 type-caption text-muted">
         <span :if={@group.description}>{@group.description}</span>
-        <span :if={own_colour?(@group, @custom_tokens)} data-role="colour_changed" class="font-medium text-base-content">{l("Changed")}</span>
+        <span
+          :if={own_colour?(@group, @custom_tokens)}
+          data-role="colour_changed"
+          class="font-medium text-base-content"
+        >{l("Changed")}</span>
       </div>
       <div aria-live="polite">
         {#for {{warning, fill, text}, index} <- Enum.with_index(@group.contrasts)}

@@ -75,7 +75,9 @@ defmodule Bonfire.UI.Common.ChangeThemesLive do
   end
 
   defp preferred(scoped),
-    do: Settings.get([:ui, :theme, :preferred], :system, scoped) |> ThemeHelper.normalize_preference()
+    do:
+      Settings.get([:ui, :theme, :preferred], :system, scoped)
+      |> ThemeHelper.normalize_preference()
 
   defp custom_tokens(scope, scoped) do
     Settings.get([:ui, :theme, ThemeHelper.custom_theme_key(scope)], %{}, scoped)
