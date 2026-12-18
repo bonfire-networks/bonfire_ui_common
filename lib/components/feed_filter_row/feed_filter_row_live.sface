@@ -8,12 +8,19 @@
   <summary class="feed-filter-summary" phx-click={@click} phx-target={@target}>
     <h4 id={@label_id} class="text-sm font-normal text-muted">{@label}</h4>
     <span class="flex items-center gap-2 min-w-0">
+      {!-- the value's words say what is set, so colour is not the only cue --}
+      <span
+        :if={@active == true}
+        data-role="row_active_dot"
+        aria-hidden="true"
+        class="size-1.5 shrink-0 rounded-full bg-primary"
+      />
       <span
         data-role="row_value"
         class={
           "text-sm truncate",
           @value_class,
-          "text-primary": @active == true,
+          "text-base-content": @active == true,
           "text-muted": @active == false
         }
       >{@value}</span>

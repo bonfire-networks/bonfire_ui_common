@@ -751,9 +751,14 @@ html:not([data-ui-preset="typographic"]) {
   @media (hover: hover) and (pointer: fine) {
     @media not (any-pointer: coarse) {
       [data-role="feed_preferences_widget"]
+        :is([data-role="widget-header"], [data-role="feed_preferences_reset"]) {
+        min-height: 36px;
+        padding-block: 0;
+      }
+
+      /* the height of `feed-filter-summary` (min-h-10), so every row of the widget lines up */
+      [data-role="feed_preferences_widget"]
         :is(
-          [data-role="widget-header"],
-          [data-role="feed_preferences_reset"],
           [data-role="feed_order_row"],
           [data-role="feed_order_row"] select,
           [data-role="calm_override_group"],
@@ -761,7 +766,7 @@ html:not([data-ui-preset="typographic"]) {
             [data-role="open_modal"]
             > div
         ) {
-        min-height: 36px;
+        min-height: calc(var(--spacing) * 10);
         padding-block: 0;
       }
     }

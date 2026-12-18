@@ -38,17 +38,20 @@ defmodule Bonfire.UI.Common.FeedFilterRowLiveTest do
     assert Floki.text(html) =~ "BODY_OK"
   end
 
-  test "value is muted when inactive and primary when active" do
-    inactive = row(%{}) |> Floki.find("[data-role=row_value]")
+  test "value is muted when inactive, and bright with a dot when active" do
+    inactive_html = row(%{active: false})
+    inactive = Floki.find(inactive_html, "[data-role=row_value]")
     assert Floki.text(inactive) =~ "Anywhere"
     assert [class] = Floki.attribute(inactive, "class")
     assert class =~ "text-muted"
-    refute class =~ "text-primary"
+    refute class =~ "text-base-content"
+    assert [] = Floki.find(inactive_html, "[data-role=row_active_dot]")
 
-    active = row(%{active: true, value: "Local"}) |> Floki.find("[data-role=row_value]")
-    assert [class] = Floki.attribute(active, "class")
-    assert class =~ "text-primary"
+    active_html = row(%{active: true, value: "Local"})
+    assert [class] = active_html |> Floki.find("[data-role=row_value]") |> Floki.attribute("class")
+    assert class =~ "text-base-content"
     refute class =~ "text-muted"
+    assert [_] = Floki.find(active_html, "[data-role=row_active_dot][aria-hidden=true]")
   end
 
   test "optional value class, label id and summary click" do

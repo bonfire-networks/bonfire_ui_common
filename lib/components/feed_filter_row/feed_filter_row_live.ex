@@ -12,7 +12,7 @@ defmodule Bonfire.UI.Common.FeedFilterRowLive do
   @doc "The text shown in the summary: the current value."
   prop value, :string, default: nil
 
-  @doc "Whether the value differs from the default (shown in the primary colour, else muted). Leave unset for no colour class."
+  @doc "Whether the value differs from the default (shown bright with a primary dot, else muted). Leave unset for no colour class."
   prop active, :boolean, default: nil
   @doc "Extra classes for the value, eg. a max width."
   prop value_class, :string, default: nil
