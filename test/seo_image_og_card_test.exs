@@ -25,6 +25,65 @@ if Code.ensure_loaded?(Image) do
       assert <<137, 80, 78, 71, _::binary>> = File.read!(path)
     end
 
+    # the text is user content, placed in an SVG (XML) template: an `&` or `<` left as-is makes the SVG invalid
+    test "a card is generated for text with XML special characters" do
+      {id, author_id} = card_ids()
+
+      path = SEOImage.generate_path(id, author_id, "Tom & Jerry <3", "a < b & c > d", "A & B")
+
+      assert is_binary(path), "no card was generated"
+      assert {:ok, img} = Image.open(path)
+      assert {1200, 600} == {Image.width(img), Image.height(img)}
+    end
+
+    # a crawler re-requesting a post whose card fails must not pay for the render again each time
+    test "a failed render is not retried right away" do
+      {id, author_id} = card_ids()
+      dir = Path.join(["data/uploads", author_id, "og_previews"])
+      File.mkdir_p!(dir)
+
+      # control, positive first: a writable directory gives a card for another post
+      assert is_binary(
+               SEOImage.generate_path("#{id}_control", author_id, "A title", "Body", "Author")
+             )
+
+      File.chmod!(dir, 0o555)
+      on_exit(fn -> File.chmod(dir, 0o755) end)
+      assert nil == SEOImage.generate_path(id, author_id, "A title", "Body", "Author")
+
+      # the cause is gone, but the failure is remembered for a while
+      File.chmod!(dir, 0o755)
+      assert nil == SEOImage.generate_path(id, author_id, "A title", "Body", "Author")
+      refute File.exists?(Path.join(dir, "#{id}.png"))
+    end
+
+    # several first requests for the same post at once, eg. a crawler and a link preview
+    test "concurrent first requests for a card all get the same complete PNG" do
+      {id, author_id} = card_ids()
+
+      paths =
+        1..5
+        |> Enum.map(fn _ ->
+          Task.async(fn -> SEOImage.generate_path(id, author_id, "A title", "Body", "Author") end)
+        end)
+        |> Task.await_many(30_000)
+
+      assert [path] = Enum.uniq(paths)
+      assert is_binary(path)
+      assert {:ok, img} = Image.open(path)
+      assert {1200, 600} == {Image.width(img), Image.height(img)}
+
+      assert [] == Path.wildcard(Path.join(Path.dirname(path), "*.*.png")),
+             "a temporary file was left behind"
+    end
+
+    defp card_ids do
+      id = "og_card_test_#{System.unique_integer([:positive])}"
+      author_id = "og_card_test_author_#{System.unique_integer([:positive])}"
+      on_exit(fn -> File.rm_rf!(Path.join(["data/uploads", author_id])) end)
+      {id, author_id}
+    end
+
     defp block_untrusted_loaders_as_at_boot do
       if Code.ensure_loaded?(Bonfire.Files.MediaEdit),
         do: apply(Bonfire.Files.MediaEdit, :block_untrusted_loaders, []),

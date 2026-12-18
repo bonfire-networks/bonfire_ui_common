@@ -16,6 +16,11 @@ defmodule Bonfire.UI.Common.SEOImage do
   @fetch_timeout 5_000
   # Resolving an icon can stat/read a file, fetch a URL and rasterise, while the result is needed on every dead render (`SEO.juice` for guests, `include_assets/2` for everyone) and on every `/favicon.ico` hit. `Cache.maybe_apply_cached/3` also caches errors (with a short TTL of its own), which is what stops a broken icon from making every render pay again.
   @resolve_cache_ttl 1_000 * 60 * 60 * 6
+  # how long a link-preview card that failed to render is not attempted again
+  @og_card_failure_ttl 1_000 * 60 * 5
+  # TODO: configurable
+  @og_cards_root "data/uploads/"
+  @remote_cards_batch 5_000
   @bundled_instance_icons [
     "/images/bonfire-icon.png",
     "/images/bonfire-icon.svg",
@@ -373,25 +378,86 @@ defmodule Bonfire.UI.Common.SEOImage do
   Returns the relative path of the generated link-preview card (Open Graph image) for a post, rendering it first if it does not exist yet.
 
   Returns `nil` when the `Image` library is not part of the build (`WITH_IMAGE_VIX`, off in the default prod Docker images) or when rendering fails. The caller then has no post-specific image, so the page's `og:image` falls back to the instance icon.
+
+  Rendering runs during the request that first needs the card, so it is kept to once per card:
+  - concurrent first requests for the same card wait for one render and then use its file
+  - a failed render is not retried for #{div(@og_card_failure_ttl, 60_000)} minutes, so a crawler re-requesting the page does not pay for it each time
+  - the file is written under a temporary name and then renamed, so nobody reads a partly written card
+
+  Limits: the card is made once and kept, so editing the post does not change it (delete its file to have it made again). Only the caller decides which posts get a card (`Bonfire.UI.Social.PostContentSEO` makes them for local posts only).
   """
   def generate_path(id, author_id, title, body, author, image \\ nil) do
     filename = og_image_paths(id, author_id)
 
-    if not File.exists?(filename) do
-      with :ok <- ensure_renderer_available(),
-           {:ok, filename} <- generate_og_image(filename, title, body, author, image) do
+    cond do
+      File.exists?(filename) ->
         filename
-      else
-        {:error, :image_renderer_unavailable} ->
-          #  necessary libs not available
-          nil
 
-        e ->
-          error(e)
-          nil
-      end
-    else
-      filename
+      ensure_renderer_available() != :ok ->
+        #  necessary libs not available
+        nil
+
+      true ->
+        Bonfire.Common.Utils.with_lock({__MODULE__, filename}, fn ->
+          maybe_generate_og_image(filename, title, body, author, image)
+        end)
+    end
+  end
+
+  @doc """
+  Deletes the link-preview cards of remote posts, and returns how many it deleted. Instances made them before cards were limited to local posts.
+
+  It walks the card files (`data/uploads/*/og_previews/*.png`) and asks the database which of their post ids are remote, #{@remote_cards_batch} at a time, so its cost grows with the number of cards rather than of remote posts. Files whose name is not a post id are left alone. Safe to run again.
+
+  It runs inline, so a migration calling it waits until every card has been checked. Options: `:repo` (the repo to query, eg. a migration's own `repo()`; defaults to `Bonfire.Common.Repo`).
+  """
+  def delete_remote_cards(opts \\ []) do
+    import Ecto.Query
+    repo = opts[:repo] || Bonfire.Common.Repo
+
+    Path.wildcard(Path.join([@og_cards_root, "*", "og_previews", "*.png"]))
+    |> Enum.map(&{Path.basename(&1, ".png"), &1})
+    |> Enum.filter(fn {id, _} -> Bonfire.Common.Types.is_uid?(id) end)
+    |> Enum.chunk_every(@remote_cards_batch)
+    |> Enum.map(fn batch ->
+      remote_ids =
+        repo.all(
+          from(p in Bonfire.Data.ActivityPub.Peered,
+            where: p.id in ^Enum.map(batch, &elem(&1, 0)),
+            select: p.id
+          )
+        )
+        |> MapSet.new()
+
+      batch
+      |> Enum.filter(fn {id, _} -> MapSet.member?(remote_ids, id) end)
+      |> Enum.count(fn {_, path} -> File.rm(path) == :ok end)
+    end)
+    |> Enum.sum()
+    |> info("deleted link-preview cards of remote posts")
+  end
+
+  # runs holding the card's lock: another request may have made the card, or failed to, while this one waited
+  defp maybe_generate_og_image(filename, title, body, author, image) do
+    failure_key = "og_card_failed:#{filename}"
+
+    cond do
+      File.exists?(filename) ->
+        filename
+
+      match?({:ok, true}, Cache.get(failure_key)) ->
+        nil
+
+      true ->
+        case generate_og_image(filename, title, body, author, image) do
+          {:ok, filename} ->
+            filename
+
+          e ->
+            error(e, "Could not generate the link-preview card")
+            Cache.put(failure_key, true, expire: @og_card_failure_ttl, async: false)
+            nil
+        end
     end
   end
 
@@ -399,8 +465,13 @@ defmodule Bonfire.UI.Common.SEOImage do
     do: generate_og_image(filename, body, nil, author, image)
 
   defp generate_og_image(filename, title, body, author, image) do
+    # split before escaping, so line lengths count characters rather than entities; escaped since they are user text placed in XML
     {title_1, title_2} = og_split_lines(title || "", 31)
     {body_1, body_2} = og_split_lines(body || "", 40)
+
+    [title_1, title_2, body_1, body_2, author] =
+      Enum.map([title_1, title_2, body_1, body_2, author], &svg_text/1)
+
     # TODO: configurable
     font_family = "'Inter', 'Noto Sans', 'Roboto', 'system-ui', 'sans-serif'"
 
@@ -439,9 +510,7 @@ defmodule Bonfire.UI.Common.SEOImage do
   end
 
   defp og_image_paths(id, author_id) do
-    # TODO: configurable
-    root_dir = "data/uploads/"
-    path = Path.join([root_dir, author_id || "unknown", "og_previews"])
+    path = Path.join([@og_cards_root, author_id || "unknown", "og_previews"])
 
     File.mkdir_p!(path)
 
@@ -465,28 +534,39 @@ defmodule Bonfire.UI.Common.SEOImage do
     end)
   end
 
-  # defp write_og_image(filename, svg, image)
+  defp svg_text(text) when is_binary(text), do: Bonfire.Common.Text.escape_html(text) || ""
+  defp svg_text(_), do: ""
 
   defp write_og_image(filename, svg, nil) do
-    with {:ok, {svg_image, _}} <- Vix.Vips.Operation.svgload_buffer(svg),
-         {:ok, _} <- Image.write(svg_image, filename) do
-      # ^ save to PNG because for some reason OpenGraph does not support SVG
-      {:ok, filename}
+    with {:ok, {svg_image, _}} <- Vix.Vips.Operation.svgload_buffer(svg) do
+      # PNG rather than SVG, since Open Graph consumers don't show SVG
+      write_png_atomically(svg_image, filename)
     end
   end
 
   defp write_og_image(filename, svg, overlay_path) do
     with {:ok, {svg_image, _}} <- Vix.Vips.Operation.svgload_buffer(svg),
          {:ok, overlay_image} <- Image.open(overlay_path),
-         #  debug(overlay_path, "ok imagesss"),
          {:ok, overlay_image} <- Image.thumbnail(overlay_image, "200x200"),
-         {:ok, composed_img} <- Image.compose(svg_image, overlay_image, x: 980, y: 380),
-         {:ok, _} <- Image.write(composed_img, filename) do
-      {:ok, filename}
+         {:ok, composed_img} <- Image.compose(svg_image, overlay_image, x: 980, y: 380) do
+      write_png_atomically(composed_img, filename)
     else
       e ->
         warn(e, "Error generating OG image with overlay, falling back to no overlay")
         write_og_image(filename, svg, nil)
     end
+  end
+
+  defp write_png_atomically(image, filename) do
+    temporary_path = "#{filename}.#{System.unique_integer([:positive, :monotonic])}.png"
+
+    result =
+      with {:ok, _} <- Image.write(image, temporary_path),
+           :ok <- replace_file(temporary_path, filename) do
+        {:ok, filename}
+      end
+
+    File.rm(temporary_path)
+    result
   end
 end
