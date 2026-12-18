@@ -51,7 +51,12 @@
 
   <Bonfire.UI.Common.WidgetsLive
     :if={@with_widgets and @widgets != []}
-    id={deterministic_dom_id(Bonfire.UI.Common.ExtensionMenuNavLive, nil, "extension_nav_widgets", @parent_id)}
+    id={deterministic_dom_id(
+      Bonfire.UI.Common.ExtensionMenuNavLive,
+      nil,
+      "extension_nav_widgets",
+      @parent_id
+    )}
     widgets={@widgets}
     page={@page}
     container_class="p-0 w-full"

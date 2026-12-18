@@ -48,7 +48,10 @@ defmodule Bonfire.UI.Common.FeedFilterRowLiveTest do
     assert [] = Floki.find(inactive_html, "[data-role=row_active_dot]")
 
     active_html = row(%{active: true, value: "Local"})
-    assert [class] = active_html |> Floki.find("[data-role=row_value]") |> Floki.attribute("class")
+
+    assert [class] =
+             active_html |> Floki.find("[data-role=row_value]") |> Floki.attribute("class")
+
     assert class =~ "text-base-content"
     refute class =~ "text-muted"
     assert [_] = Floki.find(active_html, "[data-role=row_active_dot][aria-hidden=true]")

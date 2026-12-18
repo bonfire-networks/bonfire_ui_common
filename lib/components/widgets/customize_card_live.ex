@@ -15,7 +15,13 @@ defmodule Bonfire.UI.Common.CustomizeCardLive do
   @doc "Whether the Look tab has been opened, which renders the Typeface row."
   data look_loaded, :boolean, default: false
 
-  @look_keys ["ui:theme:ui_preset", "ui:theme:accent", "ui:theme:icon_weight", "ui:nav_layout", "ui:font_family"]
+  @look_keys [
+    "ui:theme:ui_preset",
+    "ui:theme:accent",
+    "ui:theme:icon_weight",
+    "ui:nav_layout",
+    "ui:font_family"
+  ]
   @habits_keys [
     "Elixir.Bonfire.UI.Social.Activity.MediaLive:autoplay",
     "Elixir.Bonfire.UI.Social.Activity.MediaLive:hide",

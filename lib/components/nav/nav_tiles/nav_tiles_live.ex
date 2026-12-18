@@ -111,7 +111,10 @@ defmodule Bonfire.UI.Common.NavTilesLive do
     page = to_string(item[:page] || "")
 
     label =
-      localise_dynamic(item[:text] || item[:name], item[:extension] || item[:module] || __MODULE__)
+      localise_dynamic(
+        item[:text] || item[:name],
+        item[:extension] || item[:module] || __MODULE__
+      )
 
     %{
       key: page,

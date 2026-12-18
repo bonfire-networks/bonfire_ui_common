@@ -133,7 +133,9 @@ defmodule Bonfire.UI.Common.PersistentLive do
     socket
     |> assign_global(:current_user, current_user)
     # Classic rows or the Tiles grid; Customize › Look changes it live with `{:assign_persistent_self, %{nav_layout: _}}`
-    |> fun.(:nav_layout, fn -> Bonfire.UI.Common.NavTilesLive.nav_layout(%{current_user: current_user}) end)
+    |> fun.(:nav_layout, fn ->
+      Bonfire.UI.Common.NavTilesLive.nav_layout(%{current_user: current_user})
+    end)
     |> fun.(:showing_within, fn -> nil end)
     |> fun.(:context_id, fn -> nil end)
     # |> fun.(:reply_to_id, fn -> nil end)
