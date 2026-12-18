@@ -86,6 +86,26 @@
       />
     </form>
 
+    {!-- Classic rows or the Tiles grid in the sidebar (`Bonfire.UI.Common.NavTilesLive`); the handler tells PersistentLive, so the nav switches as you click --}
+    <form
+      id="customize_nav_layout_form"
+      class="py-3"
+      data-scope="customize_nav_layout"
+      phx-change="Bonfire.Common.Settings:set"
+      phx-auto-recover="ignore"
+    >
+      <input type="hidden" name="_quiet" value="true">
+      <Bonfire.UI.Common.SettingsRadiosLive
+        variant={:segmented}
+        keys={[:ui, :nav_layout]}
+        name={l("Menu")}
+        description={l("How the sidebar shows your pages")}
+        options={[{"classic", l("List")}, {"tiles", l("Tiles")}]}
+        default_value={Bonfire.UI.Common.NavTilesLive.default_nav_layout()}
+        scope={@scope}
+      />
+    </form>
+
     {!-- rendered on first opening Look (`load`): each tile links its font's stylesheet --}
     <form
       :if={@look_loaded}

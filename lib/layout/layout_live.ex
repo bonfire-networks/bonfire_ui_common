@@ -162,6 +162,8 @@ defmodule Bonfire.UI.Common.LayoutLive do
     |> assign_new(:page, fn -> nil end)
     |> assign_new(:hide_main, fn -> false end)
     |> assign_new(:selected_tab, fn -> nil end)
+    # the skeleton and the pre-connect nav match the layout PersistentLive will render
+    |> assign_new(:nav_layout, fn -> Bonfire.UI.Common.NavTilesLive.nav_layout(assigns) end)
     |> assign_new(:notification, fn -> nil end)
     |> assign_new(:no_header, fn -> false end)
     |> assign_new(:no_mobile_header, fn -> false end)

@@ -1,11 +1,20 @@
 {#if current_user_id(@__context__)}
   <div class="flex flex-col flex-1 h-full">
-    <Bonfire.UI.Common.ExtensionMenuNavLive
-      parent_id="nav_sidebar"
-      selected_tab={@selected_tab}
-      page={@page}
-      nav_items={@nav_items}
-    />
+    {#if @nav_layout == "tiles"}
+      <Bonfire.UI.Common.NavTilesLive
+        parent_id="nav_sidebar"
+        selected_tab={@selected_tab}
+        page={@page}
+        nav_items={@nav_items}
+      />
+    {#else}
+      <Bonfire.UI.Common.ExtensionMenuNavLive
+        parent_id="nav_sidebar"
+        selected_tab={@selected_tab}
+        page={@page}
+        nav_items={@nav_items}
+      />
+    {/if}
     <Bonfire.UI.Common.SidebarWidgetsLive
       widgets={@sidebar_widgets}
       key={:main}

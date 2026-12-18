@@ -21,7 +21,7 @@ defmodule Bonfire.UI.Common.SidebarChildLinks do
   attr :summary_class, :any, default: nil
   attr :list_class, :any, default: "sidebar-child-list"
   attr :list_role, :string, default: "sidebar-topics", doc: "The `data-role` of the list"
-  attr :item_class, :any, default: "!block w-full min-w-0 !pl-11"
+  attr :item_class, :any, default: "!block w-full min-w-0 !pl-9 lg:!pl-11"
 
   slot :parent
   slot :summary

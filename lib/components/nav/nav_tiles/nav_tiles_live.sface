@@ -1,0 +1,64 @@
+{!-- the tiles end the personal part of the nav: no section line under them, unless an admin set an image --}
+<div
+  data-role="nav_tiles_layout"
+  class="flex flex-col [&_[data-role=sidebar-section-line]]:hidden"
+>
+  {!-- lines up with the logo, compose and group avatars on the left, and with the group rows on the right --}
+  <ul
+    :if={@tiles != []}
+    id={"#{@parent_id}_nav_tiles"}
+    data-role="nav_tiles"
+    class="grid grid-cols-3 gap-1.5 pl-4 pr-2 lg:pl-8 lg:pr-6 mt-2 mb-1.5"
+  >
+    <li :for={{tile, i} <- Enum.with_index(@tiles)} class="min-w-0">
+      {!-- the hue comes from `data-nav-hue` (`--nav-hue-*` in app.css); a page without one stays in the text colour --}
+      <LinkLive
+        to={tile.href}
+        label={tile.label}
+        class={
+          "nav-tile-page flex h-16 w-full min-w-0 flex-col items-center justify-center gap-1.25 rounded-box bg-fill px-0.5 focus-ring transition-[background-color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
+          "is-current": tile.active?
+        }
+        opts={[
+          id: "#{@parent_id}_nav_tile_#{i}",
+          "data-nav-hue": tile.key,
+          "aria-current": if(tile.active?, do: "page")
+        ]}
+      >
+        <span class="nav-tile-page-icon relative inline-flex">
+          <Iconify.iconify icon={tile.icon} class="size-5.5" aria-hidden="true" />
+          {!-- the unseen dot sits on the icon, as in the phone dock; same component ids as the Classic rows, which never render at the same time, so live counts reach whichever is shown --}
+          <span
+            :if={tile.badge && !@skip_badges}
+            data-id="tile_badge"
+            class="absolute -top-1 -right-1.5 flex"
+          >
+            <StatelessComponent
+              module={maybe_component(Bonfire.UI.Common.BadgeCounter, @__context__)}
+              badge={tile.badge}
+              page={@page}
+            />
+          </span>
+        </span>
+        <span class={
+          "type-caption max-w-full truncate",
+          "font-bold text-base-content": tile.active?,
+          "font-medium text-muted": !tile.active?
+        }>{tile.label}</span>
+      </LinkLive>
+    </li>
+  </ul>
+
+  <Bonfire.UI.Common.WidgetsLive
+    :if={@with_widgets and @widgets != []}
+    id={deterministic_dom_id(Bonfire.UI.Common.ExtensionMenuNavLive, nil, "extension_nav_widgets", @parent_id)}
+    widgets={@widgets}
+    page={@page}
+    container_class="p-0 w-full"
+    type={:widget}
+    reorderable={false}
+    use_saved_order={false}
+    selected_tab={@selected_tab}
+    skip_badges={@skip_badges}
+  />
+</div>

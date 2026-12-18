@@ -5,6 +5,7 @@ defmodule Bonfire.UI.Common.NavSidebarLive do
   prop page, :any, default: nil
   prop selected_tab, :any, default: nil
   prop nav_items, :list, default: []
+  prop nav_layout, :string, default: "classic"
 
   @doc """
   Returns true if the current nav item is active.

@@ -1,9 +1,5 @@
 <div class="gap-1 lg:gap-0">
-  {#case @nav_items
-    |> Enum.filter(fn nav ->
-      (!nav[:exclude_from_nav] and is_nil(nav[:module])) or
-        maybe_module(nav[:module], @__context__)
-    end)}
+  {#case visible_items(@nav_items, @__context__)}
     {#match nav_items when is_list(nav_items) and nav_items != []}
       <div
         id={deterministic_dom_id(__MODULE__, nil, "nav_links", @parent_id)}

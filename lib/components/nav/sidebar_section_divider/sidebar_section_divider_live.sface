@@ -1,6 +1,7 @@
 {#case to_string(Bonfire.Common.Settings.get([:ui, :sidebar, :section_divider], "none", :instance))}
   {#match "line"}
     <div
+      data-role="sidebar-section-line"
       class="my-1 mx-4"
       style="border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent)"
       aria-hidden="true"
@@ -15,6 +16,7 @@
     {/case}
   {#match _}
     <div
+      data-role="sidebar-section-line"
       class="mt-2 mb-0 mx-4 lg:ml-4 lg:mr-6"
       style="border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent)"
       aria-hidden="true"

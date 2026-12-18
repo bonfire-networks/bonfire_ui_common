@@ -636,7 +636,7 @@ textarea:focus,
 /* Safelist: Ensure these utility classes are always generated.
    `fill-info` is the boost icon's colour, declared by a notification category and used in no
    template, and Tailwind never reads config. */
-@source inline("fill-info tabular-nums phx-click-loading:opacity-60 phx-click-loading:opacity-70 phx-click-loading:pointer-events-none phx-click-loading:cursor-wait phx-click-loading:inline phx-click-loading:hidden phx-submit-loading:opacity-70 phx-submit-loading:cursor-wait phx-submit-loading:inline phx-submit-loading:hidden transition-interactive focus-ring touch-target-expanded tap-feedback hover-scale active:scale-[0.97] active:scale-[0.98] bg-red-400 bg-orange-400 bg-amber-400 bg-yellow-400 bg-lime-400 bg-green-400 bg-emerald-400 bg-teal-400 bg-cyan-400 bg-sky-400 bg-blue-400 bg-indigo-400 bg-violet-400 bg-purple-400 bg-fuchsia-400 bg-pink-400");
+@source inline("sidebar-child-list !pl-9 lg:!pl-11 fill-info tabular-nums phx-click-loading:opacity-60 phx-click-loading:opacity-70 phx-click-loading:pointer-events-none phx-click-loading:cursor-wait phx-click-loading:inline phx-click-loading:hidden phx-submit-loading:opacity-70 phx-submit-loading:cursor-wait phx-submit-loading:inline phx-submit-loading:hidden transition-interactive focus-ring touch-target-expanded tap-feedback hover-scale active:scale-[0.97] active:scale-[0.98] bg-red-400 bg-orange-400 bg-amber-400 bg-yellow-400 bg-lime-400 bg-green-400 bg-emerald-400 bg-teal-400 bg-cyan-400 bg-sky-400 bg-blue-400 bg-indigo-400 bg-violet-400 bg-purple-400 bg-fuchsia-400 bg-pink-400");
 
 /* Source paths for template scanning.
    NOTE: Tailwind v4 respects .gitignore when expanding wildcards.
@@ -1413,6 +1413,50 @@ hex-input::part(input) {
 /* Section header type: 12px / 16px, weight 600 (`font-bold` in this theme), uppercase, 1.2px tracking. Colour stays with the caller. */
 @utility nav-section-label {
   @apply text-xs font-bold uppercase tracking-[1.2px];
+}
+
+/* Sidebar "Tiles" layout (`Bonfire.UI.Common.NavTilesLive`, `[:ui, :nav_layout]`): each page's hue, the oklch hue angle its icon is drawn in and its current tile is washed with. A page with no hue here (Home, or a link an extension adds) stays in the text colour. */
+:root {
+  --nav-hue-notifications: 262;
+  --nav-hue-messages: 155;
+  --nav-hue-events: 45;
+  --nav-hue-feeds: 300;
+  --nav-hue-bookmarks: 85;
+}
+
+.nav-tile-page[data-nav-hue="notifications"] { --nav-tile-hue: var(--nav-hue-notifications); }
+.nav-tile-page[data-nav-hue="messages"] { --nav-tile-hue: var(--nav-hue-messages); }
+.nav-tile-page[data-nav-hue="events"] { --nav-tile-hue: var(--nav-hue-events); }
+.nav-tile-page[data-nav-hue="feeds"] { --nav-tile-hue: var(--nav-hue-feeds); }
+.nav-tile-page[data-nav-hue="bookmarks"] { --nav-tile-hue: var(--nav-hue-bookmarks); }
+
+/* ink as the topic swatches set it (topic_swatches.css), darker on a light theme and lighter on a dark one; without a hue, the text colour. Chroma 0 makes the current tile's wash and ring grey for a page without a hue */
+.nav-tile-page {
+  --nav-tile-hue: 0;
+  --nav-tile-chroma: 0;
+  --nav-tile-ink: var(--color-base-content);
+}
+
+.nav-tile-page:is([data-nav-hue="notifications"], [data-nav-hue="messages"], [data-nav-hue="events"], [data-nav-hue="feeds"], [data-nav-hue="bookmarks"]) {
+  --nav-tile-chroma: 0.15;
+  --nav-tile-ink: oklch(58% 0.15 var(--nav-tile-hue));
+}
+
+@supports (color: light-dark(white, black)) {
+  .nav-tile-page:is([data-nav-hue="notifications"], [data-nav-hue="messages"], [data-nav-hue="events"], [data-nav-hue="feeds"], [data-nav-hue="bookmarks"]) {
+    --nav-tile-ink: light-dark(oklch(58% 0.15 var(--nav-tile-hue)), oklch(72% 0.15 var(--nav-tile-hue)));
+  }
+}
+
+.nav-tile-page-icon {
+  color: var(--nav-tile-ink);
+}
+
+/* the current page: its hue washed into the page colour and an inset ring of it, with the label in bold (set in the template; the tokens have no semibold) */
+.nav-tile-page.is-current,
+.nav-tile-page.is-current:hover {
+  background-color: color-mix(in oklab, oklch(60% var(--nav-tile-chroma) var(--nav-tile-hue)) 14%, var(--color-base-100));
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, oklch(60% var(--nav-tile-chroma) var(--nav-tile-hue)) 55%, transparent);
 }
 
 @supports (color: light-dark(white, black)) {

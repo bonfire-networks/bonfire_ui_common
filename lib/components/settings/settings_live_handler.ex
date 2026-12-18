@@ -63,6 +63,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       {:noreply,
        socket
        |> maybe_assign_context(settings)
+       |> maybe_push_nav_layout_reset(keys, params)
        |> maybe_flash_saved(params)}
     end
   end
@@ -421,6 +422,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
     |> maybe_push_font(attrs)
     |> maybe_push_icon_weight(attrs)
     |> maybe_push_ui_preset(attrs)
+    |> maybe_push_nav_layout(attrs)
     |> maybe_push_accent(attrs)
   end
 
@@ -454,6 +456,33 @@ defmodule Bonfire.Common.Settings.LiveHandler do
   end
 
   defp maybe_push_ui_preset(socket, _attrs), do: socket
+
+  # the nav lives in PersistentLive, a separate LiveView, so it is told rather than pushed to the browser
+  defp maybe_push_nav_layout(socket, %{
+         "_target" => ["ui", "nav_layout"],
+         "ui" => %{"nav_layout" => layout}
+       }) do
+    Bonfire.UI.Common.PersistentLive.maybe_send(socket, %{
+      nav_layout: Bonfire.UI.Common.NavTilesLive.normalize_layout(layout)
+    })
+
+    socket
+  end
+
+  defp maybe_push_nav_layout(socket, _attrs), do: socket
+
+  # Customize's reset deletes the key: the nav follows what the scope falls back to, read from the refreshed context. An instance reset leaves the admin's own nav alone, as `maybe_push_own_look/2` does for a save.
+  defp maybe_push_nav_layout_reset(socket, "ui:nav_layout", params) do
+    if to_string(params["scope"] || e(assigns(socket), :scope, nil)) != "instance" do
+      Bonfire.UI.Common.PersistentLive.maybe_send(socket, %{
+        nav_layout: Bonfire.UI.Common.NavTilesLive.nav_layout(assigns(socket))
+      })
+    end
+
+    socket
+  end
+
+  defp maybe_push_nav_layout_reset(socket, _keys, _params), do: socket
 
   # a form that saves as you click (Customize) sends `_quiet` so each click doesn't flash; so does Customize's reset, which deletes several keys in a row
   defp maybe_flash_saved(socket, %{"_quiet" => "true"}), do: socket
