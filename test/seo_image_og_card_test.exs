@@ -6,6 +6,22 @@ if Code.ensure_loaded?(Image) do
 
     alias Bonfire.UI.Common.SEOImage
 
+    # eg. an image-only post whose author was deleted: nothing to use as title, and this used to call itself forever. Runs in a task so that a loop fails the test instead of hanging the suite.
+    test "a card is generated when there is no title, body or author" do
+      id = "og_card_no_text_#{System.unique_integer([:positive])}"
+      author_id = "og_card_no_text_author"
+      on_exit(fn -> File.rm_rf!(Path.join(["data/uploads", author_id])) end)
+
+      task = Task.async(fn -> SEOImage.generate_path(id, author_id, nil, nil, nil) end)
+
+      assert {:ok, path} = Task.yield(task, 10_000) || Task.shutdown(task, :brutal_kill),
+             "generating the card did not finish"
+
+      assert is_binary(path), "no card was generated"
+      assert {:ok, img} = Image.open(path)
+      assert {1200, 600} == {Image.width(img), Image.height(img)}
+    end
+
     # the generated Open Graph card of a post (the path `PostContentSEO.build/2` takes): our own SVG template, rasterised by libvips, written as a PNG
     test "generates a 1200x600 PNG card with libvips' untrusted loaders blocked as at boot" do
       block_untrusted_loaders_as_at_boot()

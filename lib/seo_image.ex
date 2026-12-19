@@ -461,7 +461,8 @@ defmodule Bonfire.UI.Common.SEOImage do
     end
   end
 
-  defp generate_og_image(filename, nil, body, author, image),
+  # only when there is a body to use as the title, otherwise this would call itself forever
+  defp generate_og_image(filename, nil, body, author, image) when is_binary(body),
     do: generate_og_image(filename, body, nil, author, image)
 
   defp generate_og_image(filename, title, body, author, image) do
