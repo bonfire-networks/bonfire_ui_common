@@ -21,7 +21,14 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
       Bonfire.Common.Cache.maybe_apply_cached(
         &load_community/0,
         [],
-        Keyword.put_new(opts, :expire, 60_000)
+        opts
+        |> Keyword.put_new(:expire, 60_000)
+        # a failed count shows the instance without one, instead of taking the page down
+        |> Keyword.put(:guard, true)
+        |> Keyword.put(:fallback, %{
+          name: Bonfire.UI.Common.GuestBoardLive.instance_name(),
+          members: nil
+        })
       )
 
   @doc false
