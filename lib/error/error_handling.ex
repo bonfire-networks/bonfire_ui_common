@@ -395,8 +395,9 @@ defmodule Bonfire.UI.Common.ErrorHandling do
       refused when refused in [:not_permitted, :unauthorized, :unauthorised] ->
         refused_or_login(%{code: refused}, socket, return_key)
 
+      # as a `Bonfire.Fail`, so it is handled as a raised one: the not found page on mount, and not reported to Sentry
       not_found when not_found in [:not_found, "Not found", 404] ->
-        live_exception(socket, return_key, l("Not found"))
+        live_exception(socket, return_key, Bonfire.Fail.fail(:not_found))
 
       msg when is_binary(msg) ->
         live_exception(socket, return_key, msg)

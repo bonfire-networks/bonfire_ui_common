@@ -57,6 +57,21 @@ defmodule Bonfire.UI.Common.UndeadTest do
              ErrorHandling.undead(@socket, fn -> raise Needle.NotFound end)
   end
 
+  test "a returned not found on mount redirects to the not found page, as a raised one does" do
+    for fun <- [
+          fn -> {:error, :not_found} end,
+          fn -> {:error, "Not found"} end,
+          fn -> raise Bonfire.Fail, :not_found end
+        ] do
+      assert {:ok, %Socket{redirected: {_kind, %{to: "/error/not_found"}}}} =
+               ErrorHandling.undead(@socket, fun, {:mount, :ok})
+    end
+  end
+
+  test "a returned not found in an event becomes a notice" do
+    assert {:noreply, %Socket{}} = ErrorHandling.undead(@socket, fn -> {:error, :not_found} end)
+  end
+
   test "in the test env, an auth error still redirects to login" do
     assert {:noreply, %Socket{redirected: {_kind, %{to: "/login" <> _}}}} =
              ErrorHandling.undead(@socket, fn -> raise Bonfire.Fail.Auth, :needs_login end)
