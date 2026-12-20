@@ -20,10 +20,22 @@ defmodule Bonfire.UI.Common.StaticGenerator do
     :ok
   end
 
+  @default_paths ["/", "/about", "/conduct", "/privacy", "/impressum"]
+
+  @doc "Generates every configured path (see `paths/0`)."
   def batch do
-    # TODO: paths to cache in config
-    generate(["/", "/about", "/conduct", "/privacy", "/impressum"])
+    generate(paths())
   end
+
+  @doc """
+  The paths that the batch generates, and the only ones that a request under `/public/` can generate on demand, configured as `config :bonfire_ui_common, Bonfire.UI.Common.StaticGenerator, paths: [...]`. Each is an exact path with no trailing slash: a listed `/about` doesn't allow `/about/<section>`.
+
+  A request under `/public/` for any other path answers 404 without rendering anything, so that bots probing random paths cost no page render. To serve other pages from disk, use the cache that `Bonfire.UI.Common.MaybeStaticGeneratorPlug` writes on routes marked `purgeable: true`.
+  """
+  def paths, do: Config.get([__MODULE__, :paths], @default_paths)
+
+  @doc "Whether `paths/0` lists the path."
+  def generatable?(path), do: path in paths()
 
   def base_path, do: "public"
 
@@ -55,19 +67,17 @@ defmodule Bonfire.UI.Common.StaticGenerator do
   def generate(urls, opts \\ [])
 
   def generate(urls, opts) when is_list(urls) do
-    conn = Phoenix.ConnTest.build_conn()
-
     dest = opts[:dest] || dest_path(opts)
 
     maybe_clean_and_copy_assets(dest, opts)
 
     urls
     |> Enum.map(fn url ->
-      with {:ok, html} <- generate_html(conn, url) do
+      with {:ok, html} <- generate_html(url) do
         write_file(url, html, dest)
       end
     end)
-    |> IO.inspect(label: "generated and written")
+    |> debug("generated and written")
     |> Enum.frequencies_by(fn
       {:ok, _path} ->
         :ok
@@ -83,29 +93,22 @@ defmodule Bonfire.UI.Common.StaticGenerator do
     generate([url], opts)
   end
 
-  defp generate_html(conn, url) do
-    with html when is_binary(html) <-
-           get(conn, url, %{"cache" => "skip"})
-           |> Phoenix.ConnTest.html_response(200) do
-      {:ok, html}
-    else
-      e ->
-        {:error, e}
+  defp generate_html(url) do
+    case get(url, %{"cache" => "skip"}) do
+      %Plug.Conn{status: 200, resp_body: body} ->
+        {:ok, IO.iodata_to_binary(body)}
+
+      %Plug.Conn{status: status} ->
+        {:error, {:status, status}}
     end
   end
 
-  def get(conn, url, params_or_body) do
-    if function_exported?(Phoenix.ConnTest, :get, 3) do
-      Phoenix.ConnTest.get(conn, url, params_or_body)
-    else
-      Phoenix.ConnTest.dispatch(
-        conn,
-        Bonfire.Common.Config.endpoint_module(),
-        :get,
-        url,
-        params_or_body
-      )
-    end
+  @doc "Dispatches a GET request in-process through the endpoint, without a network round trip, and returns the resulting conn."
+  def get(url, params) do
+    endpoint = Bonfire.Common.Config.endpoint_module()
+
+    Plug.Test.conn(:get, url, params)
+    |> endpoint.call(endpoint.init([]))
   end
 
   defp write_file(path, content, dest) do

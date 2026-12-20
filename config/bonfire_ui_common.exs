@@ -234,3 +234,7 @@ config :cors_plug,
 #   "If-Modified-Since",
 #   "X-CSRF-Token"
 # ],
+
+# the pages the static generator's batch saves to disk, and the only ones a request under `/public/` may generate on demand (any other path there answers 404 without rendering anything). Exact paths, no trailing slash.
+config :bonfire_ui_common, Bonfire.UI.Common.StaticGenerator,
+  paths: ["/", "/about", "/conduct", "/privacy", "/impressum"]

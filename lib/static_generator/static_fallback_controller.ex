@@ -1,19 +1,23 @@
 defmodule Bonfire.UI.Common.StaticFallbackController do
   use Bonfire.UI.Common.Web, :controller
 
+  alias Bonfire.UI.Common.StaticGenerator
+
   def fallback(conn, %{"path" => path} = _params) do
     url = Path.join(["/"] ++ List.wrap(path))
-    info(url, "static page does not yet exist")
 
-    with %{error: _} <- Bonfire.UI.Common.StaticGenerator.generate(url) do
-      error(url, "Could not generate static file")
+    cond do
+      # bots probe random paths here: answer before rendering anything
+      not StaticGenerator.generatable?(url) ->
+        debug(url, "not a path configured for static generation")
+        not_found(conn)
 
-      conn
-      |> send_resp(404, "Page not found")
-      |> halt()
-    else
-      _ ->
-        public_url = Path.join(["/", Bonfire.UI.Common.StaticGenerator.base_path(), url])
+      match?(%{error: _}, StaticGenerator.generate(url)) ->
+        error(url, "Could not generate static file")
+        not_found(conn)
+
+      true ->
+        public_url = Path.join(["/", StaticGenerator.base_path(), url])
 
         info(
           public_url,
@@ -28,7 +32,10 @@ defmodule Bonfire.UI.Common.StaticFallbackController do
 
   def fallback(conn, _params) do
     error("static page does not exist")
+    not_found(conn)
+  end
 
+  defp not_found(conn) do
     conn
     |> send_resp(404, "Page not found")
     |> halt()
