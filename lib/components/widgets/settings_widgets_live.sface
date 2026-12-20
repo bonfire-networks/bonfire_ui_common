@@ -22,8 +22,12 @@
         tiles_only
         scope={@scope}
       />
-      <Bonfire.UI.Common.AddWidgetsLive area={area} addable={e(@widgets, :widgets_addable, area, [])}>
-        {!-- custom widgets are the instance's: written once, in the main area's sheet only (the form's ids are unique) --}
+      <Bonfire.UI.Common.AddWidgetsLive
+        area={area}
+        addable={e(@widgets, :widgets_addable, area, [])}
+        scope={@scope}
+      >
+        {!-- in the main area's sheet only: one form writes them for every area --}
         <details
           :if={@scope == :instance and area == :main}
           data-role="custom_widget"
@@ -34,7 +38,7 @@
             {l("Write your own widget")}
             <#Icon iconify="ph:caret-down" class="size-4 ml-auto group-open:rotate-180" />
           </summary>
-          <Bonfire.UI.Common.CustomWidgetFormLive slug={:text} class="px-4 pb-4" />
+          <Bonfire.UI.Common.CustomWidgetFormLive id="new_custom_widget" class="px-4 pb-4" />
         </details>
       </Bonfire.UI.Common.AddWidgetsLive>
     </div>

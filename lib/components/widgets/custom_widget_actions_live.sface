@@ -1,0 +1,31 @@
+<div data-role="custom_widget_actions" class="flex shrink-0 items-center gap-1">
+  <Bonfire.UI.Common.OpenModalLive
+    id={"#{@id}-edit"}
+    title_text={l("Edit %{widget}", widget: @widget.name)}
+    no_actions
+    open_modal_wrapper_class="flex"
+    open_btn_wrapper_class="relative grid shrink-0 place-items-center size-8 min-w-8 rounded-full text-muted hover:bg-fill-strong hover:text-base-content"
+  >
+    <:open_btn>
+      <span class="touch-target-hit-area" aria-hidden="true" />
+      <#Icon iconify="ph:pencil-simple" class="size-4.5" />
+    </:open_btn>
+    <Bonfire.UI.Common.CustomWidgetFormLive id={"#{@id}-edit"} custom={@widget.custom} />
+  </Bonfire.UI.Common.OpenModalLive>
+  <button
+    type="button"
+    id={"#{@id}-delete"}
+    data-role="delete_custom_widget"
+    phx-click="Bonfire.UI.Common.Widgets:delete_custom"
+    phx-value-slug={@widget.custom.slug}
+    data-confirm={l("Delete %{widget}? It will be removed everywhere, and this cannot be undone.",
+      widget: @widget.name
+    )}
+    title={l("Delete")}
+    class="relative grid shrink-0 place-items-center size-8 rounded-full text-error hover:bg-fill-strong opaque-on-click"
+  >
+    <span class="touch-target-hit-area" aria-hidden="true" />
+    <span class="sr-only">{l("Delete %{widget}", widget: @widget.name)}</span>
+    <#Icon iconify="ph:trash" class="size-4.5" />
+  </button>
+</div>

@@ -1,39 +1,40 @@
 <form
-  id={"custom_widget_#{@slug}_form"}
-  data-scope={"custom_widget_#{@slug}"}
+  id={"#{@id}_form"}
+  data-role="custom_widget_form"
   phx-submit="Bonfire.UI.Common.Widgets:save_custom"
   class={"flex flex-col gap-4", @class}
 >
-  <input name="scope" value="instance" type="hidden">
-  <div class="flex flex-col gap-1">
-    <p class="text-sm text-muted">{l(
-        "Write a widget of your own: once saved, it can be added like the others. Leave the text empty to take it out everywhere."
-      )}</p>
-  </div>
+  <input :if={@custom} type="hidden" name="slug" value={@custom.slug}>
+  <p class="text-sm text-muted">
+    {#if @custom}
+      {l("Changes show everywhere this widget is used.")}
+    {#else}
+      {l("Write a widget of your own: once saved, it can be added like the others.")}
+    {/if}
+  </p>
   <Bonfire.UI.Common.SettingsInputLive
-    scope={:instance}
-    input={"Bonfire.UI.Common.Widgets[custom][#{@slug}][title]"}
+    id={"#{@id}_title"}
+    keys={[]}
+    input="title"
+    current_value={e(@custom, :title, nil)}
     name={l("Title")}
-    keys={[Bonfire.UI.Common.Widgets, :custom, @slug, :title]}
     submit_button={false}
-    class="input w-full"
   />
   <Bonfire.UI.Common.SettingsTextareaLive
-    scope={:instance}
-    input={"Bonfire.UI.Common.Widgets[custom][#{@slug}][text]"}
+    id={"#{@id}_text"}
+    keys={[]}
+    input="text"
+    current_value={e(@custom, :text, nil)}
     name={l("Text")}
     description={l("Markdown: headings, links and images.")}
-    keys={[Bonfire.UI.Common.Widgets, :custom, @slug, :text]}
     submit_button={false}
   />
   <Bonfire.UI.Common.SettingsSelectLive
-    scope={:instance}
-    id={"custom_widget_#{@slug}_width"}
-    input={"Bonfire.UI.Common.Widgets[custom][#{@slug}][width]"}
+    id={"#{@id}_width"}
+    input="width"
+    current_value={e(@custom, :width, :any)}
     name={l("Width")}
     label_name={l("Width")}
-    keys={[Bonfire.UI.Common.Widgets, :custom, @slug, :width]}
-    default_value={:any}
     options={[
       any: l("Main area or sidebar"),
       wide: l("Main area only"),

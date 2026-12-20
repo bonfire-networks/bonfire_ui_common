@@ -64,6 +64,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
        socket
        |> maybe_assign_context(settings)
        |> maybe_push_nav_layout_reset(keys, params)
+       |> maybe_push_font_reset(keys, params)
        |> maybe_flash_saved(params)}
     end
   end
@@ -142,7 +143,7 @@ defmodule Bonfire.Common.Settings.LiveHandler do
       {:noreply,
        socket
        |> Bonfire.UI.Common.ThemeHelper.push_current_theme()
-       |> assign_flash(:info, l("You are now following the instance theme"))}
+       |> maybe_flash_saved(params, l("You are now following the instance theme"))}
     else
       # a failed delete must still return a valid reply (never a bare error tuple, which
       # would crash the LiveView); re-push the theme so whatever was applied stays in sync
@@ -484,9 +485,21 @@ defmodule Bonfire.Common.Settings.LiveHandler do
 
   defp maybe_push_nav_layout_reset(socket, _keys, _params), do: socket
 
+  # as for the nav layout: `reset_theme`, which ends Customize's reset, pushes the theme but not the font
+  defp maybe_push_font_reset(socket, "ui:font_family", params) do
+    if to_string(params["scope"] || e(assigns(socket), :scope, nil)) == "instance",
+      do: socket,
+      else: Bonfire.UI.Common.FontHelper.push_current_font(socket)
+  end
+
+  defp maybe_push_font_reset(socket, _keys, _params), do: socket
+
   # a form that saves as you click (Customize) sends `_quiet` so each click doesn't flash; so does Customize's reset, which deletes several keys in a row
-  defp maybe_flash_saved(socket, %{"_quiet" => "true"}), do: socket
-  defp maybe_flash_saved(socket, _attrs), do: assign_flash(socket, :info, l("Settings saved"))
+  defp maybe_flash_saved(socket, attrs, message \\ nil)
+  defp maybe_flash_saved(socket, %{"_quiet" => "true"}, _message), do: socket
+
+  defp maybe_flash_saved(socket, _attrs, message),
+    do: assign_flash(socket, :info, message || l("Settings saved"))
 
   # the theme mode chosen from a form (eg. Customize's Look tab) applies live, as `put_theme` does
   defp maybe_push_theme(socket, %{"_target" => ["ui", "theme", "preferred"]}),

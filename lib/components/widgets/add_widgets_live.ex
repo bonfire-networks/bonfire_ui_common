@@ -10,6 +10,9 @@ defmodule Bonfire.UI.Common.AddWidgetsLive do
   @doc "From `Bonfire.UI.Common.Widgets.place_assigns/4` (on a settings page, its `widgets_editing`)."
   prop addable, :list, default: []
 
+  @doc "`:instance` on the instance's settings, where custom widgets can be edited and deleted."
+  prop scope, :any, default: nil
+
   prop class, :css_class, default: nil
 
   @doc "Anything after the widgets in the sheet, eg. the custom widget form on a settings page."

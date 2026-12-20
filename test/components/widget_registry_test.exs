@@ -159,8 +159,6 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
     defp put_custom(custom),
       do: Process.put([:bonfire_ui_common, Bonfire.UI.Common.Widgets, :custom], custom)
 
-    defp custom_ids, do: for(%{id: id} <- Widgets.registry(), id in [:custom_text], do: id)
-
     test "an admin's custom widget is in the registry next to the declared ones, rendered as markdown text" do
       put_custom(%{text: %{title: "Start here", text: "Read **the guide**"}})
 
@@ -181,6 +179,18 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
              "the declared widgets are still there"
     end
 
+    test "each custom widget goes by its own title, or the start of its text without one" do
+      put_custom(%{
+        "a1" => %{title: "Start here", text: "Read **the guide**"},
+        "b2" => %{title: nil, text: "Say **hello**\n\nThen look around"},
+        # as saved before the title's key was declared
+        "c3" => %{title: :rules, text: "Be kind"}
+      })
+
+      assert %{custom_a1: "Start here", custom_b2: "Say hello", custom_c3: "rules"} =
+               Map.new(Widgets.custom(), &{&1.id, &1.name})
+    end
+
     test "a custom widget can be wide" do
       put_custom(%{text: %{title: "Start here", text: "Hello", width: :wide}})
 
@@ -195,10 +205,10 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
 
     test "a custom widget with no text isn't offered anywhere" do
       put_custom(%{text: %{title: "Start here", text: ""}})
-      assert custom_ids() == []
+      assert Widgets.custom() == []
 
       put_custom(nil)
-      assert custom_ids() == []
+      assert Widgets.custom() == []
     end
   end
 end

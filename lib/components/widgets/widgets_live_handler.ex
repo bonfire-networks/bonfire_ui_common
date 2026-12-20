@@ -28,15 +28,44 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
     |> assign_widgets(current_user(socket), nil)
   end
 
-  # the custom widget form (`Bonfire.UI.Common.CustomWidgetFormLive`, only rendered on a settings page), saved as any settings form. The sheet closes and the page's widgets are recomputed, so reopening it shows the new widget's card (the open sheet keeps what it opened with)
-  def handle_event("save_custom", attrs, socket) do
-    case Bonfire.Common.Settings.LiveHandler.handle_event("save", attrs, socket) do
-      {:noreply, socket} ->
-        Bonfire.UI.Common.OpenModalLive.close()
-        {:noreply, assign_widgets(socket, current_user(socket), removed(socket))}
+  # from `CustomWidgetFormLive`; without a `slug`, a new widget
+  def handle_event("save_custom", %{"text" => text} = params, socket) do
+    user = current_user(socket)
+
+    attrs = %{
+      title: String.trim(params["title"] || ""),
+      text: text,
+      width: params["width"] || "any"
+    }
+
+    with {:text, true} <- {:text, String.trim(text) != ""},
+         {:ok, slug} <- custom_slug(params["slug"]),
+         {:ok, settings} <- Widgets.save_custom(slug, attrs, put_opts(user, :instance)) do
+      Bonfire.UI.Common.OpenModalLive.close()
+
+      {:noreply, socket |> refresh(settings) |> assign_flash(:info, l("Widget saved"))}
+    else
+      {:text, false} ->
+        {:noreply, assign_flash(socket, :error, l("Write some text for the widget first."))}
 
       other ->
-        other
+        failed(socket, other, l("Could not save the widget. Please try again."))
+    end
+  end
+
+  def handle_event("delete_custom", %{"slug" => slug}, socket) when slug != "" do
+    with {:ok, slug} <- custom_slug(slug),
+         {:ok, settings} <-
+           Widgets.delete_custom(slug, put_opts(current_user(socket), :instance)) do
+      # its card may be in the open Add sheet
+      Bonfire.UI.Common.OpenModalLive.close()
+
+      {:noreply,
+       socket
+       |> refresh(settings, removed_unless(socket, :"custom_#{slug}"))
+       |> assign_flash(:info, l("Widget deleted"))}
+    else
+      other -> failed(socket, other, l("Could not delete the widget. Please try again."))
     end
   end
 
@@ -139,6 +168,10 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
     end
   end
 
+  # Customize's Done: what was removed stays removed, so reopening Customize doesn't offer an old Undo
+  def handle_event("done", _params, socket),
+    do: {:noreply, assign(socket, widgets_removed: nil)}
+
   # "Use instance defaults": deletes the person's own layout of the page (which widgets show, in which area, in what order), so the instance's applies again. Each widget's own options (eg. its feed) stay. Never at instance scope, whose values are the defaults themselves
   def handle_event("reset", _params, socket) do
     with {page, scope} when scope != :instance <- page_and_scope(socket),
@@ -182,6 +215,16 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
         Widgets.offered_on_page(page, user, scope: scope),
         &(to_string(&1.id) == id)
       )
+
+  # the slug as it's stored, of a custom widget that exists; nil for a new one
+  defp custom_slug(slug) when slug in [nil, ""], do: {:ok, nil}
+
+  defp custom_slug(slug) do
+    case Enum.find(Widgets.custom(), &(to_string(&1.custom.slug) == slug)) do
+      %{custom: %{slug: slug}} -> {:ok, slug}
+      nil -> {:error, :not_found}
+    end
+  end
 
   # matched against the page's own areas, never turned into an atom
   defp area_named(page, name), do: Enum.find(Widgets.areas(page), &(to_string(&1) == name))

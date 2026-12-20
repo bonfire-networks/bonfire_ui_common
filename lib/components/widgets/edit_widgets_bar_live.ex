@@ -2,7 +2,7 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
   @moduledoc """
   Edit mode's bottom bar. On a page opened by Customize (`with_done`), it holds the Layout · Look · Habits tabs and Done; Look and Habits open `CustomizeCardLive` above the bar. On a page that is always editing (a settings page), it shows only "Drag to rearrange" or Undo.
 
-  All of this is browser state: `data-customizing` and `data-widgets-editing` on `[data-widgets-editable]`, and `data-customize-tab` on the bar.
+  Which tab is open is browser state: `data-customizing` and `data-widgets-editing` on `[data-widgets-editable]`, and `data-customize-tab` on the bar.
   """
   use Bonfire.UI.Common.Web, :stateless_component
   alias Phoenix.LiveView.JS
@@ -44,11 +44,12 @@ defmodule Bonfire.UI.Common.EditWidgetsBarLive do
   def edit_on(js \\ %JS{}),
     do: JS.set_attribute(js, {"data-widgets-editing", "true"}, to: "[data-widgets-editable]")
 
-  @doc "Closes Customize and edit mode."
+  @doc "Closes Customize and edit mode, and drops a pending Undo."
   def edit_off(js \\ %JS{}) do
     js
     |> edit_off_only()
     |> JS.remove_attribute("data-customizing", to: "[data-widgets-editable]")
+    |> JS.push("Bonfire.UI.Common.Widgets:done")
   end
 
   defp edit_off_only(js),

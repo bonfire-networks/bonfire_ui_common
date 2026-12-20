@@ -69,7 +69,8 @@ defmodule Bonfire.UI.Common.WidgetsLive do
           {1, index}
 
         key ->
-          case e(order, Bonfire.Common.Types.maybe_to_atom(key), nil) do
+          # `ed`, as after a restart a custom widget's id is still a string in the saved order
+          case ed(order, Bonfire.Common.Types.maybe_to_atom(key), nil) do
             position when is_integer(position) -> {0, position}
             _ -> {1, index}
           end

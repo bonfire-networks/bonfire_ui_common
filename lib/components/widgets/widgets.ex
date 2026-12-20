@@ -2,7 +2,7 @@ defmodule Bonfire.UI.Common.Widgets do
   @moduledoc """
   Every widget places can offer: the ones extensions declare (`declare_widget`, see `Bonfire.UI.Common.WidgetModule`), and the custom ones admins write in instance settings.
 
-  A custom widget is stored at instance scope under `[Bonfire.UI.Common.Widgets, :custom, slug]` as `%{title:, text:, width:}`, and offered as `custom_<slug>`, rendered as markdown by `Bonfire.UI.Common.WidgetTextLive`. One without text isn't offered.
+  A custom widget is stored at instance scope under `[Bonfire.UI.Common.Widgets, :custom, slug]` as `%{title:, text:, width:}`, and offered as `custom_<slug>`, rendered as markdown by `Bonfire.UI.Common.WidgetTextLive`. One without text isn't offered. The slug is generated, so renaming a widget keeps its place and its embeds.
   """
   use Bonfire.Common.Utils
 
@@ -11,6 +11,28 @@ defmodule Bonfire.UI.Common.Widgets do
   alias Bonfire.Common.Types
   alias Bonfire.UI.Common.WidgetModule
   alias Bonfire.UI.Common.WidgetsLive
+
+  # declared so a title like "rules" stays text: undeclared values that name an existing atom or a number are saved as one
+  Settings.declare_key([Bonfire.UI.Common.Widgets, :custom, :*, :title],
+    category: :look_widgets,
+    name: l("Title"),
+    scopes: [:instance],
+    type: :string
+  )
+
+  Settings.declare_key([Bonfire.UI.Common.Widgets, :custom, :*, :text],
+    category: :look_widgets,
+    name: l("Text"),
+    scopes: [:instance],
+    type: :markdown
+  )
+
+  Settings.declare_key([Bonfire.UI.Common.Widgets, :custom, :*, :width],
+    category: :look_widgets,
+    name: l("Width"),
+    scopes: [:instance],
+    type: {:enum, [:any, :wide, :narrow]}
+  )
 
   @doc """
   The widgets a place shows, in order, as the `%{module, data, type}` maps `Bonfire.UI.Common.WidgetsLive` renders (with their `id`).
@@ -107,6 +129,8 @@ defmodule Bonfire.UI.Common.Widgets do
         module: widget.module,
         type: widget.type,
         order_id: widget[:order_id],
+        # what an admin wrote, for its edit form
+        custom: widget[:custom],
         data:
           Keyword.merge(
             List.wrap(widget.props),
@@ -118,8 +142,9 @@ defmodule Bonfire.UI.Common.Widgets do
         # whether it's shown when nobody has chosen: the flavour lists it in any area of the page, or the widget says so for this place and viewer
         default: widget.id in listed_ids or included_by_default?(widget.module, place, user),
         included:
-          Settings.get(
-            [place_module, :include, widget.id],
+          saved_choice(
+            [place_module, :include],
+            widget,
             widget.id in listed_ids or included_by_default?(widget.module, place, user),
             opts
           ) != false
@@ -139,11 +164,27 @@ defmodule Bonfire.UI.Common.Widgets do
     |> Enum.flat_map(&offered({place_module, &1}, context, opts))
   end
 
-  @doc "Widgets in the order a drop left them: `order` is the `Draggable` hook's `target_order`, matched by `key_fun`; unnamed ones go last."
+  @doc """
+  Widgets in the order a drop left them: `order` is the `Draggable` hook's `target_order`, matched by `key_fun`.
+
+  The page doesn't know about hidden widgets, so `order` doesn't name them: each stays right after the widget it followed (or first, if it followed none), so that showing it again puts it back there.
+
+      iex> Bonfire.UI.Common.Widgets.sort_dropped(["a", "hidden", "b", "c"], ["a", "c", "b"], & &1)
+      ["a", "hidden", "c", "b"]
+
+      iex> Bonfire.UI.Common.Widgets.sort_dropped(["hidden", "a", "b"], ["b", "a"], & &1)
+      ["hidden", "b", "a"]
+  """
   def sort_dropped(widgets, order, key_fun) do
-    Enum.sort_by(widgets, fn widget ->
-      Enum.find_index(order, &(&1 == key_fun.(widget))) || length(order)
-    end)
+    {positioned, _last} =
+      Enum.map_reduce(widgets, -1, fn widget, previous ->
+        position = Enum.find_index(order, &(&1 == key_fun.(widget))) || previous
+        {{widget, position}, position}
+      end)
+
+    positioned
+    |> Enum.sort_by(&elem(&1, 1))
+    |> Enum.map(&elem(&1, 0))
   end
 
   @doc "Saves a place's order, hidden widgets included so they keep their place."
@@ -207,13 +248,26 @@ defmodule Bonfire.UI.Common.Widgets do
         only
 
       allowed ->
-        saved = Settings.get([place_module, :area, widget.id], nil, opts)
+        saved = saved_choice([place_module, :area], widget, nil, opts)
 
         Enum.find(allowed, &(to_string(&1) == to_string(saved))) ||
           Enum.find(allowed, &List.keymember?(listed_in[&1], widget.id, 0)) ||
           hd(allowed)
     end
   end
+
+  # after a restart a custom widget's id is still a string here: the settings load before anything makes its atom
+  defp saved_choice(keys, %{custom: %{}, id: id}, default, opts) do
+    saved = Map.new(Settings.get(keys, nil, opts) || [])
+
+    with nil <- Map.get(saved, id),
+         nil <- Map.get(saved, to_string(id)) do
+      default
+    end
+  end
+
+  defp saved_choice(keys, widget, default, opts),
+    do: Settings.get(keys ++ [widget.id], default, opts)
 
   defp allows?(:wide, area), do: not sidebar?(area)
   defp allows?(:narrow, area), do: sidebar?(area)
@@ -327,25 +381,73 @@ defmodule Bonfire.UI.Common.Widgets do
     end
   end
 
+  @doc "Saves a custom widget's `%{title:, text:, width:}` at instance scope: a new one when `slug` is nil. `opts` are `Settings.put/3`'s, which refuses anyone but an admin."
+  def save_custom(slug, attrs, opts) do
+    # never made an atom: it would be a string again after a restart, and `Settings.delete/2` needs the key as stored
+    slug = slug || Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
+
+    with {:ok, settings} <- Settings.put([__MODULE__, :custom, slug], attrs, opts) do
+      bust_embed("custom_#{slug}")
+      {:ok, settings}
+    end
+  end
+
+  @doc "Deletes a custom widget, so every place and embed loses it."
+  def delete_custom(slug, opts) do
+    with {:ok, settings} <- Settings.delete([__MODULE__, :custom, slug], opts) do
+      bust_embed("custom_#{slug}")
+      {:ok, settings}
+    end
+  end
+
+  # titles and texts saved before their keys were declared may be atoms or numbers
+  defp stored_text(value), do: value |> Types.maybe_to_string() |> Enums.filter_empty(nil)
+
+  @doc """
+  What a custom widget is called in lists: its title, else the start of its text.
+
+      iex> Bonfire.UI.Common.Widgets.custom_name("Start here", "Read **the guide**")
+      "Start here"
+
+      iex> Bonfire.UI.Common.Widgets.custom_name(nil, "Read **the guide**\\n\\nThen say hello")
+      "Read the guide"
+  """
+  def custom_name(title, text) do
+    with nil <- title,
+         # the start is enough, as this runs wherever widgets are listed
+         plain when is_binary(plain) <-
+           text |> String.slice(0, 300) |> Text.markdown_to_text(),
+         [line | _] <- String.split(plain, "\n", trim: true) do
+      Text.truncate(line, 60, "…")
+    else
+      title when is_binary(title) -> title
+      # eg. only an image
+      _ -> l("Custom widget")
+    end
+  end
+
   defp custom_widget(slug, stored) do
-    case ed(stored, :text, nil) do
-      text when is_binary(text) and text != "" ->
-        title = ed(stored, :title, nil)
+    case stored_text(ed(stored, :text, nil)) do
+      text when is_binary(text) ->
+        title = stored_text(ed(stored, :title, nil))
         id = :"custom_#{slug}"
+
+        width =
+          case to_string(ed(stored, :width, nil)) do
+            "wide" -> :wide
+            "narrow" -> :narrow
+            _ -> :any
+          end
 
         %{
           id: id,
           # saved orders key on this, as every custom widget is the same component
           order_id: id,
-          name: if(is_binary(title) and title != "", do: title, else: l("Custom widget")),
+          name: custom_name(title, text),
+          custom: %{slug: slug, title: title, text: text, width: width},
           icon: nil,
           description: nil,
-          width:
-            case to_string(ed(stored, :width, nil)) do
-              "wide" -> :wide
-              "narrow" -> :narrow
-              _ -> :any
-            end,
+          width: width,
           current_user_required: false,
           embeddable: true,
           props: [widget_title: title, text: text],

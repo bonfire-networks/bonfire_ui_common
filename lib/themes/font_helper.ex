@@ -96,12 +96,16 @@ defmodule Bonfire.UI.Common.FontHelper do
   font CSS link's href and updates the `--font-sans` CSS variable. Keeps the head in sync
   without requiring a full page refresh.
   """
-  def push_font(socket, font_family_raw) when is_binary(font_family_raw) do
-    {font_name, href} = resolve(font_family_raw)
-    Phoenix.LiveView.push_event(socket, "set_font", %{font_name: font_name, href: href})
-  end
+  def push_font(socket, font_family_raw) when is_binary(font_family_raw),
+    do: push_resolved_font(socket, resolve(font_family_raw))
 
   def push_font(socket, _), do: socket
+
+  @doc "Pushes the font that applies to the current user (see `font_for/1`), eg. after their own choice was deleted."
+  def push_current_font(socket), do: push_resolved_font(socket, font_for(socket))
+
+  defp push_resolved_font(socket, {font_name, href}),
+    do: Phoenix.LiveView.push_event(socket, "set_font", %{font_name: font_name, href: href})
 
   defp static_path(path),
     do: Bonfire.Common.Config.endpoint_module().static_path(path)

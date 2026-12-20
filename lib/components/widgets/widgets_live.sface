@@ -11,7 +11,15 @@
     else: "Bonfire.Common.Settings:reorder_widget"}
   data-sortable-group={if @editable, do: "#{inspect(@editable)}_widgets"}
   data-sortable-touch={@editable && "true"}
-  class={@container_class || "menu w-full p-0"}
+  data-empty-label={if @editable && @widgets in [nil, []], do: l("Drag a widget here")}
+  class={
+    @container_class || "menu w-full p-0",
+    # drawn with `::before`, as any child of the list would count as one of its items when dragging
+    if(@editable && @widgets in [nil, []],
+      do:
+        "before:hidden widgets-editing:before:content-[attr(data-empty-label)] widgets-editing:before:flex before:items-center before:justify-center before:h-16 before:rounded-box before:border before:border-dashed before:border-divider before:type-meta before:text-muted widgets-editing:has-[>li]:before:hidden"
+    )
+  }
   data-showing-within={@showing_within}
 >
   {#if is_list(@widgets) and @widgets != []}

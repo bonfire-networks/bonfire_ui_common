@@ -26,7 +26,7 @@
             <span class="type-name">{widget.name}</span>
             <span :if={widget.description} class="type-caption text-muted">{widget.description}</span>
             <Bonfire.UI.Common.WidgetSkeletonLive shape={widget[:skeleton]} />
-            <div class="flex mt-auto pt-2">
+            <div class="flex items-center justify-between mt-auto pt-2">
               <button
                 type="button"
                 id={"add_widget_#{@area}_#{widget.id}"}
@@ -39,6 +39,11 @@
                 <#Icon iconify="ph:plus-bold" class="size-4" />
                 {l("Add")}
               </button>
+              <Bonfire.UI.Common.CustomWidgetActionsLive
+                :if={@scope == :instance and widget[:custom]}
+                id={"add_widget_#{@area}_#{widget.id}"}
+                widget={widget}
+              />
             </div>
           </li>
         {/for}

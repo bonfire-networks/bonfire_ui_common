@@ -42,7 +42,10 @@ defmodule Bonfire.UI.Common.CustomizeCardLive do
       end)
 
     if tab == "look",
-      do: JS.push(js, "Bonfire.Common.Settings:reset_theme", value: %{scope: scope}),
+      do:
+        JS.push(js, "Bonfire.Common.Settings:reset_theme",
+          value: %{scope: scope, _quiet: "true"}
+        ),
       else: js
   end
 
