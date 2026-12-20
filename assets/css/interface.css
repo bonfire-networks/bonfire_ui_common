@@ -290,8 +290,8 @@ html:not([data-ui-preset="typographic"]) {
     text-transform: uppercase;
   }
 
-  /* flat activities inside dashboard widgets (not the feed) */
-  [data-id="user_dashboard"] [data-showing-within="main"] .activity_wrapper:not([data-widget-id="feed"] .activity_wrapper) {
+  /* flat activities inside dashboard widgets (not the feeds) */
+  [data-id="user_dashboard"] [data-showing-within="main"] .activity_wrapper:not(:is([data-widget-id="feed"], [data-widget-id="group_updates"]) .activity_wrapper) {
     border-width: 0;
     border-radius: 0;
     background-color: transparent;

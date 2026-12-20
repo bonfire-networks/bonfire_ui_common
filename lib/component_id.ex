@@ -111,11 +111,12 @@ defmodule Bonfire.UI.Common.ComponentID do
     # {:noreply, socket}
   end
 
-  defp component_ids(component_module, object_ids) when is_list(object_ids) do
-    Enum.map(object_ids, &component_ids(component_module, &1))
+  @doc "The ids of the components saved for an object in this process. Doesn't warn when there are none, unlike `send_updates/4`."
+  def component_ids(component_module, object_ids) when is_list(object_ids) do
+    Enum.flat_map(object_ids, &component_ids(component_module, &1))
   end
 
-  defp component_ids(component_module, object_id),
+  def component_ids(component_module, object_id),
     do: dictionary_key_id(component_module, object_id) |> component_ids()
 
   defp component_ids(dictionary_key_id) when is_binary(dictionary_key_id) do
