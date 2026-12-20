@@ -93,7 +93,7 @@ defmodule Bonfire.UI.Common.ExtraLocalesLive do
       ["c", "a", "b"]
   """
   def move_item(list, from, to)
-      when from != to and from in 0..(length(list) - 1) and to in 0..(length(list) - 1) do
+      when from != to and from in 0..(length(list) - 1)//1 and to in 0..(length(list) - 1)//1 do
     item = Enum.at(list, from)
 
     list
