@@ -64,8 +64,7 @@
       @widget[:wrapper_class] || @wrapper_class,
       group:
         not is_nil(@widget[:page]) and (@page == @widget[:page] or @selected_tab == @widget[:page]),
-      "widget-editable widgets-editing:block! widgets-editing:[--widget-content:none]":
-        @editable,
+      "widget-editable widgets-editing:block! widgets-editing:[--widget-content:none]": @editable,
       "widgets-editing:rounded-box widgets-editing:ring-1 widgets-editing:ring-inset widgets-editing:ring-divider widgets-editing:bg-base-100":
         @editable
     ]}
