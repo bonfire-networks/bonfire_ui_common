@@ -29,7 +29,7 @@ defmodule Bonfire.UI.Common.ErrorHandling do
       live_exception(
         socket,
         return_key,
-        l("Not found"),
+        l("Not Found"),
         nil,
         __STACKTRACE__
       )
@@ -273,7 +273,7 @@ defmodule Bonfire.UI.Common.ErrorHandling do
          %{term: {:error, :not_found}},
          stacktrace
        ) do
-    live_exception(socket, return_key, l("Not found"), nil, stacktrace)
+    live_exception(socket, return_key, l("Not Found"), nil, stacktrace)
   end
 
   defp term_error(msg, socket, return_key, error, stacktrace) do
@@ -396,7 +396,7 @@ defmodule Bonfire.UI.Common.ErrorHandling do
         refused_or_login(%{code: refused}, socket, return_key)
 
       # as a `Bonfire.Fail`, so it is handled as a raised one: the not found page on mount, and not reported to Sentry
-      not_found when not_found in [:not_found, "Not found", 404] ->
+      not_found when not_found in [:not_found, "Not Found", 404] ->
         live_exception(socket, return_key, Bonfire.Fail.fail(:not_found))
 
       msg when is_binary(msg) ->

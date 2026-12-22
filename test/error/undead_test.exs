@@ -60,7 +60,7 @@ defmodule Bonfire.UI.Common.UndeadTest do
   test "a returned not found on mount redirects to the not found page, as a raised one does" do
     for fun <- [
           fn -> {:error, :not_found} end,
-          fn -> {:error, "Not found"} end,
+          fn -> {:error, "Not Found"} end,
           fn -> raise Bonfire.Fail, :not_found end
         ] do
       assert {:ok, %Socket{redirected: {_kind, %{to: "/error/not_found"}}}} =
