@@ -1,22 +1,22 @@
-{!-- collapsed, the newest upload shows its alt text and actions without Edit, on a row of its own, until its Done button adds `alt_done` --}
+{!-- collapsed, the newest upload shows its alt text and actions without Edit, on a row of its own, until its Done button adds `alt-done` --}
 <div
   id={@dom_id}
   data-role="upload_entry"
   data-ref={@ref}
   data-media-id={@media_id}
   class={[
-    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:basis-full group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:flex-row",
-    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:items-start group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:gap-3",
+    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:basis-full group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:flex-row",
+    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:items-start group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:gap-3",
     # room for the Edit button, at the top right
-    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:pr-20",
-    "flex flex-col items-center shrink-0 group group/entry relative",
+    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:pr-20",
+    "upload-entry flex flex-col items-center shrink-0 group group/entry relative",
     "group-[.expanded]/uploads:flex-row group-[.expanded]/uploads:gap-3",
     "group-[.expanded]/uploads:items-start group-[.expanded]/uploads:p-2.5",
     "group-[.expanded]/uploads:border-b group-[.expanded]/uploads:border-divider",
     # an image goes above its alt text while that is written
     "group-[.expanded]/uploads:has-[textarea:focus]:flex-col group-[.expanded]/uploads:has-[textarea:focus]:items-stretch":
       image?(@type),
-    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:has-[textarea:focus]:flex-col group-[:not(.expanded)]/uploads:[&:last-child:not(.alt_done)]:has-[textarea:focus]:items-stretch":
+    "group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:has-[textarea:focus]:flex-col group-[:not(.expanded)]/uploads:[&:last-child:not(.alt-done)]:has-[textarea:focus]:items-stretch":
       image?(@type)
   ]}
 >
@@ -79,7 +79,7 @@
         "text-xs truncate max-w-16 text-muted mt-0.5",
         "group-[.expanded]/uploads:text-xs group-[.expanded]/uploads:max-w-none",
         "group-[.expanded]/uploads:text-muted group-[.expanded]/uploads:mt-0",
-        "group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt_done)]/entry:hidden"
+        "group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt-done)]/entry:hidden"
       ]}
     >{@name}</span>
 
@@ -91,7 +91,7 @@
     {!-- Expanded: metadata editing (alt text, actions) --}
     <div class={[
       "hidden group-[.expanded]/uploads:flex flex-col gap-1.5",
-      "group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt_done)]/entry:flex group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt_done)]/entry:flex-1 group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt_done)]/entry:min-w-0"
+      "group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt-done)]/entry:flex group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt-done)]/entry:flex-1 group-[:not(.expanded)]/uploads:group-[:last-child:not(.alt-done)]/entry:min-w-0"
     ]}>
       {#for err <- @errors}
         <p class="text-xs text-error">{err} {l("Please remove it before continuing.")}</p>

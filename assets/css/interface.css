@@ -343,10 +343,11 @@ html:not([data-ui-preset="typographic"]) {
     min-width: 0;
   }
 
+  /* What a `:has()` rule styles is found by class here, not by attribute: with an attribute, every change restyles all elements that have it. */
   /* Both placements stay available for client-side preset switching; Stream reads the group as part of the author line. */
   .activity_wrapper
     article:has(> [data-role="subject"] [data-role="author_group"])
-    > [data-role="published_in"] {
+    > .published-in {
     display: none;
   }
 
@@ -357,7 +358,7 @@ html:not([data-ui-preset="typographic"]) {
     line-height: var(--text-base--line-height);
     overflow-wrap: anywhere;
 
-    > [data-id="subject_name"] {
+    > .subject-name {
       display: inline;
       white-space: normal;
     }
@@ -612,7 +613,7 @@ html:not([data-ui-preset="typographic"]) {
   /* The other way round below 80rem: the page header names the page, so the feed's own
      heading ("All activities") stays for screen readers only (it labels the section). */
   @media (width < 80rem) {
-    & main:has([data-id="user_dashboard"]) [data-id="feed"] aside > [data-role="widget-header"] {
+    & main:has([data-id="user_dashboard"]) [data-id="feed"] aside > .widget-header {
       position: absolute;
       width: 1px;
       height: 1px;

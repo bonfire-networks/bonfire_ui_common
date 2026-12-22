@@ -714,7 +714,7 @@ html[data-ui-preset="typographic"] [data-reply-context] > [data-role="thread_hea
 
 /* Stop the dots above a publication banner. */
 html[data-ui-preset="typographic"] [data-reply-context]:has(> [data-role="published_in"])
-  > [data-role="thread_header"]::before {
+  > .thread-header::before {
   height: 100%;
 }
 

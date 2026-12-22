@@ -1,7 +1,7 @@
 <div
   :if={Enum.count(@uploads.files.entries) > 0 or @picked_media != []}
   id={deterministic_dom_id(__MODULE__, nil, "upload-preview", @parent_id)}
-  class="uploads_preview group/uploads relative bg-fill shrink-0"
+  class="uploads_preview composer-uploads group/uploads relative bg-fill shrink-0"
 >
   {!-- Entries container: horizontal strip (collapsed) / vertical list (expanded) --}
   <div class={[
@@ -93,12 +93,12 @@
     {/for}
   </div>
 
-  {!-- Done, in the toggle's place while the newest upload shows its alt text on its own row (collapsed): puts it back in the strip of thumbnails, which brings the toggle back --}
+  {!-- Done, in the toggle's place while the newest upload shows its alt text on its own row (collapsed): puts it back in the strip of thumbnails, which brings the toggle back. No `_` in the class names used in variants: Tailwind reads it as a space --}
   <button
     type="button"
     data-role="alt_done"
-    class="hidden btn btn-primary btn-sm absolute top-3 right-3 z-10 gap-1 group-[:not(.expanded):has([data-role=upload_entry]:last-child:not(.alt_done))]/uploads:flex"
-    phx-click={JS.add_class("alt_done",
+    class="hidden btn btn-primary btn-sm absolute top-3 right-3 z-10 gap-1 [.composer-uploads:not(.expanded):has(.upload-entry:last-child:not(.alt-done))_&]:flex"
+    phx-click={JS.add_class("alt-done",
       to:
         "#" <>
           deterministic_dom_id(__MODULE__, nil, "upload-preview", @parent_id) <>
@@ -113,11 +113,11 @@
   <button
     type="button"
     data-role="upload_toggle"
-    class="btn btn-ghost btn-soft btn-sm absolute top-3 right-3 z-10 group-[:not(.expanded):has([data-role=upload_entry]:last-child:not(.alt_done))]/uploads:hidden"
+    class="btn btn-ghost btn-soft btn-sm absolute top-3 right-3 z-10 [.composer-uploads:not(.expanded):has(.upload-entry:last-child:not(.alt-done))_&]:hidden"
     phx-click={JS.toggle_class("expanded",
       to: "#" <> deterministic_dom_id(__MODULE__, nil, "upload-preview", @parent_id)
     )
-    |> JS.add_class("alt_done",
+    |> JS.add_class("alt-done",
       to:
         "#" <>
           deterministic_dom_id(__MODULE__, nil, "upload-preview", @parent_id) <>

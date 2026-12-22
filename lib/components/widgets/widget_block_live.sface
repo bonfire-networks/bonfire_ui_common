@@ -7,7 +7,7 @@
   <div
     :if={@widget_title || slot_assigned?(:action) || (@view_all_to && !@empty) ||
       show_reset?(@reset_cache_event, @can_reset, @__context__)}
-    class={"flex items-center justify-between", header_class(@title_class)}
+    class={"widget-header flex items-center justify-between", header_class(@title_class)}
     data-role="widget-header"
   >
     <div :if={@widget_title} class="min-w-0">

@@ -650,6 +650,7 @@ textarea:focus,
 @source "../../../config/current_flavour/assets/components.css";
 @plugin "@tailwindcss/typography";
 @plugin "tailwindcss-safe-area";
+@plugin "./group_has_plugin.mjs";
 
 /* Divider upload preview: override object-cover on the inner img */
 .divider-upload-preview img {
@@ -661,11 +662,14 @@ textarea:focus,
 
 /* `dropdown` excluded: its `.dropdown > :not(:has(~ [class*=dropdown-content])):focus`
    made every class change anywhere restyle the whole page (~110 ms per change at 4x CPU,
-   on every LiveView patch that touches a class). Menus use DropdownLive instead. */
+   on every LiveView patch that touches a class). Menus use DropdownLive instead.
+   `filter` excluded for the same reason, and unused. The form controls are too, and come back
+   without those rules from the plugin below. */
 @plugin "daisyui" {
   themes: false;
-  exclude: dropdown;
+  exclude: dropdown, filter, fileinput, input, select, textarea, toggle;
 }
+@plugin "./daisyui_form_controls_plugin.mjs";
 
 
 
@@ -802,6 +806,13 @@ textarea {
 
 /* Edit mode (`data-widgets-editing`, set in the browser). `body:has()` so it also reaches the layout's sidebar. */
 @custom-variant widgets-editing (body:has([data-widgets-editing]) &);
+
+/* Edit mode shows a widget's tile instead of its content. The tile sets `--widget-content: none`, rather than `widgets-editing:` hiding its children: a `:has()` rule that styles any child restyles the whole page on every change. In its own layer, so `revert-layer` leaves the content as it was outside edit mode. */
+@layer widget-content {
+  .widget-editable > :not([data-role="widget-edit-controls"]) {
+    display: var(--widget-content, revert-layer);
+  }
+}
 
 /* Accent colours a member lays over any theme (`[:ui, :theme, :accent]`, `ThemeHelper.accents/0`). On `<html>`, and on Customize's swatches so each draws its own colour. `light-dark()` follows the theme's `color-scheme`. A custom palette, inline on `<html>`, still wins. */
 [data-accent="blue"] {
@@ -2296,19 +2307,13 @@ div[data-id="object_body"].prose h2 {
   margin-bottom: 0.25em !important;
 }
 
-/* Select 'a' elements with exactly 3 direct span children */
-div[data-id="object_body"]
-  a:has(> span:nth-of-type(3)):not(:has(> span:nth-of-type(4)))
-  > span:first-of-type,
-div[data-id="object_body"]
-  a:has(> span:nth-of-type(3)):not(:has(> span:nth-of-type(4)))
-  > span:last-of-type {
+/* 'a' elements with exactly 3 direct span children, counted from both ends: with `:has()` on the link, every change restyled every span */
+div[data-id="object_body"] a > span:first-of-type:nth-last-of-type(3),
+div[data-id="object_body"] a > span:nth-of-type(3):last-of-type {
   display: none;
 }
 
-div[data-id="object_body"]
-  a:has(> span:nth-of-type(3)):not(:has(> span:nth-of-type(4)))
-  > span:nth-of-type(2)::after {
+div[data-id="object_body"] a > span:nth-of-type(2):nth-last-of-type(2)::after {
   content: "...";
 }
 
@@ -2618,7 +2623,7 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
 }
 
 .drag-ghost {
-  @apply bg-zinc-300 border-0;
+  @apply bg-fill-strong border-0;
 }
 
 .split-col {
@@ -2708,7 +2713,8 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
 [data-show-first]:not(:has(> input:checked)) [data-role="show-all"] [data-when="open"] {
   display: none;
 }
-[data-show-first]:has(> input:focus-visible) [data-role="show-all"] {
+[data-show-first] > input:focus-visible ~ [data-role="show-all"],
+[data-show-first] > input:focus-visible ~ * > [data-role="show-all"] {
   outline: 2px solid currentColor;
   outline-offset: 2px;
   border-radius: 4px;
@@ -3388,9 +3394,7 @@ body:has(
 }
 
 /* Streamed rows outlive the last fetched page, so a zero page count is not an empty feed. */
-[data-id="feed"]:has(
-    [data-id="feed_activity_list"] > .activity_wrapper:not(.hidden) > :not([data-hidden="all"])
-  ) [data-id="empty-feed"] {
+[data-id="feed"]:has(.activity_wrapper:not(.hidden) > :not([data-hidden="all"])) .empty-feed {
   display: none;
 }
 
