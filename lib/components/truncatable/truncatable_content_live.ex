@@ -19,6 +19,7 @@ defmodule Bonfire.UI.Common.TruncatableContentLive do
   prop body_parts, :any, default: nil
   # a sensitive post: its inline media are covered, as in the attachment list
   prop cw, :any, default: nil
+
   # unless a content warning's own Show opens the whole body (see `Bonfire.UI.Social.Activity.MediaLive`)
   prop behind_warning, :boolean, default: false
 end
