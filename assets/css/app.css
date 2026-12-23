@@ -2120,6 +2120,63 @@ dialog.motion-modal.motion-sheet:not([open]) .modal-box {
   transition: transform var(--transition-duration-slow) var(--ease-sheet);
 }
 
+/* An opened row is a page: the rest of the widget hides, and the row stays on top as its back button. */
+[data-role="feed_preferences_widget"] {
+  .feed-filter-summary h4,
+  [data-role="row_label"] {
+    color: var(--color-base-content);
+  }
+
+  /* the hover fill reaches past the text, also in the filters' scroller, which would clip it */
+  .feed-filter-summary,
+  :is([data-role="feed_advanced_filters_wrapper"], [data-role="feed_top_filters"]) .overflow-y-auto {
+    margin-inline: calc(var(--spacing) * -2.5);
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+
+  .feed-filter-summary.w-full {
+    width: calc(100% + var(--spacing) * 5);
+  }
+
+  @media (pointer: fine) {
+    .feed-filter-summary {
+      min-height: calc(var(--spacing) * 9);
+    }
+  }
+
+  /* it leaves the feed, so a line sets it apart from the rows that change it */
+  [data-role="feed_menu_manage"] {
+    /* the bottom takes back the card's padding, to leave the same gap as under the line */
+    margin: calc(var(--spacing) * 1.5) calc(var(--spacing-card) * -1) calc(var(--spacing) * 1.5 - var(--spacing-card));
+    padding: calc(var(--spacing) * 1.5) var(--spacing-card) 0;
+    border-top: 1px solid color-mix(in oklab, var(--divider-color) 50%, transparent);
+  }
+
+  &:has([data-id="widget_customize_feed"] > details[open], [data-role="open_modal"][aria-expanded="true"])
+    :is([data-role="widget-header"], [data-role="feed_top_filters"], [data-role="feed_preferences_footer"], [data-role="feed_menu_manage"]),
+  &:has([data-id="widget_customize_feed"] > details[open]) [data-role="feed_advanced_filters_wrapper"],
+  [data-id="widget_customize_feed"]:has(> details[open]) > details:not([open]),
+  &:has([data-role="open_modal"][aria-expanded="true"]) [data-id="widget_customize_feed"] > details,
+  [data-id="widget_customize_feed"] > details[open] > summary [data-role="row_value"] {
+    display: none;
+  }
+
+  [data-id="widget_customize_feed"] > details[open] > summary,
+  [data-role="open_modal"][aria-expanded="true"] [data-role="feed_advanced_filters"] {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+
+    h4,
+    [data-role="row_label"] {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    [data-role="row_caret"] {
+      rotate: 180deg;
+    }
+  }
+}
+
 .main_object_in_thread {
   @apply !pl-5;
 }

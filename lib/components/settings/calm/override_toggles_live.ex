@@ -1,25 +1,14 @@
 defmodule Bonfire.UI.Common.Settings.Calm.OverrideTogglesLive do
   @moduledoc """
   Level 2 of the calm-empowerment settings pattern (see `Bonfire.Common.Settings.Calm`): outcome-named override toggles that each bump a curated bundle of knobs ON TOP of the selected preset, without changing it.
-
-  DaisyUI toggles can either submit the containing form or post their key and desired state individually, so consumers can choose the event contract they need.
   """
   use Bonfire.UI.Common.Web, :stateless_component
 
-  @doc "Event sent by the form or each toggle; override to funnel changes to a component instead of Settings."
-  prop event_name, :string, default: "Bonfire.Common.Settings:set"
-  @doc "Optional `phx-target` (e.g. a component DOM selector) for `event_name`."
-  prop event_target, :any, default: nil
-
-  @doc "`:form` serializes the complete form; `:click` sends each toggle's `key` and desired `on` state independently."
-  prop event_mode, :atom, default: :form, values: [:form, :click]
-  @doc "Settings scope; pass `nil` to omit (when not posting to the Settings funnel)."
+  @doc "Settings scope"
   prop scope, :atom, default: :instance
-  @doc "Used for the form's `data-scope` attribute."
+  @doc "Used for the form's id and `data-scope` attribute."
   prop form_name, :string, required: true
 
-  @doc "Unique DOM id for the form; defaults to `\"<form_name>_form\"` (pass explicitly when several instances of the same form can coexist, e.g. per feed)."
-  prop form_id, :string, default: nil
   @doc "Optional data-role for the form (test selector hook)."
   prop form_role, :string, default: nil
   @doc "Form layout classes; override when a compact host surface needs a denser rhythm."

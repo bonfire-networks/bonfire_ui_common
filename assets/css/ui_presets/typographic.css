@@ -518,56 +518,8 @@ html[data-ui-preset="typographic"] [data-id="secondary_sidebar_widgets"] [data-r
   border-block: var(--hairline);
 }
 
-html[data-ui-preset="typographic"] [data-id="widget_customize_feed"] [data-role="feed_override_toggles"] {
-  @apply pb-1;
-}
-
-html[data-ui-preset="typographic"] [data-id="widget_customize_feed"] [data-role="calm_override_name"] {
-  @apply text-base-content;
-}
-
-/* Feed preferences: the widget renders stock controls, so each one is mapped to its atom here. */
 html[data-ui-preset="typographic"] [data-role="feed_preferences_widget"] {
-  /* Same round, outlined reset as every other widget header. */
-  [data-role="feed_preferences_reset"] {
-    width: 2rem;
-    height: 2rem;
-    border: var(--hairline);
-    border-radius: 9999px;
-    color: var(--color-primary);
-  }
-
-  [data-role="feed_order_row"] label {
-    color: var(--color-base-content);
-  }
-
-  /* The sort select is a neutral pill; the form draws the chevron because a select has no pseudo-elements. */
-  /* The form spreads its items with justify-between, which would push the chevron away from the select; the select's auto margin does that job instead. */
-  [data-role="feed_order_row"] {
-    justify-content: flex-start;
-  }
-
-  [data-role="feed_order_row"] select {
-    margin-inline-start: auto;
-    min-height: var(--pill-height);
-    padding: 0 2.25rem 0 var(--pill-padding-x);
-    border: var(--hairline);
-    border-radius: var(--radius-field);
-    background-color: var(--color-base-100);
-    text-decoration: none;
-  }
-
-  [data-role="feed_order_row"]::after {
-    content: "";
-    width: 0.75rem;
-    height: 0.75rem;
-    margin-inline: -2.25rem 0.75rem; /* offsets the form gap so the select stays flush right */
-    background-color: currentColor;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
-    pointer-events: none;
-  }
-
-  /* "Save as custom feed" is the outlined accent pill, "More filters" the neutral one. */
+  /* "Save feed" is the outlined accent pill. */
   [data-role="save_custom_feed"] > summary {
     margin: 0;
     padding-inline: var(--pill-padding-x);
@@ -576,35 +528,8 @@ html[data-ui-preset="typographic"] [data-role="feed_preferences_widget"] {
     border-radius: var(--radius-field);
   }
 
-  /* One rhythm: every row is a pill-height row, rows sit a stack-gap apart, and the footer keeps the same gap under its divider. */
-  [data-id="widget_customize_feed"],
-  [data-role="feed_override_toggles"] {
+  [data-id="widget_customize_feed"] {
     row-gap: var(--stack-gap);
-    padding-bottom: 0;
-  }
-
-  [data-role="calm_override_group"] {
-    min-height: var(--pill-height);
-    padding-block: 0;
-  }
-
-  [data-role="feed_advanced_filters_wrapper"] {
-    margin-top: 0;
-    padding-top: var(--stack-gap);
-    border-top: var(--hairline);
-    gap: var(--pill-gap);
-  }
-
-  [data-role="feed_advanced_filters_wrapper"] [data-role="open_modal"] {
-    margin: 0;
-
-    > div {
-      min-height: var(--pill-height);
-      padding-inline: var(--pill-padding-x);
-      border: var(--hairline);
-      border-radius: var(--radius-field);
-      color: var(--color-base-content);
-    }
   }
 }
 

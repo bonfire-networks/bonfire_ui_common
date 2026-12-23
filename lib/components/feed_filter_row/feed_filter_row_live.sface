@@ -25,6 +25,7 @@
         }
       >{@value}</span>
       <span
+        data-role="row_caret"
         aria-hidden="true"
         class="text-muted text-lg transition-transform duration-150 motion-reduce:transition-none group-open:rotate-90"
       >›</span>

@@ -1,12 +1,11 @@
 <form
-  id={@form_id || "#{@form_name}_form"}
+  id={"#{@form_name}_form"}
   class={@form_class}
   data-scope={@form_name}
   data-role={@form_role}
-  phx-change={if @event_mode == :form, do: @event_name}
-  phx-target={if @event_mode == :form, do: @event_target}
+  phx-change="Bonfire.Common.Settings:set"
 >
-  <input :if={@scope} name="scope" value={@scope} type="hidden">
+  <input name="scope" value={@scope} type="hidden">
   <div :if={@title || @description} class="flex flex-col gap-0.5" data-role="calm_override_header">
     <span :if={@title} class={@title_class} data-role="calm_override_title">{@title}</span>
     <span :if={@description} class="text-xs text-muted">{@description}</span>
@@ -22,13 +21,8 @@
         <span :if={Map.get(row, :description)} class={@description_class}>{Map.get(row, :description)}</span>
       </span>
       <span class="shrink-0">
-        {!-- in :form mode an unchecked checkbox submits nothing, so this carries the off state --}
-        <input
-          :if={@event_mode == :form}
-          type="hidden"
-          name={"#{@field_prefix}[#{row.key}]"}
-          value="false"
-        />
+        {!-- an unchecked checkbox submits nothing, so this carries the off state --}
+        <input type="hidden" name={"#{@field_prefix}[#{row.key}]"} value="false">
         <input
           type="checkbox"
           name={"#{@field_prefix}[#{row.key}]"}
@@ -36,10 +30,6 @@
           checked={row.on}
           class={@toggle_class}
           data-role={@toggle_role}
-          phx-click={if @event_mode == :click, do: @event_name}
-          phx-target={if @event_mode == :click, do: @event_target}
-          phx-value-key={if @event_mode == :click, do: row.key}
-          phx-value-on={if @event_mode == :click, do: if(row.on, do: "false", else: "true")}
         />
       </span>
     </label>

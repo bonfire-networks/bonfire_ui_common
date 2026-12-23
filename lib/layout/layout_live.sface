@@ -124,12 +124,23 @@
               data-id="secondary_sidebar_widgets"
               class="sidebar-widgets pt-4 overflow-x-visible overflow-y-auto flex-1 min-h-0 flex flex-col gap-(--widget-gap)"
             >
+              {!-- hidden, not removed, while a preview shows its own: a removed widget loses its state --}
+              <div class={if @preview_sidebar_widgets != [], do: "hidden", else: "contents"}>
+                <Bonfire.UI.Common.SidebarWidgetsLive
+                  widgets={@sidebar_widgets}
+                  key={:secondary}
+                  page={@page}
+                  selected_tab={@selected_tab}
+                  parent_id="layout_right"
+                />
+              </div>
               <Bonfire.UI.Common.SidebarWidgetsLive
-                widgets={if @preview_sidebar_widgets != [], do: @preview_sidebar_widgets, else: @sidebar_widgets}
+                :if={@preview_sidebar_widgets != []}
+                widgets={@preview_sidebar_widgets}
                 key={:secondary}
                 page={@page}
                 selected_tab={@selected_tab}
-                parent_id="layout_right"
+                parent_id="layout_right_preview"
               />
 
               <Bonfire.UI.Common.WidgetFeedbackLive :if={Bonfire.UI.Common.LayoutLive.widget?(:wishes)} />

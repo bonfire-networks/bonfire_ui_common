@@ -151,12 +151,10 @@ TranslateHooks.Translate = {
       this.logger.log('Source and target languages match, hiding all buttons');
     } else if (chromeAvailable && this.clientBtn) {
       this.activeBtn = this.clientBtn;
-      this.clientBtn.style.display = '';
-      this.logger.log('Showing client-side translate button (Chrome API)');
+      this.logger.log('Using client-side translation (Chrome API)');
     } else if (serverAvailable && this.serverBtn) {
       this.activeBtn = this.serverBtn;
-      this.serverBtn.style.display = '';
-      this.logger.log('Showing server-side translate button');
+      this.logger.log('Using server-side translation');
     } else {
       this.logger.log('No translation capability available');
     }
@@ -171,8 +169,39 @@ TranslateHooks.Translate = {
       this.activeBtn.addEventListener('click', () => this.handleServerTranslateClick());
     }
 
+    this.offerTranslation();
+
     this.logger.log('Hook setup complete, active button:',
       this.activeBtn === this.clientBtn ? 'client' : 'server');
+  },
+
+  // A post of unknown language may already be in the reader's, so the link waits in its "More actions" menu, if the card has one.
+  offerTranslation() {
+    const menuItem = this.sourceLanguage ? null : this.findMenuItem();
+    if (!menuItem) {
+      this.activeBtn.style.display = '';
+      return;
+    }
+
+    this.menuItem = menuItem;
+    // from here on the link shows progress, errors and "Show original"
+    this.onMenuClick = () => {
+      menuItem.style.display = 'none';
+      this.activeBtn.style.display = '';
+      // the row that had the focus is gone
+      this.activeBtn.focus({ preventScroll: true });
+      // a click outside the menu, so it also closes it (`clickOutside` in tooltip.js)
+      this.activeBtn.click();
+    };
+    menuItem.addEventListener('click', this.onMenuClick);
+    menuItem.style.display = '';
+  },
+
+  // by object, since a card can also hold the post it replies to or quotes
+  findMenuItem() {
+    const items = this.el.closest('[data-id="activity"]')
+      ?.querySelectorAll('[data-role="translate_menu_item"]') || [];
+    return Array.from(items).find(item => item.dataset.objectId === this.el.dataset.objectId);
   },
 
   updateActiveButtonText() {
@@ -456,6 +485,11 @@ TranslateHooks.Translate = {
     }
     // Also clean any orphaned translated elements within this hook's element
     this.el.querySelectorAll('.translated-content').forEach(el => el.remove());
+    if (this.menuItem) {
+      this.menuItem.removeEventListener('click', this.onMenuClick);
+      this.menuItem.style.display = 'none';
+      this.menuItem = null;
+    }
     this.activeBtn = null;
     this.translatables = null;
   }

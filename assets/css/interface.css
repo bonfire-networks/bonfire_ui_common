@@ -457,6 +457,38 @@ html:not([data-ui-preset="typographic"]) {
     background-color: transparent;
   }
 
+  /* Who boosted, liked, pinned or flagged a post is context, so quieter than its author. Not in notifications, where it is the content. */
+  .activity_wrapper
+    :where(
+      [data-role="boosted_by"],
+      [data-role="liked_by"],
+      [data-role="pinned"],
+      [data-role="flagged_by"]
+    ) {
+    /* with the card's 12px gap, 8px above the author */
+    margin-bottom: -4px;
+
+    :where(.text-base) {
+      color: var(--stream-text-tertiary);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    /* no `:where()`: it has to win over the bold author name above */
+    [data-id="subject_name"] {
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      font-weight: var(--font-weight-normal);
+    }
+
+    :where(.text-primary) {
+      width: 14px;
+      height: 14px;
+      color: var(--stream-text-tertiary);
+    }
+  }
+
   /* Standalone fallback for cards without an author line; Typographic keeps its own placement. */
   .activity_wrapper .activity > [data-role="published_in"] {
     display: grid;
@@ -673,14 +705,20 @@ html:not([data-ui-preset="typographic"]) {
   }
 
   /* Every right-rail widget is an open card on the rail, whatever wraps its
-     WidgetBlockLive: no fill, a hairline ring in every theme. */
+     WidgetBlockLive: no fill, a faint hairline ring in every theme. */
   [data-id="secondary_sidebar_widgets"] [data-role="widget"] {
     padding: var(--spacing-card);
     border-width: 0;
     border-radius: var(--radius-box);
     background-color: transparent;
-    box-shadow: inset 0 0 0 1px var(--divider-color);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--divider-color) 50%, transparent);
     overflow: hidden;
+  }
+
+  /* the gradient's white end shows on dark, its black one on light */
+  [data-id="secondary_sidebar_widgets"] [data-role="feed_preferences_widget"] [data-role="widget"] {
+    background-color: light-dark(var(--color-base-100), color-mix(in oklab, var(--color-base-content) 1.5%, var(--color-base-100)));
+    background-image: linear-gradient(to bottom right, rgb(255 255 255 / 0.025) 30%, transparent 70%, rgb(0 0 0 / 0.02));
   }
 
   [data-id="secondary_sidebar_widgets"] aside .menu :where(li > a) {
@@ -710,19 +748,9 @@ html:not([data-ui-preset="typographic"]) {
   }
 
   [data-id="widget_customize_feed"] {
-    .text-muted {
+    /* the row labels stay bright, to tell them from their values (app.css) */
+    .text-muted:not(h4, [data-role="row_label"]) {
       color: var(--stream-text-tertiary);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      /* Not the "More filters" button: its inner row already has hover:bg-fill. */
-      [data-role="calm_override_group"]:hover {
-        background-color: color-mix(
-          in oklab,
-          var(--color-base-content) 5%,
-          var(--surface-bg)
-        );
-      }
     }
   }
 
@@ -751,23 +779,8 @@ html:not([data-ui-preset="typographic"]) {
   /* Compact rows are for mouse input; touch keeps the shared 44px target. */
   @media (hover: hover) and (pointer: fine) {
     @media not (any-pointer: coarse) {
-      [data-role="feed_preferences_widget"]
-        :is([data-role="widget-header"], [data-role="feed_preferences_reset"]) {
+      [data-role="feed_preferences_widget"] [data-role="widget-header"] {
         min-height: 36px;
-        padding-block: 0;
-      }
-
-      /* the height of `feed-filter-summary` (min-h-10), so every row of the widget lines up */
-      [data-role="feed_preferences_widget"]
-        :is(
-          [data-role="feed_order_row"],
-          [data-role="feed_order_row"] select,
-          [data-role="calm_override_group"],
-          [data-role="feed_advanced_filters_wrapper"]
-            [data-role="open_modal"]
-            > div
-        ) {
-        min-height: calc(var(--spacing) * 10);
         padding-block: 0;
       }
     }
