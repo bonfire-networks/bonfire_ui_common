@@ -945,12 +945,6 @@ html:not([data-ui-preset="typographic"]) {
       padding-left: 0;
     }
 
-    /* The CW is a box, not a text line: 8px from the byline,
-       and the media's own margin alone sets the gap below it. */
-    > [data-id="activity_note"] button:has(> [data-role="cw"]) {
-      margin-block: 0.5rem 0;
-    }
-
     /* The excerpt only orients; the whole parent opens the full post. */
     [data-role="html_body"] {
       font-size: var(--text-sm);

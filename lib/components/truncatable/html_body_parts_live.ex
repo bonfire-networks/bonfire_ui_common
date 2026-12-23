@@ -14,8 +14,10 @@ defmodule Bonfire.UI.Common.HtmlBodyPartsLive do
 
   # the body already cut at that media, by whoever found it (see `Bonfire.Files.InlineMedia.split/3`), so it isn't cut again
   prop body_parts, :any, default: nil
-  # a sensitive object: its inline media are blurred, as in the attachment list
+  # a sensitive object: its inline media are covered, as in the attachment list
   prop cw, :any, default: nil
+  # unless a content warning's own Show opens the whole body (see `Bonfire.UI.Social.Activity.MediaLive`)
+  prop behind_warning, :boolean, default: false
   prop is_remote, :boolean, default: false
   # the DOM ids of each inline media are built from it
   prop parent_id, :any, default: nil

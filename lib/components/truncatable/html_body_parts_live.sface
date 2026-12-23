@@ -14,6 +14,7 @@
             module={maybe_component(Bonfire.UI.Social.Activity.MediaLive, @__context__)}
             media={[@inline_media[url]]}
             cw={@cw}
+            behind_warning={@behind_warning}
             parent_id={deterministic_dom_id(__MODULE__, id(@inline_media[url]), "inline", @parent_id)}
             showing_within={@showing_within}
             viewing_main_object={@viewing_main_object}

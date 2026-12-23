@@ -17,6 +17,8 @@ defmodule Bonfire.UI.Common.TruncatableContentLive do
 
   # the body already cut at that media (see `Bonfire.Files.InlineMedia.split/3`), so it isn't cut again
   prop body_parts, :any, default: nil
-  # a sensitive post: its inline media are blurred, as in the attachment list
+  # a sensitive post: its inline media are covered, as in the attachment list
   prop cw, :any, default: nil
+  # unless a content warning's own Show opens the whole body (see `Bonfire.UI.Social.Activity.MediaLive`)
+  prop behind_warning, :boolean, default: false
 end

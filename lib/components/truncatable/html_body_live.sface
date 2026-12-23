@@ -26,6 +26,7 @@
     inline_media={@inline_media}
     body_parts={@body_parts}
     cw={@cw}
+    behind_warning={@behind_warning}
     is_remote={@is_remote}
     parent_id={@parent_id}
     showing_within={@showing_within}

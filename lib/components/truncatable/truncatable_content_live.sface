@@ -13,5 +13,6 @@
     inline_media={@inline_media}
     body_parts={@body_parts}
     cw={@cw}
+    behind_warning={@behind_warning}
   />
 </Bonfire.UI.Common.TruncatableLive>
