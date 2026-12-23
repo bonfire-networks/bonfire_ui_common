@@ -1,6 +1,6 @@
 defmodule Bonfire.UI.Common.NavTilesLive do
   @moduledoc """
-  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of square tiles, three per row, each with its icon in its own hue (`--nav-hue-*` in `app.css`) and the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
+  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of tiles, four per row, icon only with the name in a tooltip, each with its icon in its own hue (`--nav-hue-*` in `app.css`) and the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
 
   Rendered in place of `ExtensionMenuNavLive` by `PersistentLive`, the layout's skeleton and the pre-connect `NavSidebarLive`, so all three keep the same height.
   """
@@ -70,7 +70,7 @@ defmodule Bonfire.UI.Common.NavTilesLive do
   def normalize_layout(_), do: @default_layout
 
   @doc """
-  The label a tile shows: "Direct Messages" is too long for a third of the column, so its tile says "Messages", as the phone dock does; the Classic row keeps its full name.
+  The name a tile has for its tooltip and for screen readers: "Messages" for "Direct Messages", as the phone dock says; the Classic row keeps its full name.
 
       iex> tile_label("messages", "Direct Messages")
       "Messages"

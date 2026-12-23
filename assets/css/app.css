@@ -1463,7 +1463,7 @@ hex-input::part(input) {
   color: var(--nav-tile-ink);
 }
 
-/* the current page: its hue washed into the page colour and an inset ring of it, with the label in bold (set in the template; the tokens have no semibold) */
+/* the current page: its hue washed into the page colour and an inset ring of it */
 .nav-tile-page.is-current,
 .nav-tile-page.is-current:hover {
   background-color: color-mix(in oklab, oklch(60% var(--nav-tile-chroma) var(--nav-tile-hue)) 14%, var(--color-base-100));

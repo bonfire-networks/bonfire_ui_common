@@ -8,15 +8,20 @@
     :if={@tiles != []}
     id={"#{@parent_id}_nav_tiles"}
     data-role="nav_tiles"
-    class="grid grid-cols-3 gap-1.5 pl-4 pr-2 lg:pl-8 lg:pr-6 mt-2 mb-1.5"
+    class="grid grid-cols-4 gap-1.5 pl-4 pr-2 lg:pl-8 lg:pr-6 mt-2 mb-1.5"
   >
-    <li :for={{tile, i} <- Enum.with_index(@tiles)} class="min-w-0">
+    <li
+      :for={{tile, i} <- Enum.with_index(@tiles)}
+      class="tooltip tooltip-bottom [@media(hover:none)]:before:hidden min-w-0"
+      data-tip={tile.label}
+    >
+      {!-- icon only, with the name as a tooltip, which would stay open after a tap on touch screens. It is on the `li` because it opens on focus only for something inside it, and below because the sticky header could cover it above --}
       {!-- the hue comes from `data-nav-hue` (`--nav-hue-*` in app.css); a page without one stays in the text colour --}
       <LinkLive
         to={tile.href}
         label={tile.label}
         class={
-          "nav-tile-page flex h-16 w-full min-w-0 flex-col items-center justify-center gap-1.25 rounded-box bg-fill px-0.5 focus-ring transition-[background-color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
+          "nav-tile-page flex h-11 w-full min-w-0 items-center justify-center rounded-box bg-fill focus-ring transition-[background-color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
           "is-current": tile.active?
         }
         opts={[
@@ -40,11 +45,7 @@
             />
           </span>
         </span>
-        <span class={
-          "type-caption max-w-full truncate",
-          "font-bold text-base-content": tile.active?,
-          "font-medium text-muted": !tile.active?
-        }>{tile.label}</span>
+        <span class="sr-only">{tile.label}</span>
       </LinkLive>
     </li>
   </ul>
