@@ -39,16 +39,22 @@ defmodule Bonfire.UI.Common.GuestCookielessTest do
   test "a fresh guest page load (home + wherever it redirects) sets NO session cookie" do
     # `?test=guest_cookieless` busts the StaticGeneratedPlug snapshot so pages LIVE-render
     # (a static-served page never hits the session-writing plugs — a false green)
-    for path <- [
-          "/",
-          "/?test=guest_cookieless",
-          "/feed/local?test=guest_cookieless",
-          "/feed?test=guest_cookieless",
-          "/about?test=guest_cookieless",
-          "/groups",
-          "/conduct?test=guest_cookieless",
-          "/"
-        ] do
+    groups =
+      if Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups), do: ["/groups"], else: []
+
+    for path <-
+          [
+            "/",
+            "/?test=guest_cookieless",
+            "/feed/local?test=guest_cookieless",
+            "/feed?test=guest_cookieless",
+            "/about?test=guest_cookieless"
+          ] ++
+            groups ++
+            [
+              "/conduct?test=guest_cookieless",
+              "/"
+            ] do
       conn = get_following_redirect(path)
       assert conn.status == 200, "expected 200 for #{path}, got #{conn.status}"
     end

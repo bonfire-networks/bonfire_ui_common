@@ -64,6 +64,9 @@ defmodule Bonfire.UI.Common.VersionLiveTest do
     end
 
     test "shows the distribution as plain text when its config sets no url" do
+      # `false`, as a `nil` here reads as unset and falls through to the url of the flavour under test
+      Process.put([:bonfire, :ui, :theme, :powered_by, :url], false)
+
       doc = render_version() |> Floki.parse_fragment!()
 
       assert Floki.text(Floki.find(doc, "[data-role=flavour_version]")) =~ "Example Archives"

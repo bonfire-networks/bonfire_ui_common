@@ -109,10 +109,15 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
   end
 
   test "the guest home's groups, rules and community links are declared, for everyone" do
-    assert %{module: Bonfire.UI.Groups.WidgetGroupsCarouselLive, width: :wide} = by_id(:groups)
+    # not every flavour has these two extensions
+    if Bonfire.Common.Extend.extension_enabled?(:bonfire_ui_groups) do
+      assert %{module: Bonfire.UI.Groups.WidgetGroupsCarouselLive, width: :wide} = by_id(:groups)
+    end
 
-    assert %{module: Bonfire.CommunityRules.Web.WidgetRulesLive, current_user_required: false} =
-             by_id(:community_rules)
+    if Bonfire.Common.Extend.extension_enabled?(:bonfire_community_rules) do
+      assert %{module: Bonfire.CommunityRules.Web.WidgetRulesLive, current_user_required: false} =
+               by_id(:community_rules)
+    end
 
     assert %{module: Bonfire.UI.Common.WidgetCommunityLinksLive, current_user_required: false} =
              by_id(:community_links)

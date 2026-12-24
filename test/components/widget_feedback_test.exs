@@ -23,8 +23,8 @@ defmodule Bonfire.UI.Common.WidgetFeedbackTest do
   end
 
   setup do
-    # no flavour's form leaks in: every test names its own destination, or none
-    Process.put([@app, WidgetGettingStartedLive, :wishes_url], nil)
+    # no flavour's form leaks in: every test names its own destination, or none (`false`, as a `nil` here reads as unset and falls through to the flavour's)
+    Process.put([@app, WidgetGettingStartedLive, :wishes_url], false)
     {:ok, me: fake_user!(fake_account!())}
   end
 
