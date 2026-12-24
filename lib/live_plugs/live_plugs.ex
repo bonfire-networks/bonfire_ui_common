@@ -25,7 +25,9 @@ defmodule Bonfire.UI.Common.LivePlugs do
       Bonfire.Common.Config.get(
         [__MODULE__, :default_plugs, :after],
         [
-          UI.Common.LivePlugs.Locale
+          UI.Common.LivePlugs.Locale,
+          # after Locale, as the widgets' names are translated
+          UI.Common.LivePlugs.LayoutWidgets
         ],
         name: l("Live plugs"),
         description: l("Default plugs to run on LiveViews (*after* any custom ones)")

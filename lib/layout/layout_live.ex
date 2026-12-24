@@ -43,6 +43,9 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop without_smart_input, :boolean, default: false
   prop full_width, :boolean, default: false
   prop sidebar_widgets, :list, default: []
+
+  @doc "The widgets shown on every page, under the page's own (set by `Bonfire.UI.Common.LivePlugs.LayoutWidgets`)."
+  prop layout_widgets, :list, default: []
   prop back, :any, default: nil
   # whether `back` is a live patch, see `Bonfire.UI.Common.BackButtonLive`
   prop back_patch, :boolean, default: false
@@ -60,16 +63,17 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop exclude_circles, :list, default: []
   prop to_boundaries, :any, default: nil
 
-  @doc """
-  Whether a widget is shown on every page: a flavour lists it with `config :bonfire_ui_common, Bonfire.UI.Common.LayoutLive, widgets: [layout: [id]]`, and an admin can turn it off with `[Bonfire.UI.Common.LayoutLive, :include, id]`. Instance scope only, since guests see it too.
-  """
-  def widget?(id) do
-    id in Bonfire.Common.E.e(Bonfire.Common.Config.get([__MODULE__, :widgets], []), :layout, []) and
-      Bonfire.Common.Config.get([__MODULE__, :include, id], true,
-        name: l("Show on every page"),
-        description: l("Whether this widget is shown on every page.")
-      ) != false
-  end
+  # TODO: remove, replaced by `layout_widgets` (see `Bonfire.UI.Common.LivePlugs.LayoutWidgets`), which shows any listed widget rather than only the feedback one
+  # @doc """
+  # Whether a widget is shown on every page: a flavour lists it with `config :bonfire_ui_common, Bonfire.UI.Common.LayoutLive, widgets: [layout: [id]]`, and an admin can turn it off with `[Bonfire.UI.Common.LayoutLive, :include, id]`. Instance scope only, since guests see it too.
+  # """
+  # def widget?(id) do
+  #   id in Bonfire.Common.E.e(Bonfire.Common.Config.get([__MODULE__, :widgets], []), :layout, []) and
+  #     Bonfire.Common.Config.get([__MODULE__, :include, id], true,
+  #       name: l("Show on every page"),
+  #       description: l("Whether this widget is shown on every page.")
+  #     ) != false
+  # end
 
   def render(_, assigns) do
     import Bonfire.UI.Common.Timing
@@ -194,6 +198,7 @@ defmodule Bonfire.UI.Common.LayoutLive do
     |> assign_new(:without_secondary_widgets, fn -> false end)
     |> assign_new(:sidebar_widgets, fn -> [] end)
     |> assign_new(:preview_sidebar_widgets, fn -> [] end)
+    |> assign_new(:layout_widgets, fn -> [] end)
     |> assign(:nav_items, nav_items)
     |> then(
       &assign(&1,
