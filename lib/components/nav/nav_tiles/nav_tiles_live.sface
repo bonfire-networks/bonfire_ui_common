@@ -16,21 +16,20 @@
       data-tip={tile.label}
     >
       {!-- icon only, with the name as a tooltip, which would stay open after a tap on touch screens. It is on the `li` because it opens on focus only for something inside it, and below because the sticky header could cover it above --}
-      {!-- the hue comes from `data-nav-hue` (`--nav-hue-*` in app.css); a page without one stays in the text colour --}
       <LinkLive
         to={tile.href}
         label={tile.label}
         class={
-          "nav-tile-page flex h-11 w-full min-w-0 items-center justify-center rounded-box bg-fill focus-ring transition-[background-color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
-          "is-current": tile.active?
+          "nav-tile-page flex h-11 w-full min-w-0 items-center justify-center rounded-box bg-fill focus-ring transition-[background-color,color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
+          "is-current text-base-content": tile.active?,
+          "text-muted hover:text-base-content": !tile.active?
         }
         opts={[
           id: "#{@parent_id}_nav_tile_#{i}",
-          "data-nav-hue": tile.key,
           "aria-current": if(tile.active?, do: "page")
         ]}
       >
-        <span class="nav-tile-page-icon relative inline-flex">
+        <span class="relative inline-flex">
           <Iconify.iconify icon={tile.icon} class="size-5.5" aria-hidden="true" />
           {!-- the unseen dot sits on the icon, as in the phone dock; same component ids as the Classic rows, which never render at the same time, so live counts reach whichever is shown --}
           <span

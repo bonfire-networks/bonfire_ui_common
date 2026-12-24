@@ -1,6 +1,6 @@
 defmodule Bonfire.UI.Common.NavTilesLive do
   @moduledoc """
-  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of tiles, four per row, icon only with the name in a tooltip, each with its icon in its own hue (`--nav-hue-*` in `app.css`) and the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
+  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of tiles, four per row, icon only with the name in a tooltip, all in one neutral colour (the current page's a stronger fill, `.nav-tile-page` in `app.css`), with the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
 
   Rendered in place of `ExtensionMenuNavLive` by `PersistentLive`, the layout's skeleton and the pre-connect `NavSidebarLive`, so all three keep the same height.
   """
@@ -117,7 +117,6 @@ defmodule Bonfire.UI.Common.NavTilesLive do
       )
 
     %{
-      key: page,
       href: if(is_function(item[:href]), do: item[:href].(context), else: item[:href]),
       label: tile_label(page, label),
       icon: LinkWidgetLive.fill_icon(item[:icon]),
@@ -129,6 +128,6 @@ defmodule Bonfire.UI.Common.NavTilesLive do
   # Feeds and Bookmarks aren't nav links: `FeedsNavLive` builds them
   defp feed_tiles(assigns) do
     maybe_apply(Bonfire.UI.Social.FeedsNavLive, :links, [assigns], fallback_return: [])
-    |> Enum.map(&Map.merge(&1, %{key: &1.id, badge: nil}))
+    |> Enum.map(&Map.merge(&1, %{badge: nil}))
   end
 end

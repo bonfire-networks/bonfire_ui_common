@@ -209,6 +209,7 @@ defmodule Bonfire.UI.Common.PersistentLive do
       :locale,
       :locales
     ])
+    |> clear_previous_tab()
     |> Map.put(
       :__context__,
       Enum.into(assigns[:__context__] || %{}, %{sticky: true, parent_pid: self()})
@@ -216,6 +217,10 @@ defmodule Bonfire.UI.Common.PersistentLive do
     )
     |> debug("persistent assigns filtered")
   end
+
+  # the sticky view merges what it is sent, so a page that has no `selected_tab` would keep the one of the page before it, and the nav would mark both as current. A partial update, which has no `page`, leaves the tab alone
+  defp clear_previous_tab(%{page: _} = assigns), do: Map.put_new(assigns, :selected_tab, nil)
+  defp clear_previous_tab(assigns), do: assigns
 
   def maybe_send(%{assigns: %{__context__: context}} = _socket, assigns),
     do: maybe_send(context, assigns)
