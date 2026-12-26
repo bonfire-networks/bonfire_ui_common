@@ -692,6 +692,9 @@ defmodule Bonfire.UI.Common.LiveHandlers do
         {:noreply, socket} ->
           {:noreply, assign_generic(socket, :__handler_chain, [])}
 
+        {:reply, data, %{} = socket} ->
+          {:reply, data, assign_generic(socket, :__handler_chain, [])}
+
         {:error, e} ->
           {:error, e}
 
