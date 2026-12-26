@@ -33,7 +33,8 @@
           opts={[
             name: @field_name,
             value: e(@smart_input_opts, :text, nil) || e(@smart_input_opts, :text_suggestion, ""),
-            placeholder: e(@smart_input_opts, :prompt, "")
+            placeholder: e(@smart_input_opts, :prompt, ""),
+            "data-insert-at-cursor": true
           ]}
           class={@textarea_class}
         />

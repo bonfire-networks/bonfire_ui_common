@@ -971,7 +971,7 @@ article.active-activity.highlighted::after {
 
 .milkdown-editor p.is-empty:first-child::before {
   content: attr(data-placeholder);
-  color: var(--color-text-muted, #9ca3af);
+  color: var(--color-muted);
   pointer-events: none;
   float: left;
   height: 0;
@@ -1667,46 +1667,77 @@ div[data-id="multimedia_carousel"]::-webkit-scrollbar {
   display: none;
 }
 
-@media screen and (max-width: 320px) {
-  emoji-picker {
-    --num-columns: 6;
-    --category-emoji-size: 1.125rem;
+/* The picker's styles live in its shadow root, reached only through its variables. They follow the app's theme: left alone, the library follows the system's light or dark setting. */
+emoji-picker {
+  height: 280px;
+  color-scheme: inherit;
+  --background: var(--color-base-100);
+  --border-radius: 10px;
+  --border-color: var(--color-divider);
+  --indicator-color: var(--color-primary);
+  --input-border-color: var(--color-divider);
+  --input-font-color: var(--color-base-content);
+  --input-placeholder-color: var(--color-muted);
+  --outline-color: var(--color-primary);
+  --category-font-color: var(--color-muted);
+  --category-font-size: 0.8125rem;
+  --button-active-background: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+  --button-hover-background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+/* `Bonfire.UI.Common.EmojiPickerLive`: a floating panel, or below lg a sheet with cells big enough for a finger. The panel around it draws the border and the shadow. */
+.dropdown-panel.emoji-picker-panel:not(.dropdown-sheet) {
+  width: 22rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.emoji-picker-body {
+  --emoji-panel-height: 24rem;
+  height: min(var(--emoji-panel-height), calc(var(--dropdown-available-height, 100dvh) - 2px));
+  outline: none;
+}
+
+.emoji-picker-body emoji-picker {
+  width: 100%;
+  height: 100%;
+  --border-size: 0;
+  --border-radius: 0;
+  --emoji-size: 1.5rem;
+  --category-emoji-size: 1.25rem;
+  --input-padding: 0.375rem 0.75rem;
+}
+
+.dropdown-sheet .emoji-picker-body {
+  max-width: 28rem;
+  margin-inline: auto;
+  /* leaves a strip of the page above the sheet, to tap it closed */
+  height: min(var(--emoji-panel-height), calc(100dvh - 2.5rem - max(var(--composer-pb, 0px), env(safe-area-inset-bottom))));
+}
+
+.dropdown-sheet emoji-picker {
+  --emoji-padding: 0.625rem;
+  --category-emoji-padding: 0.5rem;
+}
+
+/* above the on-screen keyboard, which opens for the search (set by the SmartInputContainer hook, 0 without it) */
+.dropdown-panel.dropdown-sheet.emoji-picker-panel {
+  bottom: calc(var(--composer-pb, 0px) - var(--composer-top, 0px));
+  max-height: none;
+  /* the keyboard already covers the safe area */
+  padding-bottom: calc(0.5rem + max(0px, env(safe-area-inset-bottom) - var(--composer-pb, 0px)));
+}
+
+@media (max-width: 379px) {
+  .dropdown-sheet emoji-picker {
+    --num-columns: 7;
   }
 }
 
-emoji-picker {
-  height: 280px;
-  --background: var(--color-base-100);
-  --border-radius: 10px;
-  --input-font-color: color-mix(
-    in oklab,
-    var(--color-base-content) 70%,
-    transparent
-  );
-  --border-color: color-mix(
-    in oklab,
-    var(--color-base-content) 10%,
-    transparent
-  );
-  --button-hover-background: color-mix(
-    in oklab,
-    var(--color-base-content) 10%,
-    transparent
-  );
-  @apply shadow-lg;
-}
-
-.emoji-picker-in-composer {
-  min-height: 280px;
-  width: 350px;
-}
-
-emoji-picker .favorites {
-  display: none;
-}
-
-.favorites {
-  display: none;
+@media (max-width: 335px) {
+  .dropdown-sheet emoji-picker {
+    --num-columns: 6;
+  }
 }
 
 .h-filter {
@@ -2033,6 +2064,11 @@ dialog.motion-modal.motion-sheet:not([open]) .modal-box {
      panels floated with no shadow at all). The border stays for the crisp edge;
      the token collapses to a white ring in dark themes. */
   box-shadow: var(--shadow-popover);
+}
+
+/* browsers give an element in the top layer their own text colour instead of the theme's */
+.dropdown-panel[popover] {
+  color: inherit;
 }
 
 /* DropdownLive `sheet_on_mobile`, below lg (the breakpoint is in tooltip.js): the panel opens as a
@@ -2990,18 +3026,17 @@ body:has(#main_smart_input_button[disabled]) .composer-draft-bar {
 }
 
 /* socket down (bonfire_live.js) */
-:root[data-socket-offline] #connection-status {
+:root[data-socket-offline]:not([data-composer-open]) #connection-status { /* an open composer says it itself */
   display: block;
 }
-:root[data-socket-offline] #submit_btn {
-  pointer-events: none;
-  opacity: 0.5;
-}
-:root[data-socket-offline] #submit_btn [data-role="submit_label"] {
+:root[data-socket-offline] [data-role="composer_reconnecting"],
+:root:not([data-socket-offline]) [data-role="composer_offline"] {
   display: none;
 }
-:root[data-socket-offline] #submit_btn [data-role="submit_offline"] {
-  display: inline;
+#submit_btn[aria-disabled="true"]:not(:disabled) { /* off, but readable */
+  pointer-events: none;
+  background: var(--color-fill-strong);
+  color: var(--color-muted);
 }
 
 .delayed-reveal {

@@ -1,0 +1,40 @@
+<Dropdown
+  id={@id}
+  position="top"
+  sheet_on_mobile
+  top_layer
+  focus_on_open=".emoji-picker-body"
+  menu={false}
+  label={l("Insert emoji")}
+  trigger_class="btn btn-ghost btn-sm btn-circle"
+  trigger_opts={title: l("Insert emoji")}
+  panel_class="emoji-picker-panel"
+>
+  <:trigger>
+    <#Icon iconify="ph:smiley-wink-fill" class="size-5 text-muted" />
+  </:trigger>
+
+  <div
+    id={@id <> "_picker"}
+    :hook
+    phx-update="ignore"
+    phx-target={@event_target}
+    tabindex="-1"
+    class="emoji-picker-body relative"
+    data-picker-bundle={Bonfire.Common.URIs.versioned_static_path("/assets/emoji_panel.js")}
+    data-emoji-list={Bonfire.Common.URIs.versioned_static_path(
+      "/assets/emoji/#{list_language(Bonfire.Common.Localise.html_lang())}.json"
+    )}
+    data-language={Bonfire.Common.Localise.html_lang()}
+    data-emoji-language={list_language(Bonfire.Common.Localise.html_lang())}
+    data-no-results={l("No emoji found")}
+    data-failed={l("Could not load the emojis. Close this and try again.")}
+  >
+    <p
+      hidden
+      role="status"
+      data-role="emoji_status"
+      class="absolute inset-x-4 top-1/2 text-center text-sm text-muted pointer-events-none"
+    />
+  </div>
+</Dropdown>
