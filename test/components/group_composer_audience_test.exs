@@ -10,6 +10,7 @@ defmodule Bonfire.UI.Common.GroupComposerAudienceTest do
       group_audience_label: 3,
       group_audience_icon: 3,
       custom_audience?: 2,
+      not_chosen: 0,
       reply_audience_label: 1,
       summary_audience_label: 5,
       summary_audience_icon: 5,

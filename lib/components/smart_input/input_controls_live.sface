@@ -362,7 +362,9 @@
                 x-on:click="$dispatch('submit')"
                 phx-disable-with={submit_label(e(@smart_input_opts, :create_object_type, nil), @reply_to_id, true)}
                 class="btn btn-primary btn-sm"
-                disabled={@smart_input_opts[:input_status] != :draft}
+                data-audience-not-chosen={if Bonfire.UI.Common.SmartInputLive.audience_not_chosen?(@to_boundaries), do: "true"}
+                disabled={@smart_input_opts[:input_status] != :draft or
+                  Bonfire.UI.Common.SmartInputLive.audience_not_chosen?(@to_boundaries)}
               >
                 {!-- <#Icon iconify="mdi:email-fast-outline" class="size-4" /> --}
                 <!-- <#Icon iconify="lucide:arrow-up" class="size-4" /> -->
@@ -374,6 +376,12 @@
         </div>
 
         <input type="hidden" name="thread_id" value={e(@smart_input_opts, :id, nil)}>
+        {!-- read only after a reconnect. Publishing fails on field names that aren't existing atoms --}
+        <input
+          type="hidden"
+          name="smart_input_opts[open]"
+          value={to_string(e(@smart_input_opts, :open, nil) == true)}
+        />
 
         <input type="hidden" name="reply_to[reply_to_id]" value={@reply_to_id}>
         <input type="hidden" name="reply_to[thread_id]" value={@context_id}>

@@ -10,6 +10,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     :reply_audiences
   ]
 
+  # what `select_group_audience` replaces: the audience the composer was opened with
+  @audience_keys [:to_boundaries, :to_circles, :exclude_circles]
+
   @doc "Keys that scope the composer to a reply target (a group/topic, specific circles, or mentions). Used to clear reply-specific state while preserving the draft."
   def reply_context_keys, do: @reply_context_keys
 
@@ -282,6 +285,12 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     # Get existing smart_input_opts from socket
     existing_opts = e(assigns(socket), :smart_input_opts, %{})
 
+    # a group's button sends its default audience on every press: keep the one the person chose
+    keep_audience? = audience_chosen_here?(parsed_opts, socket)
+
+    parsed_opts =
+      if keep_audience?, do: Map.drop(parsed_opts, @audience_keys), else: parsed_opts
+
     # Only default to open: true if not explicitly set in params
     open_value = if Map.has_key?(parsed_opts, :open), do: parsed_opts.open, else: true
 
@@ -397,7 +406,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         else: opts
 
     final_to_boundaries =
-      if type_switched? and is_nil(final_to_boundaries),
+      if type_switched? and is_nil(final_to_boundaries) and not keep_audience?,
         do: maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)]),
         else: final_to_boundaries
 
@@ -522,11 +531,17 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
              [category],
              fallback_return: []
            ) do
-      replace_boundary(
-        socket,
-        audience_id,
-        Bonfire.UI.Common.SmartInputLive.group_audience_label([audience_id], [], %{})
-      )
+      label = Bonfire.UI.Common.SmartInputLive.group_audience_label([audience_id], [], %{})
+
+      # also replaces the audience the composer was opened with, which minimising or reopening would put back
+      set_smart_input_opts(socket, %{
+        to_boundaries: [{audience_id, label}],
+        to_circles: [],
+        exclude_circles: [],
+        audience_chosen_for: chosen_group_id(e(assigns(socket), :context_group, nil))
+      })
+
+      replace_boundary(socket, audience_id, label)
     else
       _ -> {:noreply, assign_error(socket, l("This audience is not available in this group."))}
     end
@@ -610,18 +625,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   end
 
   def handle_event("select_audience", %{"id" => audience_id}, socket) do
-    label =
-      if audience_id in maybe_apply(Bonfire.Boundaries.Presets, :preset_order, [],
-           fallback_return: []
-         ) do
-        maybe_apply(Bonfire.Boundaries.Presets, :for_preset, [audience_id])
-        |> e(:label, audience_id)
-      else
-        maybe_apply(Bonfire.Boundaries.LiveHandler, :my_acls, [current_user_id(socket)],
-          fallback_return: []
-        )
-        |> Enum.find_value(fn {id, meta} -> if id == audience_id, do: meta.name end)
-      end
+    label = personal_audience_label(audience_id, socket)
 
     cond do
       is_nil(label) ->
@@ -736,6 +740,16 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
              "remove_circle"
            ] do
     maybe_apply(Bonfire.Boundaries.LiveHandler, :handle_event, [action, params, socket])
+  end
+
+  # Sent by the browser on reconnect (`phx-auto-recover`): without it the text would come back addressed to everyone.
+  def handle_event("recover", params, socket) do
+    {:noreply, socket} = handle_event("validate", params, socket)
+
+    # an inline composer gets its reply target from its page, which reconnects too
+    if assigns(socket)[:id] == :smart_input,
+      do: {:noreply, recover_addressing(params, socket)},
+      else: {:noreply, socket}
   end
 
   # needed for uploads
@@ -1135,6 +1149,257 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     )
   end
 
+  defp audience_chosen_here?(opts, socket) do
+    chosen_for = e(assigns(socket), :smart_input_opts, :audience_chosen_for, nil)
+    context_id = e(assigns(socket), :context_id, nil)
+
+    is_binary(chosen_for) and
+      chosen_for == chosen_group_id(e(assigns(socket), :context_group, nil)) and
+      (e(opts, :context_id, nil) || context_id) == context_id
+  end
+
+  # a topic uses its group's audiences, so a choice holds across them
+  defp chosen_group_id(context_group),
+    do: e(context_group, :group_id, nil) || e(context_group, :id, nil)
+
+  # nil when this person can't pick it
+  defp personal_audience_label(audience_id, socket) do
+    if audience_id in maybe_apply(Bonfire.Boundaries.Presets, :preset_order, [],
+         fallback_return: []
+       ) do
+      maybe_apply(Bonfire.Boundaries.Presets, :for_preset, [audience_id])
+      |> e(:label, audience_id)
+    else
+      maybe_apply(Bonfire.Boundaries.LiveHandler, :my_acls, [current_user_id(socket)],
+        fallback_return: []
+      )
+      |> Enum.find_value(fn {id, meta} -> if id == audience_id, do: meta.name end)
+    end
+  end
+
+  defp recover_addressing(params, socket) do
+    recovered =
+      with {:ok, destination} <- recover_destination(params, socket),
+           {:ok, quoted} <- recover_quote(params, socket) do
+        Keyword.merge(destination, quoted)
+      else
+        _ -> lost_addressing()
+      end
+
+    lost? = Bonfire.UI.Common.SmartInputLive.audience_not_chosen?(recovered[:to_boundaries])
+
+    # nothing written: nothing to warn about
+    if lost? and assigns(socket)[:input_status] != :draft,
+      do: socket,
+      else: set_recovered(recovered, lost?, params, socket)
+  end
+
+  defp set_recovered(recovered, lost?, params, socket) do
+    opts =
+      e(assigns(socket), :smart_input_opts, %{})
+      # drop what the page opened its composer with (eg. a message), and `cw`, which would replace the typed warning
+      |> Map.drop([:cw | @reply_context_keys])
+      |> Map.merge(%{create_object_type: nil, recipients_editable: nil})
+      |> Map.merge(Map.new(recovered[:smart_input_opts] || []))
+      |> Map.put(:open, e(params, "smart_input_opts", "open", nil) == "true")
+
+    updates =
+      [reply_to_id: nil, context_id: nil, context_group: nil, mentions: []]
+      |> Keyword.merge(recovered)
+      |> Keyword.put(:smart_input_opts, opts)
+      |> Keyword.put(:clear_reply_data, true)
+
+    set(socket, updates)
+    socket = assign(socket, updates)
+
+    if lost?,
+      do:
+        assign_error(
+          socket,
+          l("Your text is safe, but who it was for could not be restored. Choose who can see it.")
+        ),
+      else: socket
+  end
+
+  defp recover_destination(params, socket) do
+    reply_to_id = e(params, "reply_to", "reply_to_id", nil)
+    context_id = e(params, "context_id", nil)
+
+    cond do
+      reply_to_id -> recover_reply(reply_to_id, params, socket)
+      params["create_object_type"] == "message" -> recover_message(params)
+      context_id -> recover_group_post(context_id, params, socket)
+      true -> recover_personal_post(params, socket)
+    end
+  end
+
+  # not `Threads.LiveHandler.reply/4`, which also rewrites the text with its mentions
+  defp recover_reply(reply_to_id, params, socket) do
+    with {:ok, object} <-
+           maybe_apply(Bonfire.Social.Objects, :read, [
+             reply_to_id,
+             [current_user: current_user(socket)]
+           ]),
+         reply when is_list(reply) <-
+           maybe_apply(Bonfire.Social.Threads.LiveHandler, :prepare_reply_assigns, [
+             object,
+             e(object, :activity, nil) || %{},
+             nil,
+             socket
+           ]) do
+      # not the parent's `cw`: it would replace the warning typed since
+      opts = reply[:smart_input_opts] |> Keyword.delete(:cw)
+
+      to_boundaries =
+        if opts[:create_object_type] == :message,
+          do: reply[:to_boundaries],
+          else:
+            chosen_audience(
+              params,
+              &if(&1 in opts[:reply_audiences],
+                do: Bonfire.UI.Common.SmartInputLive.reply_audience_label(&1)
+              )
+            )
+
+      {:ok,
+       reply
+       |> Keyword.merge(recovered_recipients(params))
+       |> Keyword.merge(to_boundaries: to_boundaries, smart_input_opts: opts)}
+    end
+  end
+
+  defp recover_message(params) do
+    recipients = recovered_recipients(params)
+
+    if recipients[:to_circles] != [],
+      do:
+        {:ok,
+         recipients ++
+           [
+             to_boundaries: [{"message", l("Message")}],
+             create_object_type: :message,
+             smart_input_opts: [create_object_type: :message, recipients_editable: false]
+           ]}
+  end
+
+  defp recover_group_post(context_id, params, socket) do
+    user = current_user(socket)
+    mentions = List.wrap(params["mentions"])
+
+    with {:ok, category} <-
+           maybe_apply(Bonfire.Classify.Categories, :get, [
+             context_id,
+             [current_user: user, verbs: [:create]]
+           ]),
+         %{} = context_group <-
+           maybe_load_context_group(context_id, nil, nil, [], mentions, user) do
+      # the group's page opens the composer with its stored default as is, though publishing may narrow it
+      allowed = [group_default_audience(category) | list_post_audiences(category)]
+
+      to_boundaries =
+        if params["to_boundaries"] in [nil, []],
+          # the group stores no default: publishing works it out
+          do: [],
+          else:
+            chosen_audience(
+              params,
+              &if(&1 in allowed,
+                do: Bonfire.UI.Common.SmartInputLive.group_audience_label([&1], [], %{})
+              )
+            )
+
+      {:ok,
+       recovered_recipients(params) ++
+         [
+           context_id: context_id,
+           context_group: context_group,
+           mentions: mentions,
+           to_boundaries: to_boundaries,
+           smart_input_opts: [
+             context_id: context_id,
+             mentions: mentions,
+             audience_chosen_for: chosen_group_id(context_group)
+           ]
+         ]}
+    end
+  end
+
+  defp group_default_audience(category),
+    do:
+      maybe_apply(Bonfire.Classify.Boundaries, :read_default_content_visibility, [category],
+        fallback_return: nil
+      )
+
+  defp recover_personal_post(params, socket) do
+    defaults =
+      maybe_apply(Bonfire.Boundaries.Presets, :default_boundaries, [assigns(socket)],
+        fallback_return: []
+      )
+      |> Map.new()
+      # what picking circles sets, see `toggle_audience_circle`
+      |> Map.put("private", l("Private"))
+
+    {:ok,
+     recovered_recipients(params) ++
+       [
+         to_boundaries:
+           chosen_audience(params, &(defaults[&1] || personal_audience_label(&1, socket)))
+       ]}
+  end
+
+  defp recover_quote(params, socket) do
+    quoted_url = e(params, "quoted_url", nil)
+    user = current_user(socket)
+
+    if quoted_url do
+      # a form that sends only the url (articles) can't be checked, so its quote isn't restored
+      with object_id when is_binary(object_id) <- e(params, "smart_input_opts", "quoted_object", nil),
+           {:ok, object} <- quoted_object(object_id, user, socket) do
+        {:ok,
+         quoted_object: object,
+         quoted_url: quoted_url,
+         quoted_boundary: quoted_boundary(object, user, socket)}
+      end
+    else
+      {:ok, []}
+    end
+  end
+
+  # `label_if_allowed` answers nil for an audience this person can't choose (any more)
+  defp chosen_audience(params, label_if_allowed) do
+    chosen = params["to_boundaries"] |> List.wrap() |> Enum.map(&{&1, label_if_allowed.(&1)})
+
+    if chosen != [] and Enum.all?(chosen, fn {_, label} -> label end),
+      do: chosen,
+      else: Bonfire.UI.Common.SmartInputLive.not_chosen()
+  end
+
+  # the form sends exclusions along with the circles, told apart by their `cannot_*` role
+  defp recovered_recipients(params) do
+    {excluded, included} =
+      (params["to_circles"] || [])
+      |> Enum.split_with(&match?({_, "cannot_" <> _}, &1))
+
+    [
+      to_circles: included,
+      exclude_circles: excluded,
+      verb_permissions:
+        for {verb, permissions} <- params["verb_permissions"] || %{}, into: %{} do
+          {maybe_to_atom(verb),
+           Map.new(permissions, fn {to, value} -> {to, maybe_to_atom(value)} end)}
+        end
+    ]
+  end
+
+  defp lost_addressing do
+    [
+      to_boundaries: Bonfire.UI.Common.SmartInputLive.not_chosen(),
+      to_circles: [],
+      exclude_circles: [],
+      verb_permissions: %{}
+    ]
+  end
+
   # Keep the editor/upload state; reset only the addressing (circles, exclusions, permissions, reply) that belonged to the previous destination.
   defp reset_addressing(socket, updates, opts_updates) do
     opts =
@@ -1347,6 +1612,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   def set_smart_input_opts(context, current_opts, %{} = opts_to_set) do
     # Make sure smart_input_opts is a map
     current_opts = if is_list(current_opts), do: Enum.into(current_opts, %{}), else: current_opts
+
+    # any `cw` sent to `PersistentLive` replaces the typed content warning
+    current_opts = Map.delete(current_opts, :cw)
 
     # Use our consistent merger function
     set(
@@ -1662,6 +1930,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         text_suggestion: nil,
         text: nil,
         title: nil,
+        audience_chosen_for: nil,
         cw: nil,
         show_cw: false,
         show_sensitive: false,

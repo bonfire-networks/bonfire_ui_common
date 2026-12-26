@@ -2,6 +2,8 @@ defmodule Bonfire.UI.Common.SmartInputLive do
   use Bonfire.UI.Common.Web, :stateless_component
   alias Bonfire.UI.Common.SmartInput.LiveHandler
 
+  @not_chosen "not_chosen"
+
   # prop user_image, :string, required: true
   # prop create_object_type, :any, default: nil
   prop reply_to_id, :any, default: nil
@@ -104,6 +106,9 @@ defmodule Bonfire.UI.Common.SmartInputLive do
   defp reading_overrides(permissions),
     do: Map.drop(permissions, [:reply, :quote, "reply", "quote"])
 
+  defp group_audience_meta([{@not_chosen, label}], _, _),
+    do: %{label: label, icon: "ph:warning-duotone"}
+
   defp group_audience_meta(boundaries, [], permissions) when is_map(permissions) do
     case {List.wrap(boundaries), reading_overrides(permissions)} do
       {[{slug, _label}], overrides} when is_binary(slug) and map_size(overrides) == 0 ->
@@ -134,12 +139,32 @@ defmodule Bonfire.UI.Common.SmartInputLive do
       iex> reply_audience_label("reply_participants")
       "Original author and you"
   """
+  def reply_audience_label([{@not_chosen, label}]), do: label
   def reply_audience_label([{audience, _} | _]), do: reply_audience_label(to_string(audience))
   def reply_audience_label([audience | _]), do: reply_audience_label(to_string(audience))
   def reply_audience_label("reply_members"), do: l("Group members")
   def reply_audience_label("reply_moderators"), do: l("Group moderators")
   def reply_audience_label("reply_participants"), do: l("Original author and you")
   def reply_audience_label(_), do: l("Same as original post")
+
+  @doc """
+  Stands in for an audience that was lost, until the person chooses one: Post stays off, and since it is no known boundary it would grant nobody.
+
+      iex> audience_not_chosen?(not_chosen())
+      true
+
+      iex> audience_not_chosen?(["not_chosen"])
+      true
+
+      iex> audience_not_chosen?([{"public", "Public"}])
+      false
+  """
+  def not_chosen, do: [{@not_chosen, l("Choose who can see this")}]
+
+  @doc "Whether the audience was lost and not chosen again, see `not_chosen/0`. Takes the composer's audience, or the one its form sent."
+  def audience_not_chosen?([{@not_chosen, _}]), do: true
+  def audience_not_chosen?([@not_chosen]), do: true
+  def audience_not_chosen?(_), do: false
 
   @doc """
   Whether a reply's audience was narrowed from the default (the original post's audience).
