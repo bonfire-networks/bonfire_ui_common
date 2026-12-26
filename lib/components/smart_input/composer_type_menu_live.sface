@@ -1,17 +1,27 @@
-{!-- the sibling is the type dropdown removed in 8e108563; the trigger shows only the current type's icon, the menu keeps icon + word; the trigger has the where/who chips' shape (audience_picker_live.sface), round --}
+{!-- the header's trigger has the where/who chips' shape (audience_picker_live.sface), round; on phones the title is the trigger, since an icon alone doesn't read as a menu --}
 <Dropdown
   :if={length(@types) > 1}
   wrapper_opts={["data-boundary": "#composer_container"]}
   id={@id_prefix <> "composer_type_menu"}
-  position="bottom-start"
+  wrapper_class={"min-w-0": @as_title}
+  position={if @as_title, do: "bottom", else: "bottom-start"}
   close_on_select
-  expanded_touch_target
-  trigger_class="flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-base-100 text-muted hover:bg-base-200 focus-ring"
+  expanded_touch_target={!@as_title}
+  trigger_class={if @as_title,
+    do:
+      "flex min-h-11 max-w-full items-center gap-1 rounded-selector px-3 text-base font-bold hover:bg-base-200 focus-ring",
+    else:
+      "flex size-8 shrink-0 items-center justify-center rounded-full border border-divider bg-base-100 text-muted hover:bg-base-200 focus-ring"}
   label={l("Post type: %{type}", type: @active_label)}
   trigger_opts={[title: l("Post type: %{type}", type: @active_label)]}
 >
   <:trigger>
-    <Iconify.iconify icon={@active_icon} class="size-4" />
+    {#if @as_title}
+      <span class="truncate">{@active_label}</span>
+      <#Icon iconify="carbon:chevron-down" class="size-3.5 shrink-0 text-muted" />
+    {#else}
+      <Iconify.iconify icon={@active_icon} class="size-4" />
+    {/if}
   </:trigger>
 
   <li :for={type <- @types}>
@@ -25,6 +35,8 @@
     >
       <Iconify.iconify icon={type.icon} class="size-4 shrink-0 text-muted" />
       <span>{type.label}</span>
+      <#Icon :if={type.active?} iconify="heroicons:check" class="ml-auto size-4 shrink-0" />
     </button>
   </li>
 </Dropdown>
+<span :if={@as_title and length(@types) == 1} class="truncate text-base font-bold">{@active_label}</span>

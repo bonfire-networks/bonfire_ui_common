@@ -1,10 +1,13 @@
 defmodule Bonfire.UI.Common.ComposerTypeMenuLive do
-  @moduledoc "The composer's type picker: a round button with the current type's icon, opening a menu of the types that can be created (note first). Rendered in the header and in the phone top bar; `id_prefix` keeps their ids apart. Renders nothing when only one type is enabled."
+  @moduledoc "The composer's type picker: a menu of the types that can be created (note first), opened from a round button with the current type's icon in the header, or from the title of the phone top bar (`as_title`). `id_prefix` keeps their ids apart. When only one type is enabled the button is not rendered and the title is plain text."
   use Bonfire.UI.Common.Web, :stateless_component
   alias Bonfire.UI.Common.SmartInput.LiveHandler
 
   prop smart_input_opts, :any, default: nil
   prop id_prefix, :string, default: ""
+
+  @doc "Show the current type's name and a caret instead of its icon."
+  prop as_title, :boolean, default: false
 
   def render(assigns) do
     create_object_type = e(assigns[:smart_input_opts], :create_object_type, nil)

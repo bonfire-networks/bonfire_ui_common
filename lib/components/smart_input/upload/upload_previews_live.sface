@@ -105,7 +105,7 @@
           " [data-role=upload_entry]:last-child"
     )}
   >
-    <#Icon iconify="ph:check-bold" class="size-4" />
+    <#Icon iconify="heroicons:check" class="size-4" />
     {l("Done")}
   </button>
 

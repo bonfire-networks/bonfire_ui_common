@@ -49,7 +49,6 @@ defmodule Bonfire.UI.Common.SmartInputLive do
   prop preview_boundary_for_username, :any, default: nil
   prop preview_boundary_verbs, :list, default: []
 
-  prop custom_emojis, :any, default: []
 
   @doc """
   Labels the composer's reading audience. Reply and quote overrides do not change the readers; mixed, excluded or otherwise overridden audiences remain custom.
@@ -113,9 +112,6 @@ defmodule Bonfire.UI.Common.SmartInputLive do
     case {List.wrap(boundaries), reading_overrides(permissions)} do
       {[{slug, _label}], overrides} when is_binary(slug) and map_size(overrides) == 0 ->
         group_audience_meta([slug], [], overrides)
-
-      {["moderators"], overrides} when map_size(overrides) == 0 ->
-        %{label: l("Group moderators only"), icon: "ph:shield-check-duotone"}
 
       {[slug], overrides} when is_binary(slug) and map_size(overrides) == 0 ->
         maybe_apply(Bonfire.Boundaries.Presets, :dimension_meta, [
@@ -341,6 +337,7 @@ defmodule Bonfire.UI.Common.SmartInputLive do
         id: audience,
         label: group_audience_label([audience], [], %{}),
         icon: group_audience_icon([audience], [], %{}),
+        description: group_audience_meta([audience], [], %{}) |> e(:description, nil),
         selected?: !!(access_list && access_list.matches?(to_boundaries, audience))
       }
     end

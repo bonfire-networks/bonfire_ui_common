@@ -55,7 +55,10 @@ defmodule Bonfire.UI.Common.DropdownLive do
   @doc "Below `lg`, open as a bottom sheet over a dimmed page instead of a floating panel (tooltip.js, `.dropdown-sheet` in app.css)."
   prop sheet_on_mobile, :boolean, default: false
 
-  @doc "Close the panel when an actionable element inside it is clicked — for select-style dropdowns."
+  @doc "Open the floating panel in the browser's top layer, as `sheet_on_mobile` does for sheets, and keep it inside the window. For a trigger in a container that clips or covers the panel (`overflow: hidden`, `transform`, stacking), where `strategy=\"fixed\"` is not enough."
+  prop top_layer, :boolean, default: false
+
+  @doc "Close the panel when an actionable element inside it is clicked — for select-style dropdowns. An element with `data-keep-open` leaves it open."
   prop close_on_select, :boolean, default: false
 
   @doc "Extra classes on the hook wrapper (always includes `relative`), e.g. `w-full`."

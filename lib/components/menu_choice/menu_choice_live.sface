@@ -1,0 +1,24 @@
+<button
+  type="button"
+  phx-click={@event}
+  phx-value-id={@value}
+  phx-target={@event_target}
+  aria-pressed={"#{@selected?}"}
+  data-keep-open={if @keep_open, do: "true"}
+  class={
+    "group flex w-full min-h-11 sm:min-h-10 items-center gap-2 rounded-selector py-1.5 text-sm text-left hover:bg-base-200 aria-pressed:font-medium focus-ring focus-visible:-outline-offset-2!",
+    if(@nested, do: "pl-9", else: "pl-2"),
+    if(@arrow_room, do: "pr-11", else: "pr-3.5")
+  }
+  {...@opts}
+>
+  <#slot {@visual}>
+    <Iconify.iconify :if={@icon} icon={@icon} class="size-5 shrink-0 text-muted" />
+  </#slot>
+  <span class="min-w-0 grow break-words">
+    {@label}
+    <span :if={@description not in [nil, ""]} class="block text-xs font-normal text-muted">{@description}</span>
+  </span>
+  {!-- not "ph:": the icon weight setting would box it --}
+  <#Icon iconify="heroicons:check" class="size-4 shrink-0 invisible group-aria-pressed:visible" />
+</button>

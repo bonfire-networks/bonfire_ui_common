@@ -4,18 +4,26 @@
     without_form
     reusable_modal_id="persistent_modal"
     title_text={l("Discard draft?")}
-    cancel_label={l("Keep editing")}
     open_modal_wrapper_class="flex"
-    open_btn_wrapper_class={["btn btn-sm btn-ghost btn-circle !w-8 text-muted focus-ring", @btn_class]}
+    open_btn_wrapper_class={["btn btn-sm btn-ghost btn-circle md:!w-8 text-muted focus-ring", @btn_class]}
     open_btn_aria_label={l("Close and discard draft")}
     open_btn_opts={[title: l("Close and discard draft")]}
   >
     <div class="mt-3 prose-sm prose">
       <p>{l("Discard this draft? This cannot be undone.")}</p>
     </div>
-    <:cancel_btn><button id={@id_prefix <> "keep_editing"} type="button" class="normal-case btn btn-sm btn-ghost">{l("Keep editing")}</button></:cancel_btn>
+    {!-- the modal's own ✕ goes back to editing: "Keep editing" beside "Keep draft" read as the same thing --}
+    <:cancel_btn>
+      <button
+        id={@id_prefix <> "keep_draft"}
+        phx-click={JS.push("close", target: "#persistent_modal") |> LiveHandler.minimize()}
+        phx-target="#smart_input"
+        type="button"
+        class="normal-case btn btn-sm btn-ghost"
+      >{l("Keep draft")}</button>
+    </:cancel_btn>
     <:open_btn>
-      <#Icon iconify="ph:x" class={@icon_class} />
+      <#Icon iconify="heroicons:x-mark" class={@icon_class} />
     </:open_btn>
     <:action_btns>
       <button
@@ -40,5 +48,5 @@
     aria-label={l("Close composer")}
     title={l("Close composer")}
     class={["btn btn-sm btn-ghost btn-circle text-muted focus-ring", @btn_class]}
-  ><#Icon iconify="ph:x" class={@icon_class} /></button>
+  ><#Icon iconify="heroicons:x-mark" class={@icon_class} /></button>
 {/if}

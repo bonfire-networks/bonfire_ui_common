@@ -39,7 +39,6 @@
               <div class="relative z-50 rounded-box flex flex-col grow h-full min-h-0">
                 <SmartInputLive
                   event_target={@myself}
-                  custom_emojis={@custom_emojis}
                   boundaries_modal_id={:modal_composer}
                   showing_within={@showing_within}
                   reply_to_id={@reply_to_id}
@@ -101,7 +100,6 @@
 
                   <SmartInputLive
                     event_target={@myself}
-                    custom_emojis={@custom_emojis}
                     boundaries_modal_id={:modal_composer}
                     showing_within={@showing_within}
                     reply_to_id={@reply_to_id}

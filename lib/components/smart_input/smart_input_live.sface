@@ -49,9 +49,6 @@
                 icon_class="size-5"
               />
             </span>
-            <span :if={!replying?(assigns)} class="flex md:hidden">
-              <Bonfire.UI.Common.ComposerTypeMenuLive id_prefix="bar_" smart_input_opts={@smart_input_opts} />
-            </span>
             <button
               id="composer_summary"
               type="button"
@@ -125,18 +122,18 @@
                 </span>
               </span>
               <#Icon
-                iconify="ph:caret-down"
+                iconify="carbon:chevron-down"
                 class="composer-summary-caret size-3.5 shrink-0 text-muted max-md:hidden"
               />
             </button>
-            {!-- phones: plain-text title (a reply's becomes the toggle above while typing, app.css) --}
-            <span
-              :if={!replying?(assigns)}
-              class="flex min-w-0 flex-1 justify-center truncate text-base font-bold md:hidden"
-            >{LiveHandler.type_label(
-                LiveHandler.active_smart_input_component(nil, e(@smart_input_opts, :create_object_type, nil)),
-                e(@smart_input_opts, :create_object_type, nil)
-              )}</span>
+            {!-- phones: the title, which is the type menu (a reply's is plain text and becomes the toggle above while typing, app.css) --}
+            <div :if={!replying?(assigns)} class="flex min-w-0 flex-1 justify-center md:hidden">
+              <Bonfire.UI.Common.ComposerTypeMenuLive
+                id_prefix="bar_"
+                as_title
+                smart_input_opts={@smart_input_opts}
+              />
+            </div>
             <span
               :if={replying?(assigns)}
               class="composer-reply-title flex min-w-0 flex-1 justify-center truncate text-base font-bold md:hidden"
@@ -155,7 +152,7 @@
               aria-label={l("Minimise composer, keep draft")}
               title={l("Minimise composer, keep draft")}
               class="btn btn-sm btn-ghost btn-circle text-muted focus-ring max-md:size-11"
-            ><#Icon iconify="ph:minus" class="size-4" /></button>
+            ><#Icon iconify="heroicons:minus" class="size-4 max-md:size-5" /></button>
           </div>
           <section
             :if={replying?(assigns)}
@@ -297,7 +294,7 @@
                       <span class="min-w-0 truncate" aria-hidden="true">{lc("verb: action", "Reply", [], :bonfire_social)}</span>
                       <span class="sr-only">{l("Replying to %{name}", name: who_name || who_handle || l("this post"))}</span>
                   {/case}
-                  <#Icon iconify="ph:caret-down" class="size-3.5 shrink-0 text-muted" />
+                  <#Icon iconify="carbon:chevron-down" class="size-3.5 shrink-0 text-muted" />
                 </:trigger>
                 <Bonfire.UI.Common.ComposerRemoveReplyLive />
               </Dropdown>
@@ -315,8 +312,8 @@
                 aria-pressed="false"
                 class="composer-fullscreen-button btn btn-sm btn-ghost btn-circle text-muted focus-ring"
               >
-                <span class="composer-expand-icon"><#Icon iconify="ph:arrows-out-simple" class="size-4" /></span>
-                <span class="composer-restore-icon"><#Icon iconify="ph:arrows-in-simple" class="size-4" /></span>
+                <span class="composer-expand-icon"><#Icon iconify="heroicons:arrows-pointing-out" class="size-4" /></span>
+                <span class="composer-restore-icon"><#Icon iconify="heroicons:arrows-pointing-in" class="size-4" /></span>
               </button>
               <button
                 id="minimize_composer_button"
@@ -326,7 +323,7 @@
                 aria-label={l("Minimise composer, keep draft")}
                 title={l("Minimise composer, keep draft")}
                 class="btn btn-sm btn-ghost btn-circle text-muted focus-ring"
-              ><#Icon iconify="ph:minus" class="size-4" /></button>
+              ><#Icon iconify="heroicons:minus" class="size-4" /></button>
               <span id="composer_close" class="flex">
                 <Bonfire.UI.Common.ComposerCloseLive input_status={@smart_input_opts[:input_status]} />
               </span>
@@ -359,7 +356,7 @@
                 title={l("Remove quote")}
                 aria-label={l("Remove quote")}
               >
-                <#Icon iconify="ph:x-bold" class="size-3.5" />
+                <#Icon iconify="heroicons:x-mark" class="size-3.5" />
                 <span class="hidden sm:inline">{l("Remove")}</span>
               </button>
             </header>

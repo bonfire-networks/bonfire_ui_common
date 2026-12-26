@@ -17,7 +17,7 @@ defmodule Bonfire.UI.Common.PolicyDropdownLive do
 
   prop description, :string, default: nil
 
-  @doc "Maps with `:id`, `:label`, `:selected?` and an optional `:icon`."
+  @doc "Maps with `:id`, `:label`, `:selected?` and optional `:icon` and `:description`."
   prop options, :list, default: []
 
   prop event, :string, required: true
@@ -29,9 +29,6 @@ defmodule Bonfire.UI.Common.PolicyDropdownLive do
 
   @doc "Tints the trigger, e.g. when the choice differs from the default."
   prop emphasis, :boolean, default: false
-
-  @doc "Shows only the icon in the trigger; the choice stays as screen-reader text and tooltip, e.g. when the header is crowded."
-  prop icon_only, :boolean, default: false
 
   @doc "Extra entries below the choices, e.g. a button opening the custom boundaries editor."
   slot default

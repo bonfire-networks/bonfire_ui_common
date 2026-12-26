@@ -467,24 +467,18 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
      |> push_event("focus-editor", %{})}
   end
 
-  def handle_event("select_audience_group", %{"id" => group_id}, socket) do
-    current_user = current_user(socket)
+  # a group, or one of its topics
+  def handle_event("select_audience_group", %{"id" => id}, socket) do
+    opts = [current_user: current_user(socket), verbs: [:create]]
 
     with categories when not is_nil(categories) <-
            maybe_module(Bonfire.Classify.Categories, socket),
-         {:ok, %{type: :group} = group} <-
-           categories.get(group_id,
-             current_user: current_user,
-             verbs: [:create]
-           ) do
-      boundaries =
-        maybe_apply(Bonfire.Classify.Boundaries, :list_post_audiences, [group],
-          fallback_return: []
-        )
-        |> Enum.take(1)
-
-      context = load_context_group(group_id, boundaries, [], [group_id], current_user)
-      select_audience_context(socket, group_id, context, boundaries, [group_id])
+         {:ok, category} <- categories.get(id, opts),
+         {:ok, %{type: :group} = group} <- group_of(categories, category, opts) do
+      # within the current group only the place changes: the audience chosen there still holds
+      if id(group) == chosen_group_id(e(assigns(socket), :context_group, nil)),
+        do: move_within_group(id, socket),
+        else: enter_group(id, group, socket)
     else
       _ -> {:noreply, assign_error(socket, l("You cannot post in this group."))}
     end
@@ -639,41 +633,6 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     end
   end
 
-  # Preserves draft content, boundaries, and circles — only the context_id moves.
-  def handle_event("pick_context", %{"id" => new_id}, socket) when is_binary(new_id) do
-    existing_group = e(assigns(socket), :context_group, nil)
-
-    cond do
-      is_nil(existing_group) ->
-        {:noreply, socket}
-
-      new_id == e(assigns(socket), :context_id, nil) ->
-        {:noreply, socket}
-
-      true ->
-        current_opts = e(assigns(socket), :smart_input_opts, %{})
-
-        new_context_group =
-          maybe_load_context_group(
-            new_id,
-            existing_group,
-            e(assigns(socket), :to_boundaries, []),
-            e(assigns(socket), :to_circles, []),
-            e(current_opts, :mentions, []) || e(current_opts, "mentions", []),
-            current_user(socket)
-          )
-
-        assigns_to_set = [
-          context_id: new_id,
-          context_group: new_context_group,
-          smart_input_opts: Map.put(current_opts, :context_id, new_id)
-        ]
-
-        set(socket, assigns_to_set)
-        {:noreply, assign(socket, assigns_to_set)}
-    end
-  end
-
   def handle_event("remove_data", _params, socket) do
     # The draft becomes a new profile post visible only to its author; nothing is published.
     socket =
@@ -745,6 +704,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   # Sent by the browser on reconnect (`phx-auto-recover`): without it the text would come back addressed to everyone.
   def handle_event("recover", params, socket) do
     {:noreply, socket} = handle_event("validate", params, socket)
+    socket = recover_sensitive(params, socket)
 
     # an inline composer gets its reply target from its page, which reconnects too
     if assigns(socket)[:id] == :smart_input,
@@ -918,6 +878,25 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
         warn(e, "Error in cancel-upload handler")
         {:noreply, socket}
     end
+  end
+
+  # asked by the emoji picker when it opens, so a page doesn't carry the list
+  def handle_event("custom_emojis", _params, socket) do
+    # loaded again: the composer outlives page changes, so its own copy of the user misses emojis added in the settings since
+    user =
+      maybe_apply(
+        Bonfire.Me.Users,
+        :get_current,
+        [current_user_id(socket), current_account_id(socket)],
+        fallback_return: nil
+      ) || current_user(socket)
+
+    emojis =
+      maybe_apply(Bonfire.Files.EmojiUploader, :available, [user],
+        fallback_return: []
+      )
+
+    {:reply, %{custom_emojis: emojis}, socket}
   end
 
   # The composer's media picker. Its state lives in the composer's `smart_input_opts` (which every composer passes on to `InputControlsLive`), set through `set_smart_input_opts/2`, which the composer merges into its own: these events don't get the composer's current options, so the buttons send what they need (`open`, and the ids already picked).
@@ -1124,6 +1103,62 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     )
   end
 
+  # Preserves draft content, boundaries, and circles: only the context_id moves.
+  defp move_within_group(id, socket) do
+    if id == e(assigns(socket), :context_id, nil) do
+      {:noreply, socket}
+    else
+      current_opts = e(assigns(socket), :smart_input_opts, %{})
+
+      new_context_group =
+        maybe_load_context_group(
+          id,
+          e(assigns(socket), :context_group, nil),
+          e(assigns(socket), :to_boundaries, []),
+          e(assigns(socket), :to_circles, []),
+          e(current_opts, :mentions, []) || e(current_opts, "mentions", []),
+          current_user(socket)
+        )
+
+      assigns_to_set = [
+        context_id: id,
+        context_group: new_context_group,
+        smart_input_opts: Map.put(current_opts, :context_id, id)
+      ]
+
+      set(socket, assigns_to_set)
+      {:noreply, assign(socket, assigns_to_set)}
+    end
+  end
+
+  defp enter_group(id, group, socket) do
+    current_user = current_user(socket)
+    group_id = id(group)
+
+    boundaries =
+      maybe_apply(Bonfire.Classify.Boundaries, :list_post_audiences, [group], fallback_return: [])
+      |> Enum.take(1)
+
+    group_context = load_context_group(group_id, boundaries, [], [group_id], current_user)
+
+    context =
+      maybe_load_context_group(id, group_context, boundaries, [], [group_id], current_user)
+
+    select_audience_context(socket, id, context, boundaries, [group_id])
+  end
+
+  # posting in a topic takes the permission to post in its group too
+  defp group_of(_categories, %{type: :group} = group, _opts), do: {:ok, group}
+
+  defp group_of(categories, %{type: :topic} = topic, opts) do
+    case topic |> repo().maybe_preload(:tree) |> e(:tree, :parent_id, nil) do
+      nil -> {:error, :not_found}
+      parent_id -> categories.get(parent_id, opts)
+    end
+  end
+
+  defp group_of(_categories, _other, _opts), do: {:error, :not_found}
+
   defp select_audience_context(socket, context_id, context_group, boundaries, mentions) do
     {:noreply,
      reset_addressing(
@@ -1176,6 +1211,19 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       |> Enum.find_value(fn {id, meta} -> if id == audience_id, do: meta.name end)
     end
   end
+
+  # else the warning is hidden, though its text is still in the form, and the post goes out not marked sensitive
+  defp recover_sensitive(%{"sensitive" => sensitive}, socket),
+    do:
+      assign(socket,
+        smart_input_opts:
+          assigns(socket)
+          |> e(:smart_input_opts, %{})
+          |> Map.new()
+          |> Map.put(:show_sensitive, sensitive == "true")
+      )
+
+  defp recover_sensitive(_params, socket), do: socket
 
   defp recover_addressing(params, socket) do
     recovered =
@@ -1247,8 +1295,15 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
              nil,
              socket
            ]) do
-      # not the parent's `cw`: it would replace the warning typed since
-      opts = reply[:smart_input_opts] |> Keyword.delete(:cw)
+      warning_kept? =
+        not is_nil(e(reply, :smart_input_opts, :cw, nil)) and
+          not is_nil(e(params, "post", "post_content", "summary", nil))
+
+      # not the parent's `cw` and `show_sensitive`: they would replace what was typed and chosen since
+      opts =
+        reply[:smart_input_opts]
+        |> Keyword.drop([:cw, :show_sensitive])
+        |> Keyword.put(:show_cw, warning_kept?)
 
       to_boundaries =
         if opts[:create_object_type] == :message,
@@ -1424,9 +1479,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     assign(socket, updates)
   end
 
-  # Load the parent group + its topics when the composer's context is a
-  # group or topic. We remember the original group opts so selecting
-  # "Whole group" from the dropdown can restore them.
+  # Load the group and its topics when the composer's context is a group or topic, reusing what is already loaded when moving within the group.
   defp maybe_load_context_group(
          context_id,
          existing_group,
@@ -1480,6 +1533,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
           type: :group,
           group_id: context_id,
           group_name: name,
+          # for its picture in the "Post in" menu
+          group: repo().maybe_preload(group, profile: [:icon]),
           to_boundaries: to_boundaries,
           to_circles: to_circles,
           mentions: mentions,
@@ -1491,7 +1546,9 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       # we also fetch its sibling topics so the picker still works.
       {:ok, %{type: :topic} = topic} ->
         parent =
-          topic |> repo().maybe_preload(parent_category: [:profile]) |> e(:parent_category, nil)
+          topic
+          |> repo().maybe_preload(parent_category: [:settings, :sensitive, profile: [:icon]])
+          |> e(:parent_category, nil)
 
         parent_id = e(parent, :id, nil)
 
@@ -1501,6 +1558,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
           type: :topic,
           group_id: parent_id,
           group_name: parent_id && category_name(parent, l("Group")),
+          group: parent,
           to_boundaries: to_boundaries,
           to_circles: to_circles,
           mentions: mentions,
@@ -1526,13 +1584,13 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
     )
   end
 
-  # Capped at 50 to keep the picker dropdown manageable for groups with many topics.
+  # Only the topics the user may post in: one can be stricter than its group. Capped at 50 to keep the picker dropdown manageable for groups with many topics.
   defp list_subtopics(nil, _user), do: []
 
   defp list_subtopics(parent_id, user) do
     maybe_apply(Bonfire.Classify.Categories, :list_tree, [
       [:default, parent_category: parent_id, type: :topic, tree_max_depth: 1],
-      [current_user: user, pagination: %{limit: 50}]
+      [current_user: user, verbs: [:create], pagination: %{limit: 50}]
     ])
     |> e(:edges, [])
   end

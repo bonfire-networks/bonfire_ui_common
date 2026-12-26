@@ -181,12 +181,11 @@ defmodule Bonfire.UI.Common.SmartInputContainerLive do
     if reset_value and !assigns[:reset_events_pushed],
       do: send(self(), {:push_smart_input_reset_events})
 
-    # Custom emojis are loaded lazily when the emoji picker is opened
     {:ok,
      socket
      |> assign(preserve_reply_state(keep_unless_given(assigns, socket), socket))
      |> prepare_boundary_assigns()
-     |> assign(reset_smart_input: reset_value, custom_emojis: "[]")
+     |> assign(reset_smart_input: reset_value)
      |> maybe_clear_draft(reset_value)}
   end
 

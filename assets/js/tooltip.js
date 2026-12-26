@@ -26,6 +26,8 @@ TooltipHooks.Tooltip = {
 		const currentBoundary = () =>
 			boundarySelector ? tooltipWrapper.closest(boundarySelector) : null;
 		const trigger = tooltipWrapper.getAttribute("data-trigger");
+		// for a button under a dividing line, which a menu opening above it would otherwise cover
+		const offsetAbove = Number(tooltipWrapper.getAttribute("data-offset-above")) || 6;
 		const noFlip = tooltipWrapper.getAttribute("data-no-flip") === "true";
 		const closeOnInsideClick =
 			tooltipWrapper.getAttribute("data-close-on-inside-click") === "true";
@@ -36,12 +38,16 @@ TooltipHooks.Tooltip = {
 		// top layer as a popover, so no ancestor's transform, containment or stacking context can trap
 		// it (the drawer, feed cards), and its ::backdrop dims the page.
 		const sheetOnMobile = tooltipWrapper.getAttribute("data-sheet-on-mobile") === "true";
-		const strategy =
-			tooltipWrapper.getAttribute("data-strategy") === "fixed"
-				? "fixed"
-				: "absolute";
 		const button = this.el.querySelector(".tooltip-button");
 		const tooltip = this.el.querySelector(".tooltip:not(.tooltip-button)");
+		// DropdownLive `top_layer`: the floating panel goes to the top layer too, still beside its trigger
+		const topLayer =
+			tooltipWrapper.getAttribute("data-top-layer") === "true" &&
+			typeof tooltip?.showPopover === "function";
+		const strategy =
+			topLayer || tooltipWrapper.getAttribute("data-strategy") === "fixed"
+				? "fixed"
+				: "absolute";
 		let showTimeout;
 		let hideTimeout;
 		let isHoveringButton = false;
@@ -50,6 +56,8 @@ TooltipHooks.Tooltip = {
 		let pendingRevealOptions = null;
 		let revealPositionedTooltip = () => {};
 		let sheetOpen = false;
+		// the element to focus wasn't there yet when the menu opened: its list is still loading
+		let awaitingFocus = false;
 		const asSheet = () =>
 			sheetOnMobile && typeof tooltip?.showPopover === "function" && sheetMatches();
 		// the page's own overflow, put back when the sheet closes
@@ -100,16 +108,16 @@ TooltipHooks.Tooltip = {
 			}
 
 			const boundary = currentBoundary();
-			const overflowOptions = boundary ? { boundary, padding: 8 } : { padding: 5 };
+			const overflowOptions = boundary ? { boundary, padding: 8 } : { padding: topLayer ? 8 : 5 };
 
 			computePosition(button, tooltip, {
 				placement: position || "top",
 				strategy,
 				middleware: [
-					offset(6),
+					offset(({ placement }) => (placement.startsWith("top") ? offsetAbove : 6)),
 					...(!noFlip ? [flip(overflowOptions)] : []),
 					shift(overflowOptions),
-					...(boundary ? [size({
+					...(boundary || topLayer ? [size({
 						...overflowOptions,
 						apply({ availableHeight, availableWidth, elements }) {
 							const height = `${Math.max(0, availableHeight)}px`;
@@ -143,19 +151,9 @@ TooltipHooks.Tooltip = {
 			});
 		};
 
-		// Store updatePosition on the tooltip element so external code can trigger recalculation
-		// This is needed for lazy-loaded content like emoji pickers
-		if (tooltip) {
-			tooltip._updatePosition = updatePosition;
-		}
-
 		const startPositionUpdate = () => {
-			const hasEmojiPicker = tooltip.querySelector('emoji-picker');
-			if (hasEmojiPicker) {
-				// For emoji picker, just do a one-time position update
-				updatePosition();
-			} else if (!this.cleanup) {
-				// For regular tooltips, also reposition when the panel resizes, so content
+			if (!this.cleanup) {
+				// also reposition when the panel resizes, so content
 				// loaded after opening (e.g. the user menu's profile switcher) can't push it off-screen
 				const stopAutoUpdate = autoUpdate(button, tooltip, updatePosition, {
 					elementResize: true,
@@ -190,6 +188,19 @@ TooltipHooks.Tooltip = {
 			tooltip.classList.add('tooltip-visible');
 		};
 
+		const focusInside = () => {
+			const target = tooltip.querySelector(focusOnOpen);
+			if (!target) return false;
+			if (topLayer) {
+				// a text field would open the on-screen keyboard over the choices
+				if (target.matches("input") && window.matchMedia("(pointer: coarse)").matches) return true;
+				// the chosen row can be far down a long list
+				target.scrollIntoView?.({ block: "center" });
+			}
+			target.focus({ preventScroll: true });
+			return true;
+		};
+
 		revealPositionedTooltip = () => {
 			if (!pendingRevealOptions || tooltip.style.display !== 'block') {
 				return;
@@ -199,10 +210,18 @@ TooltipHooks.Tooltip = {
 			pendingRevealOptions = null;
 			tooltip.style.visibility = '';
 
-			if (focus && focusOnOpen) {
-				tooltip.querySelector(focusOnOpen)?.focus({ preventScroll: true });
-			}
+			if (focusOnOpen && (focus || awaitingFocus)) awaitingFocus = !focusInside() && topLayer;
 			if (animate) animateIn();
+		};
+
+		const enterTopLayer = () => {
+			tooltip.setAttribute("popover", "manual");
+			if (!tooltip.matches(":popover-open")) tooltip.showPopover();
+		};
+
+		const leaveTopLayer = () => {
+			if (tooltip.matches(":popover-open")) tooltip.hidePopover();
+			tooltip.removeAttribute("popover");
 		};
 
 		// No positioning: the sheet's place comes from `.dropdown-sheet` in app.css.
@@ -212,13 +231,13 @@ TooltipHooks.Tooltip = {
 			tooltip.classList.add("dropdown-sheet");
 			// placement-specific entrance transforms don't apply to a sheet
 			tooltip.removeAttribute("data-placement");
-			tooltip.setAttribute("popover", "manual");
 			// drop what a desktop open (Floating UI, match_trigger_width) left inline
 			Object.assign(tooltip.style, {
 				position: "", left: "", top: "", width: "", visibility: "",
+				maxHeight: "", maxWidth: "", overflowY: "",
 				display: "block", pointerEvents: "auto",
 			});
-			if (!tooltip.matches(":popover-open")) tooltip.showPopover();
+			enterTopLayer();
 			// a sheet is modal: the page behind doesn't scroll
 			if (pageOverflow === null) {
 				pageOverflow = document.documentElement.style.overflow;
@@ -237,8 +256,7 @@ TooltipHooks.Tooltip = {
 		const closeSheet = () => {
 			if (!sheetOpen) return;
 			sheetOpen = false;
-			if (tooltip.matches(":popover-open")) tooltip.hidePopover();
-			tooltip.removeAttribute("popover");
+			leaveTopLayer();
 			tooltip.classList.remove("dropdown-sheet");
 			if (pageOverflow !== null) {
 				document.documentElement.style.overflow = pageOverflow;
@@ -260,6 +278,8 @@ TooltipHooks.Tooltip = {
 			tooltip.style.position = strategy;
 			tooltip.style.display = 'block';
 			tooltip.style.pointerEvents = 'auto';
+			// before measuring, as above
+			if (topLayer) enterTopLayer();
 			syncExpanded(true);
 			startPositionUpdate();
 			this.panelResizeObserver?.observe(tooltip);
@@ -292,6 +312,7 @@ TooltipHooks.Tooltip = {
 			tooltip.style.pointerEvents = '';
 			tooltip.classList.remove('tooltip-animated');
 			closeSheet();
+			if (topLayer) leaveTopLayer();
 			if (this.cleanup) {
 				this.cleanup();
 				this.cleanup = null;
@@ -309,6 +330,7 @@ TooltipHooks.Tooltip = {
 			if (shouldHide) {
 				this.isOpen = false;
 				pendingRevealOptions = null;
+				awaitingFocus = false;
 				// Remove visible class first for exit animation
 				tooltip.classList.remove('tooltip-visible');
 				syncExpanded(false);
@@ -394,6 +416,17 @@ TooltipHooks.Tooltip = {
 			},
 			// select-style dropdowns: close once an actionable item inside is picked
 			insideClick: (event) => {
+				if (event.target.closest("[data-keep-open]")) {
+					// a section opened at the end of a scrolling menu would open out of sight
+					const section = event.target.closest("[aria-expanded][aria-controls]");
+					if (section) {
+						requestAnimationFrame(() => {
+							if (section.getAttribute("aria-expanded") !== "true") return;
+							document.getElementById(section.getAttribute("aria-controls"))?.scrollIntoView({ block: "nearest" });
+						});
+					}
+					return;
+				}
 				if (event.target.closest("button, a, [phx-click], [data-scope], [data-role]")) {
 					hideTooltip();
 					button.focus({ preventScroll: true });

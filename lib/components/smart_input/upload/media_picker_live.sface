@@ -22,7 +22,7 @@
       phx-value-open="false"
       aria-label={l("Close")}
     >
-      <#Icon iconify="ph:x" class="size-5" />
+      <#Icon iconify="heroicons:x-mark" class="size-5" />
     </button>
   </div>
 

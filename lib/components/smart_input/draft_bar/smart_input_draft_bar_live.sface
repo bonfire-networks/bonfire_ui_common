@@ -20,6 +20,6 @@
     aria-hidden="true"
   >
     {l("Resume")}
-    <#Icon iconify="ph:caret-up" class="size-4" />
+    <#Icon iconify="carbon:chevron-up" class="size-4" />
   </span>
 </button>

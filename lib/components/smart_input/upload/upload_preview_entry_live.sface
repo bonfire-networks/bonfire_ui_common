@@ -151,7 +151,7 @@
     phx-value-picked={@picked}
     aria-label={l("Remove")}
   >
-    <#Icon iconify="ph:x" class="size-3" />
+    <#Icon iconify="heroicons:x-mark" class="size-3" />
   </button>
 
   {!-- Collapsed only: cover badge --}

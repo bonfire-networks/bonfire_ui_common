@@ -7,10 +7,13 @@ const source = fs.readFileSync(new URL("../../assets/js/tooltip.js", import.meta
   .replace(/import[\s\S]*?from "[^"]+";/g, "")
   .replace("export { TooltipHooks };", "globalThis.hooks = TooltipHooks;");
 
-function mountDropdown({ bounded = false, sheet = false, narrow = false } = {}) {
+function mountDropdown({ bounded = false, sheet = false, narrow = false, topLayer = false, touch = false, offsetAbove = null } = {}) {
   let boundary = {};
   let observedTarget;
   let middleware;
+  let gap;
+  let strategy;
+  let openWhenPlaced;
   let resize;
   let disconnected = false;
   let focused;
@@ -41,10 +44,13 @@ function mountDropdown({ bounded = false, sheet = false, narrow = false } = {}) 
   const button = element({ "aria-expanded": "false" });
   const search = element();
   const option = element();
-  option.closest = () => option;
+  option.closest = selector => selector === "[data-keep-open]" && !option.keepOpen ? null : option;
   const panel = element();
   panel.contains = target => [panel, search, option].includes(target);
-  panel.querySelector = selector => selector === "#search" ? search : null;
+  // the list, and with it the search field, can arrive after the menu opened
+  let loaded = true;
+  panel.querySelector = selector => selector === "#search" && loaded ? search : null;
+  search.matches = selector => selector.startsWith("input");
   // the top layer, as far as the hook can see it
   let popoverOpen = false;
   panel.showPopover = () => { popoverOpen = true; };
@@ -54,21 +60,23 @@ function mountDropdown({ bounded = false, sheet = false, narrow = false } = {}) 
   const root = element({ "data-trigger": "click", "data-close-on-inside-click": "true", "data-focus-on-open": "#search" });
   if (bounded) root.setAttribute("data-boundary", "#composer_container");
   if (sheet) root.setAttribute("data-sheet-on-mobile", "true");
+  if (topLayer) root.setAttribute("data-top-layer", "true");
+  if (offsetAbove) root.setAttribute("data-offset-above", offsetAbove);
   root.closest = selector => selector === "#composer_container" ? boundary : null;
   root.querySelector = selector => selector === ".tooltip-button" ? button : panel;
   const document = element();
   const window = {};
   window.parent = window;
-  window.matchMedia = () => ({ matches: narrow });
+  window.matchMedia = query => ({ matches: query.includes("pointer") ? touch : narrow });
   document.documentElement = { style: {} };
   const context = {
-    console, document, window, setTimeout, clearTimeout,
+    console, document, window, setTimeout, clearTimeout, requestAnimationFrame: fn => setTimeout(fn, 0),
     prefersReducedMotion: () => true,
-    flip: options => ({name: "flip", options}), shift: options => ({name: "shift", options}), offset() {},
+    flip: options => ({name: "flip", options}), shift: options => ({name: "shift", options}), offset(options) { gap = options; },
     size: options => ({name: "size", options}),
     ResizeObserver: class { constructor(callback) { resize = callback; } observe(target) { observedTarget = target; assert.equal(target, boundary); } disconnect() { disconnected = true; } },
     autoUpdate(_button, _panel, update) { update(); return () => {}; },
-    computePosition(_button, _panel, options) { middleware = options.middleware; positions++; return Promise.resolve({ x: 10, y: 20, placement: "bottom-start" }); },
+    computePosition(_button, _panel, options) { ({ middleware, strategy } = options); openWhenPlaced = popoverOpen; positions++; return Promise.resolve({ x: 10, y: 20, placement: "bottom-start" }); },
   };
   vm.runInNewContext(source, context);
   const hook = { ...context.hooks.Tooltip, el: root };
@@ -78,8 +86,10 @@ function mountDropdown({ bounded = false, sheet = false, narrow = false } = {}) 
     // the container is replaced while the menu stays, as a composer type switch swaps the form
     swapBoundary: () => (boundary = {}),
     observedTarget: () => observedTarget,
-    middleware: () => middleware, resize: () => resize(), observed: () => resize !== undefined,
+    gap: placement => (typeof gap === "function" ? gap({ placement }) : gap),
+    middleware: () => middleware, strategy: () => strategy, openWhenPlaced: () => openWhenPlaced, resize: () => resize(), observed: () => resize !== undefined,
     disconnected: () => disconnected,
+    setLoaded: value => { loaded = value; },
     focused: () => focused, positions: () => positions, popoverOpen: () => popoverOpen,
     async open() { button.dispatch("click"); await Promise.resolve(); },
     async patch() {
@@ -195,6 +205,15 @@ test("a sheet-on-mobile menu keeps the floating panel on a wide screen", async (
   ui.hook.destroyed();
 });
 
+test("a menu opened floating, then as a sheet, drops the size limits it was given", async () => {
+  const ui = mountDropdown({ sheet: true, narrow: true });
+  Object.assign(ui.panel.style, { maxHeight: "180px", maxWidth: "250px", overflowY: "auto" });
+  await ui.open();
+  const { maxHeight, maxWidth, overflowY } = ui.panel.style;
+  assert.deepEqual([maxHeight, maxWidth, overflowY], ["", "", ""]);
+  ui.hook.destroyed();
+});
+
 test("a tap on the sheet's backdrop closes it; a tap inside does not", async () => {
   const ui = mountDropdown({ sheet: true, narrow: true });
   await ui.open();
@@ -207,4 +226,95 @@ test("a tap on the sheet's backdrop closes it; a tap inside does not", async () 
   assert.equal(ui.panel.classList.contains("dropdown-sheet"), false);
   assert.notEqual(ui.panel.style.display, "block");
   ui.hook.destroyed();
+});
+
+test("a top-layer menu is placed beside its trigger, above anything that would clip or cover it", async () => {
+  const ui = mountDropdown({ topLayer: true });
+  await ui.open();
+  assert.equal(ui.popoverOpen(), true);
+  assert.equal(ui.openWhenPlaced(), true, "Floating UI measures from the top layer only once it is there");
+  assert.equal(ui.strategy(), "fixed");
+  assert.equal(ui.panel.classList.contains("dropdown-sheet"), false);
+  assert.equal(ui.panel.style.left, "10px");
+  const sizing = ui.middleware().find(item => item?.name === "size");
+  assert.ok(sizing, "a list longer than the window scrolls instead of running off it");
+  assert.equal("boundary" in sizing.options, false, "limited by the window, not by a container");
+  ui.hook.destroyed();
+});
+
+test("a top-layer menu survives a patch and leaves the top layer when it closes", async () => {
+  const ui = mountDropdown({ topLayer: true });
+  await ui.open();
+  await ui.patch();
+  assert.equal(ui.popoverOpen(), true);
+  assert.equal(ui.panel.style.display, "block");
+  ui.document.dispatch("keydown", { key: "Escape", stopPropagation() {} });
+  assert.equal(ui.popoverOpen(), false);
+  assert.equal(ui.panel.hasAttribute("popover"), false);
+  ui.hook.destroyed();
+});
+
+test("a top-layer menu that is also a sheet-on-mobile opens as a sheet on a narrow screen", async () => {
+  const ui = mountDropdown({ topLayer: true, sheet: true, narrow: true });
+  await ui.open();
+  assert.equal(ui.panel.classList.contains("dropdown-sheet"), true);
+  assert.equal(ui.positions(), 0);
+  ui.hook.destroyed();
+});
+
+test("a choice marked to keep the menu open doesn't close it", async () => {
+  const ui = mountDropdown();
+  await ui.open();
+  ui.option.keepOpen = true;
+  ui.panel.dispatch("click", { target: ui.option });
+  assert.equal(ui.panel.style.display, "block");
+  ui.option.keepOpen = false;
+  ui.panel.dispatch("click", { target: ui.option });
+  assert.notEqual(ui.panel.style.display, "block");
+  ui.hook.destroyed();
+});
+
+test("a top-layer menu whose list arrives after it opened then gets its focus, once", async () => {
+  const ui = mountDropdown({ topLayer: true });
+  ui.setLoaded(false);
+  await ui.open();
+  assert.equal(ui.focused(), undefined);
+  ui.setLoaded(true);
+  await ui.patch();
+  assert.equal(ui.focused(), ui.search);
+  ui.option.focus();
+  await ui.patch();
+  assert.equal(ui.focused(), ui.option);
+  ui.hook.destroyed();
+});
+
+test("opening a section inside a menu brings it into view, and leaves the menu open", async () => {
+  const ui = mountDropdown({ topLayer: true });
+  await ui.open();
+  let scrolled = 0;
+  const arrow = { ...ui.option, getAttribute: name => ({ "aria-expanded": "true", "aria-controls": "topics" })[name] ?? null };
+  arrow.closest = selector => selector.includes("button") || selector.includes("keep-open") || selector.includes("aria-controls") ? arrow : null;
+  ui.document.getElementById = id => id === "topics" ? { scrollIntoView() { scrolled++; } } : null;
+  ui.panel.dispatch("click", { target: arrow });
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.equal(scrolled, 1);
+  assert.equal(ui.panel.style.display, "block");
+  ui.hook.destroyed();
+});
+
+test("on a touch screen a top-layer menu doesn't focus its search field, which would open the keyboard", async () => {
+  const ui = mountDropdown({ topLayer: true, touch: true });
+  await ui.open();
+  assert.equal(ui.focused(), undefined);
+  ui.hook.destroyed();
+});
+
+test("data-offset-above only changes the gap when the menu opens above its button", async () => {
+  const spaced = mountDropdown({ offsetAbove: "12" });
+  await spaced.open();
+  assert.equal(spaced.gap("top-start"), 12);
+  assert.equal(spaced.gap("bottom-start"), 6);
+  const plain = mountDropdown();
+  await plain.open();
+  assert.equal(plain.gap("top-start"), 6);
 });
