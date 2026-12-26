@@ -1,3 +1,4 @@
+{!-- line icons here are not "ph:": the icon weight setting puts a tinted shape behind them --}
 <div class="flex flex-col flex-1 h-full bg-base-100 rounded-b-box min-h-0">
   <div class="flex-1 h-full grow min-h-0" id="compose_content_wrapper">
     <div class="relative !flex flex-col flex-1 h-full min-h-0">
@@ -23,27 +24,35 @@
                 phx-update="ignore"
                 id="smart_input_post_title_value"
                 class={
-                  "py-1",
+                  "md:py-1",
                   "px-4": @showing_within == :thread_embed,
                   "px-3 sm:px-4": @showing_within != :thread_embed
                 }
               >
-                <div class="flex items-center gap-2 rounded-box border border-divider bg-base-100 py-1.5 pl-3 pr-3 focus-within:border-base-content/30">
+                {!-- phones: no box, so the title starts where the post text does --}
+                <div class="relative flex items-center gap-2 border-divider bg-base-100 focus-within:border-base-content/30 max-md:border-b max-md:py-2 md:rounded-box md:border md:px-3 md:py-1.5">
                   <label
                     for="composer_post_title"
-                    class="flex shrink-0 items-center gap-1.5 text-sm font-medium leading-7 text-muted"
+                    class="flex shrink-0 items-center gap-1.5 text-sm font-medium leading-7 text-muted max-md:sr-only"
                   >
-                    <#Icon iconify="ph:text-h" class="size-4" />
+                    <#Icon iconify="carbon:heading" class="size-4" />
                     {l("Title")}
                   </label>
                   <input
                     id="composer_post_title"
+                    data-insert-text-at-cursor
                     autocomplete="off"
                     value={@smart_input_opts[:title]}
                     name="post[post_content][name]"
-                    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm font-medium leading-7 text-base-content placeholder:font-normal placeholder:text-muted focus:outline-none focus-visible:outline-none"
+                    class="peer min-w-0 flex-1 border-0 bg-transparent p-0 text-prose md:text-sm font-medium leading-7 text-base-content placeholder:font-normal placeholder:text-muted max-md:placeholder:text-transparent focus:outline-none focus-visible:outline-none"
                     placeholder={@title_placeholder}
                   />
+                  {!-- stands in for the label and placeholder on phones, which screen readers still get --}
+                  <span
+                    data-role="title_hint"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute left-0 hidden text-prose leading-7 text-muted max-md:peer-placeholder-shown:block"
+                  >{@title_hint}</span>
                 </div>
               </div>
             </div>
@@ -72,7 +81,7 @@
                   }
                 >
                   <#Icon
-                    iconify={if @show_sensitive || @show_cw, do: "ph:warning-circle", else: "ph:text-align-left"}
+                    iconify={if @show_sensitive || @show_cw, do: "ph:warning-circle", else: "heroicons:bars-3-bottom-left"}
                     class="size-4"
                   />
                   {if @show_sensitive || @show_cw, do: l("Content warning"), else: l("Summary")}
@@ -82,6 +91,7 @@
                     name="post[post_content][summary]"
                     aria-label={l("Content warning or summary")}
                     placeholder={l("What people see first")}
+                    data-insert-text-at-cursor
                     class="block w-full m-0 p-0 !outline-0 !outline-none bg-transparent border-0 resize-none text-sm leading-7 text-base-content placeholder:text-muted focus:ring-0 focus:outline-none"
                     rows="1"
                     style="field-sizing: content; min-height: 0; max-height: 6rem;"
@@ -95,7 +105,7 @@
                   title={if @show_sensitive || @show_cw, do: l("Remove content warning"), else: l("Remove summary")}
                   aria-label={if @show_sensitive || @show_cw, do: l("Remove content warning"), else: l("Remove summary")}
                 >
-                  <#Icon iconify="ph:x" class="size-4" />
+                  <#Icon iconify="heroicons:x-mark" class="size-4" />
                 </button>
               </div>
             </div>
@@ -136,6 +146,10 @@
       </div>
 
       <div class="z-50 shrink-0 bg-base-100">
+        <Bonfire.UI.Common.ComposerConnectionLive
+          composer_dom_id={@composer_dom_id}
+          text_kept={@text_kept}
+        />
         {!-- where and who, next to Post (moved into the header on wider screens, app.css) --}
         <div
           :if={@composer_policy && @showing_within != :thread_embed}
@@ -170,41 +184,16 @@
                   phx-value-open={to_string(!e(@smart_input_opts, :media_picker_open, false))}
                   title={l("Your media")}
                 >
-                  <#Icon iconify="ph:image-fill" class="size-5" />
+                  <#Icon iconify="ph:image-fill" class="size-5 text-muted" />
                   <span class="sr-only">{l("Your media")}</span>
                 </button>
 
                 {!-- the picker it opens is beside the composer, not in it (see `Bonfire.UI.Common.MediaPickerLive`) --}
 
-                <!-- data-close-on-inside-click="true" -->
-                {!-- embed: position:fixed + no-flip escapes the composer's
-                   overflow-hidden ancestors so the panel isn't clipped --}
-                <div
-                  phx-hook="Tooltip"
-                  data-position={if @showing_within == :thread_embed, do: "bottom", else: "top"}
-                  data-no-flip={if @showing_within == :thread_embed, do: "true"}
-                  data-strategy={if @showing_within == :thread_embed, do: "fixed"}
-                  phx-update="ignore"
+                <Bonfire.UI.Common.EmojiPickerLive
                   id="emoji_picker_in_composer"
-                  data-trigger="click"
-                >
-                  <button
-                    title={l("Insert emoji")}
-                    type="button"
-                    class="tooltip-button emoji-button btn btn-ghost btn-sm btn-circle"
-                  >
-                    <#Icon iconify="ph:smiley-wink-fill" class="size-5 text-muted" />
-                  </button>
-                  <div
-                    id="emoji-picker-in-composer"
-                    class={[
-                      "emoji-picker-in-composer w-60 tooltip right-0 hidden",
-                      "absolute bottom-full z-50 mb-2": @showing_within != :thread_embed,
-                      "fixed z-[100]": @showing_within == :thread_embed
-                    ]}
-                    data-emojis={@custom_emojis}
-                  />
-                </div>
+                  event_target={@event_target || "#smart_input"}
+                />
 
                 <div :if={@sensitive_toggle} class="relative z-30 flex items-center" id="sensitive_btn">
                   <button
@@ -230,11 +219,11 @@
                   :if={@showing_within != :thread_embed}
                   id="smart_input_more_options"
                   position="top"
-                  trigger_class="emoji-button btn btn-ghost btn-sm btn-circle"
+                  trigger_class="btn btn-ghost btn-sm btn-circle"
                   label={l("More options")}
                 >
                   <:trigger>
-                    <#Icon iconify="ph:dots-three-bold" class="size-5 text-muted" />
+                    <#Icon iconify="heroicons:ellipsis-horizontal" class="size-5 text-muted" />
                   </:trigger>
 
                   {!-- Title toggle button — only for types configured with `toggle: true`. --}
@@ -246,7 +235,7 @@
                       |> JS.focus(to: "#smart_input_post_title input")}
                       class="title-button"
                     >
-                      <#Icon iconify="ph:text-h-one-fill" class="size-5 text-muted" />
+                      <#Icon iconify="carbon:heading" class="size-5 text-muted" />
                       <span class="text-sm">{l("Add a Title")}</span>
                     </button>
                   </li>
@@ -259,7 +248,7 @@
                       phx-target={@event_target || "#smart_input"}
                       class="title-button"
                     >
-                      <#Icon iconify="ph:text-align-left" class="size-5 text-muted" />
+                      <#Icon iconify="heroicons:bars-3-bottom-left" class="size-5 text-muted" />
                       <span class="text-sm">{l("Add a summary")}</span>
                     </button>
                   </li>
@@ -368,8 +357,7 @@
               >
                 {!-- <#Icon iconify="mdi:email-fast-outline" class="size-4" /> --}
                 <!-- <#Icon iconify="lucide:arrow-up" class="size-4" /> -->
-                <span data-role="submit_offline" class="hidden">{l("Offline")}</span>
-                <span data-role="submit_label">{submit_label(e(@smart_input_opts, :create_object_type, nil), @reply_to_id)}</span>
+                {submit_label(e(@smart_input_opts, :create_object_type, nil), @reply_to_id)}
               </button>
             </div>
           </div>

@@ -34,7 +34,6 @@ defmodule Bonfire.UI.Common.InputControlsLive do
   prop preview_boundary_verbs, :list, default: []
   prop boundary_preset, :any, default: nil
 
-  prop custom_emojis, :any, default: []
   # built by SmartInputLive, forwarded by each composer form: what the where/who line needs
   prop composer_policy, :map, default: nil
   slot default
@@ -71,9 +70,19 @@ defmodule Bonfire.UI.Common.InputControlsLive do
         else: assigns
 
     assigns
+    # other types lose fields on a reconnect (an article its title, a poll its options)
+    |> assign(
+      :text_kept,
+      e(smart_input_opts, :input_status, nil) == :draft and
+        create_object_type in [nil, "", :post, "post"]
+    )
     |> assign(:type_policy_fields, e(type_policy, :fields, %{}))
     # in a group the title is recommended rather than optional: without one, threadiverse servers (Mbin, Lemmy) list the post as a short post rather than a thread, and a title added later won't change that there
     |> assign(:title_placeholder, if(in_group?, do: l("Recommended"), else: l("Optional")))
+    |> assign(
+      :title_hint,
+      if(in_group?, do: l("Title (recommended)"), else: l("Title (optional)"))
+    )
     |> assign(
       :title_visible,
       not_a_reply? and

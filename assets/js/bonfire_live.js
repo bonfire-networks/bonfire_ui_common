@@ -426,18 +426,13 @@ window.addEventListener("phx:smart_input:clear_cw", () => {
 //   )
 // })
 
-// Socket down: app.css shows the Offline pill (phx-disconnected doesn't run in its portal) and turns Post off
-const setSocketOffline = (offline) => {
-  document.documentElement.toggleAttribute("data-socket-offline", offline);
-  const submit = document.getElementById("submit_btn");
-  if (offline) submit?.setAttribute("aria-disabled", "true");
-  else submit?.removeAttribute("aria-disabled");
-};
-// a composer submit sent offline is lost: block it before LiveView (on window) sees it
+// Socket down: app.css shows the Offline pill (phx-disconnected doesn't run in its portal)
+const setSocketOffline = (offline) => document.documentElement.toggleAttribute("data-socket-offline", offline);
+// a submit sent before the composer is back is lost: block it before LiveView (on window) sees it. Post is turned off by composer_connection_live.hooks.js
 document.addEventListener(
   "submit",
   (e) => {
-    if (e.target?.id !== "smart_input_form" || !document.documentElement.hasAttribute("data-socket-offline")) return;
+    if (!e.target?.querySelector?.('#submit_btn[aria-disabled="true"]')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   },

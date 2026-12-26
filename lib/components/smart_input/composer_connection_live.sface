@@ -1,0 +1,18 @@
+<div id={"composer_connection_#{@composer_dom_id}"} :hook role="status">
+  {!-- shown by the hook, app.css picks the text --}
+  <div
+    hidden
+    data-role="composer_connection"
+    class="flex min-h-11 items-center border-t border-warning/30 bg-warning/10 px-3 py-1.5 text-sm text-base-content"
+  >
+    <span data-role="composer_offline" class="flex items-center gap-2.5">
+      <#Icon iconify="ph:wifi-slash-fill" class="size-5 shrink-0 text-warning" />
+      {if @text_kept, do: l("You are offline. Your text is kept."), else: l("You are offline.")}
+    </span>
+    <span data-role="composer_reconnecting" class="flex items-center gap-2.5">
+      {!-- as wide as the icon above, so the text stays in place --}
+      <span class="flex w-5 shrink-0 justify-center" aria-hidden="true"><span class="loading loading-spinner loading-xs opacity-60" /></span>
+      {l("Back online. Getting the composer ready...")}
+    </span>
+  </div>
+</div>
