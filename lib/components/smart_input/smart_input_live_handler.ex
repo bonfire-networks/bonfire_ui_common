@@ -1408,7 +1408,8 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
 
     if quoted_url do
       # a form that sends only the url (articles) can't be checked, so its quote isn't restored
-      with object_id when is_binary(object_id) <- e(params, "smart_input_opts", "quoted_object", nil),
+      with object_id when is_binary(object_id) <-
+             e(params, "smart_input_opts", "quoted_object", nil),
            {:ok, object} <- quoted_object(object_id, user, socket) do
         {:ok,
          quoted_object: object,
