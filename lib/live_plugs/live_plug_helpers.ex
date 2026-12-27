@@ -171,8 +171,8 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
        socket_rejoined?: is_integer(connect_params["_mounts"]) and connect_params["_mounts"] > 0,
        client_push_active: Bonfire.UI.Common.Notifications.client_push_active(connect_params),
        csrf_socket_token: connect_params["_csrf_token"],
-       # the browser's time zone, if it's a real one (sent by bonfire_live.js), for dates worked out for the viewer (eg. "today" in feed filters)
-       client_timezone: known_timezone(connect_params["timezone"]),
+       # the browser's time zone, if it's a real one (sent by bonfire_live.js), for dates worked out for the viewer (eg. "today" in feed filters); before the socket connects, the one from its cookie
+       client_timezone: known_timezone(connect_params["timezone"]) || conn_timezone(socket),
        # Phoenix LV sets this on live navigations; we keep just the path so
        # the back button can `<.link navigate>` back without `history.back()`.
        last_path: live_referer_path(connect_params["_live_referer"]),
@@ -187,6 +187,11 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
   end
 
   def known_timezone(_), do: nil
+
+  # `assign_new` reads the assigns of the conn in a page's first render (set by `Bonfire.UI.Common.Plugs.ClientTimezonePlug`), and gives `nil` once connected
+  defp conn_timezone(socket),
+    do:
+      Phoenix.Component.assign_new(socket, :client_timezone, fn -> nil end).assigns.client_timezone
 
   defp maybe_get_connect_info(socket, key) do
     #  if current_view !=Bonfire.UI.Common.PersistentLive and

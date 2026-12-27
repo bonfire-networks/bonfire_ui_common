@@ -892,9 +892,7 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
       ) || current_user(socket)
 
     emojis =
-      maybe_apply(Bonfire.Files.EmojiUploader, :available, [user],
-        fallback_return: []
-      )
+      maybe_apply(Bonfire.Files.EmojiUploader, :available, [user], fallback_return: [])
 
     {:reply, %{custom_emojis: emojis}, socket}
   end

@@ -29,6 +29,7 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
   alias Bonfire.Common.Cache
   alias Bonfire.UI.Common.StaticGenerator
 
+  plug(:maybe_forget_guest_timezone)
   plug(:maybe_make_request_path_static)
   plug(:maybe_serve_static)
   plug(:maybe_register_cache_writer)
@@ -44,6 +45,13 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
 
   @memory_cache_prefix "static_gen:"
   @hits_cache_prefix "static_gen_hits:"
+
+  @doc "Drops a guest's time zone (`Bonfire.UI.Common.Plugs.ClientTimezonePlug`), as the page may be saved here or by a CDN, and served to guests in other zones."
+  def maybe_forget_guest_timezone(conn, _opts) do
+    if Bonfire.UI.Common.session_logged_in?(conn),
+      do: conn,
+      else: %{conn | assigns: Map.delete(conn.assigns, :client_timezone)}
+  end
 
   # Only for requests `maybe_make_request_path_static/2` marked as guest ones: the memory tier is keyed by path alone, so it would otherwise hand the guest page to someone signed in.
   def maybe_serve_static(conn, _opts) do

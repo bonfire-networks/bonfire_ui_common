@@ -49,7 +49,6 @@ defmodule Bonfire.UI.Common.SmartInputLive do
   prop preview_boundary_for_username, :any, default: nil
   prop preview_boundary_verbs, :list, default: []
 
-
   @doc """
   Labels the composer's reading audience. Reply and quote overrides do not change the readers; mixed, excluded or otherwise overridden audiences remain custom.
 
