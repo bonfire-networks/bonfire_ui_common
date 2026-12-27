@@ -328,6 +328,11 @@ body {
   display: none;
 }
 
+/* keeps the button's space, so the nav under it doesn't move between pages */
+[data-id="nav_sidebar"][data-without-smart-input-btn] #main_smart_input_button {
+  visibility: hidden;
+}
+
 .max-h-liveselect {
   max-height: 150px !important;
 }

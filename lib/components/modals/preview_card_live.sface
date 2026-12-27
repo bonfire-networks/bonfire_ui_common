@@ -1,0 +1,30 @@
+{#case card_permalink(@object)}
+  {#match nil}
+    <div id={@card_id} data-role={@role} class={@class}>
+      <#slot />
+    </div>
+  {#match permalink}
+    {!-- the `PreviewActivity` hook clicks the hidden `.open_preview_link` trigger, and without one goes to `data-href` --}
+    <div
+      id={@card_id}
+      data-href={permalink}
+      data-role={@role}
+      phx-hook="Bonfire.UI.Common.PreviewContentLive#PreviewActivity"
+      tabindex={@tabindex}
+      class={@class}
+    >
+      {#case preview_assigns(@object, @activity, permalink, @modal_component, @__context__)}
+        {#match nil}
+        {#match assigns_for_modal}
+          <Bonfire.UI.Common.OpenPreviewLive
+            href={permalink}
+            parent_id={@card_id}
+            open_btn_text=""
+            title_text={@title_text || l("Discussion")}
+            modal_assigns={assigns_for_modal}
+            root_assigns={[page_title: l("Discussion")]}
+          />
+      {/case}
+      <#slot />
+    </div>
+{/case}

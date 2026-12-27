@@ -46,16 +46,27 @@ defmodule Bonfire.UI.Common.LinkPatchLive do
   """
   slot default
 
+  # `LinkLive` handles http(s) links, replacing the plain `<Link>` this clause used to build
+  # def render(%{to: "http" <> _} = assigns) do
+  #   ~F"""
+  #   <Link
+  #     to={@to}
+  #     class={@class}
+  #     opts={@opts |> Enum.into(%{"aria-label" => @label, "target" => "_top"})}
+  #   >
+  #     <#slot>{@label}</#slot>
+  #   </Link>
+  #   """
+  # end
+  # called as a function rather than as a `<LinkLive>` tag, which would have this slot (and then every caller's) configured to propagate context
   def render(%{to: "http" <> _} = assigns) do
-    ~F"""
-    <Link
-      to={@to}
-      class={@class}
-      opts={@opts |> Enum.into(%{"aria-label" => @label, "target" => "_top"})}
-    >
-      <#slot>{@label}</#slot>
-    </Link>
-    """
+    # `LinkLive` picks the target from its own prop, over any in `opts`
+    {target, opts} = Keyword.pop(assigns.opts, :target)
+
+    assigns
+    |> Map.drop([:event_handler, :phx_hook])
+    |> assign(target: target, opts: opts)
+    |> Bonfire.UI.Common.LinkLive.render()
   end
 
   def render(%{to: to} = assigns)
@@ -99,8 +110,7 @@ defmodule Bonfire.UI.Common.LinkPatchLive do
         phx-target={@event_target}
         phx-value-name={@name}
         class={@class}
-        opts={@opts}
-        aria-label={@label}
+        {...Bonfire.UI.Common.LinkLive.put_aria_label(@opts, @label)}
       >
         {!-- FIXME: do not generate random ID to avoid re-rendering --}
         <#slot>{@label}</#slot>
@@ -118,7 +128,7 @@ defmodule Bonfire.UI.Common.LinkPatchLive do
       patch={@to}
       class={@class}
       replace={@replace}
-      {...@opts |> Keyword.merge("aria-label": @label)}
+      {...Bonfire.UI.Common.LinkLive.put_aria_label(@opts, @label)}
     >
       <#slot>{@label}</#slot>
     </Phoenix.Component.link>

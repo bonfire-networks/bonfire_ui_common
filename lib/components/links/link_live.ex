@@ -58,8 +58,16 @@ defmodule Bonfire.UI.Common.LinkLive do
 
   defp link_opts(opts, label, target) do
     opts
-    |> Keyword.merge("aria-label": label)
+    |> put_aria_label(label)
     |> maybe_put_noopener(target)
+  end
+
+  # an `aria-label` passed in `opts` is more specific than the `label`, so it wins (shared with `LinkPatchLive`)
+  @doc false
+  def put_aria_label(opts, label) do
+    if label && !opts[:"aria-label"],
+      do: Keyword.put(opts, :"aria-label", label),
+      else: opts
   end
 
   defp maybe_put_noopener(opts, "_blank"), do: Keyword.put_new(opts, :rel, "noopener")
@@ -323,7 +331,7 @@ defmodule Bonfire.UI.Common.LinkLive do
 
   defp render_no_link(assigns) do
     ~F"""
-    <div data-name="no_link" class={@class} {...@opts |> Keyword.merge("aria-label": @label)}>
+    <div data-name="no_link" class={@class} {...put_aria_label(@opts, @label)}>
       <#slot>{@label}</#slot>
     </div>
     """

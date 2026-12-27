@@ -46,6 +46,28 @@ defmodule Bonfire.UI.Common.LinkLiveTest do
     end
   end
 
+  describe "aria-label" do
+    # one per way of rendering: live navigation, plain href, plain anchor, and no link at all
+    for to <- ["/some/path", "mailto:someone@example.com", "gemini://example.org", ""] do
+      test "one passed in opts is kept when there is no label, for #{inspect(to)}" do
+        html = render_link(unquote(to), label: nil, opts: ["aria-label": "explicit"])
+
+        assert html =~ ~s|aria-label="explicit"|
+      end
+
+      test "one passed in opts takes priority over the label, for #{inspect(to)}" do
+        html = render_link(unquote(to), opts: ["aria-label": "explicit"])
+
+        assert html =~ ~s|aria-label="explicit"|
+        refute html =~ ~s|aria-label="the label"|
+      end
+
+      test "the label is used when opts have none, for #{inspect(to)}" do
+        assert render_link(unquote(to)) =~ ~s|aria-label="the label"|
+      end
+    end
+  end
+
   describe "schemes that are valid in an href but NOT navigable" do
     # these reached the `navigate` clause at the default target and raised
     for scheme <- ["mailto:someone@example.com", "tel:+15551234", "xmpp:someone@example.com"] do

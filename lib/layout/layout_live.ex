@@ -40,7 +40,9 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop nav_items, :any, default: nil
   prop without_secondary_widgets, :boolean, default: false
   prop without_sidebar, :boolean, default: nil
-  prop without_smart_input, :boolean, default: false
+
+  @doc "Hides the general compose buttons (sidebar and mobile dock) but keeps their space, so nothing around them moves. The composer stays mounted, so an open draft and the keyboard shortcut keep working."
+  prop hide_smart_input_btn, :boolean, default: false
   prop full_width, :boolean, default: false
   prop sidebar_widgets, :list, default: []
 
@@ -192,7 +194,7 @@ defmodule Bonfire.UI.Common.LayoutLive do
     |> assign_new(:instance_settings, fn -> nil end)
     |> assign_new(:to_circles, fn -> [] end)
     |> assign_new(:showing_within, fn -> nil end)
-    |> assign_new(:without_smart_input, fn -> nil end)
+    |> assign_new(:hide_smart_input_btn, fn -> false end)
     |> assign_new(:without_sidebar, fn -> nil end)
     |> assign_new(:full_width, fn -> false end)
     |> assign_new(:without_secondary_widgets, fn -> false end)

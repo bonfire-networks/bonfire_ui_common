@@ -565,6 +565,73 @@ function runFrame(frames) {
   frames.splice(0).forEach((callback) => callback());
 }
 
+// A click on a LiveView link inside a card whose preview is at /post/01TEST#, with or without something to preview it in.
+function clickCardLink(href, { previewable = true } = {}) {
+  const loaded = loadPreviewState("http://bonfire.test/events", {
+    previewElement: makePreviewElement("none")
+  });
+  loaded.window.liveSocket = { isConnected: () => true };
+
+  const trigger = { getAttribute: () => "/post/01TEST#" };
+  const el = {
+    dataset: { href: "/post/01TEST#" },
+    addEventListener() {},
+    querySelector: () => (previewable ? trigger : null)
+  };
+  const hook = { ...loaded.PreviewActivity, el, pushedEvents: [] };
+  hook.pushEventTo = (target, event, params) => hook.pushedEvents.push({ target, event, params });
+  hook.mounted();
+
+  const anchor = {
+    classList: { contains: () => false },
+    dataset: { phxLink: "redirect" },
+    getAttribute: (name) => (name === "href" ? href : null)
+  };
+  const event = {
+    target: { closest: (selector) => (selector === "a" ? anchor : null) },
+    button: 0,
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    // LiveView follows its links from a listener on the window, so only stopping the click here stops it
+    propagationStopped: false,
+    stopPropagation() {
+      this.propagationStopped = true;
+    }
+  };
+  hook.handleClick(event);
+
+  return { event, pushed: hook.pushedEvents.map((pushed) => pushed.event), href: loaded.location.href };
+}
+
+test("a link to what the card previews opens the preview, and LiveView doesn't follow it", () => {
+  const { event, pushed } = clickCardLink("/post/01TEST");
+
+  assert.deepEqual(pushed, ["open"]);
+  assert.equal(event.defaultPrevented, true);
+  assert.equal(event.propagationStopped, true);
+});
+
+test("a link elsewhere in the card is left alone", () => {
+  for (const href of ["/@someone", "/post/01TEST/reply/1", "/post/01TEST#comments"]) {
+    const { event, pushed } = clickCardLink(href);
+
+    assert.deepEqual(pushed, [], href);
+    assert.equal(event.defaultPrevented, false, href);
+    assert.equal(event.propagationStopped, false, href);
+  }
+});
+
+test("with nothing to preview it in, a link to what the card shows is left to LiveView", () => {
+  const { event, pushed, href } = clickCardLink("/post/01TEST", { previewable: false });
+
+  assert.deepEqual(pushed, []);
+  assert.equal(event.defaultPrevented, false);
+  assert.equal(event.propagationStopped, false);
+  assert.equal(href, "http://bonfire.test/events");
+});
+
 test("a tap paints the loading state first and resets the scroll after that paint", () => {
   const previewElement = makePreviewElement("none");
   const loaded = loadPreviewState("http://bonfire.test/feed/local", { previewElement });

@@ -175,6 +175,7 @@
         id="nav_sidebar"
         data-id="nav_sidebar"
         data-sidebar-minimal={@without_sidebar == :minimal}
+        data-without-smart-input-btn={@hide_smart_input_btn == true}
         class={
           "w-80 px-safe lg:px-0 lg:mr-(--rail-offset) lg:w-rail lg:border-r-(length:--rail-divider-width) lg:border-divider bg-rail self-stretch flex flex-col overflow-y-auto min-h-[calc(var(--inner-window-height))] lg:min-h-0 lg:h-screen lg:pb-0",
           "pb-safe": !(@current_user_id && @without_sidebar != true)
@@ -205,7 +206,10 @@
                       </Bonfire.UI.Common.LogoLinkLive>
                     </div>
                     <div class="shrink-0 lg:pb-1 lg:pt-4">
-                      <div class="skeleton rounded-full size-8 lg:rounded-field lg:h-9 lg:w-full" />
+                      <div class={
+                        "skeleton rounded-full size-8 lg:rounded-field lg:h-9 lg:w-full",
+                        invisible: @hide_smart_input_btn
+                      } />
                     </div>
                   </div>
                 </div>
@@ -345,7 +349,7 @@
         phx-click={Bonfire.UI.Common.SmartInput.LiveHandler.open(%JS{}, %{})}
         phx-target="#smart_input"
         aria-label={l("Compose")}
-        class="tap-feedback"
+        class={"tap-feedback", invisible: @hide_smart_input_btn}
       >
         <#Icon iconify="ph:note-pencil-fill" class="size-6" aria-hidden="true" />
         <span class="sr-only">{l("Compose")}</span>
