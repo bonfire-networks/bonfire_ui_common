@@ -154,7 +154,8 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
         assert by_id(:welcome)
       end)
 
-    refute log =~ "is not available or is disabled"
+    # capture_log also picks up other async tests' processes, so match this module's notice only
+    refute log =~ "#{inspect(Bonfire.UI.Social.WidgetTrendingDiscussionsLive)} is not available"
   end
 
   describe "custom widgets" do
