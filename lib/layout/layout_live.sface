@@ -412,7 +412,12 @@
   </div>
 </div>
 
-<Bonfire.UI.Common.ReusableModalLive id="modal" />
+{!-- not a Surface component, as its prop defaults would close an open modal on every redraw (see `persistent_live.sface`) --}
+<.live_component
+  module={Bonfire.UI.Common.ReusableModalLive}
+  id="modal"
+  __context__={@__context__}
+/>
 
 {!-- one profile hover card for the page, logged-in viewers only (guests get cached pages where its load can't run) --}
 <StatefulComponent

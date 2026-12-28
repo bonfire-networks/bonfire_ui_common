@@ -1,6 +1,6 @@
 defmodule Bonfire.UI.Common.NavTilesLive do
   @moduledoc """
-  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of tiles, four per row, icon only with the name in a tooltip, all in one neutral colour (the current page's a stronger fill, `.nav-tile-page` in `app.css`), with the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
+  The "Tiles" layout of the sidebar nav, which a member picks in Customize › Look (`[:ui, :nav_layout]`): the nav's links, plus Feeds (in place of Home) and Bookmarks from `Bonfire.UI.Social.FeedsNavLive`, as a grid of tiles, five per row, icon only with the name in a tooltip, all in one neutral colour (the current page's a stronger fill, `.nav-tile-page` in `app.css`), with the unseen dot of `BadgeCounterLive` on the icon, as in the phone dock. The nav's other components (eg. the groups) follow below as in the "Classic" rows.
 
   Rendered in place of `ExtensionMenuNavLive` by `PersistentLive`, the layout's skeleton and the pre-connect `NavSidebarLive`, so all three keep the same height.
   """
@@ -98,8 +98,16 @@ defmodule Bonfire.UI.Common.NavTilesLive do
       end)
 
     tiles =
-      Enum.map(links, &link_tile(&1, assigns)) ++
-        if(feeds?, do: feed_tiles(assigns), else: [])
+      case if(feeds?, do: feed_tiles(assigns), else: []) do
+        # Feeds takes Home's place, so the tiles fit one row: the user menu and the phone dock still link to the dashboard
+        [feeds | others] ->
+          links = Enum.reject(links, &(&1[:page] == "home"))
+          [feeds] ++ Enum.map(links, &link_tile(&1, assigns)) ++ others
+
+        # no feeds in this nav: keep Home
+        [] ->
+          Enum.map(links, &link_tile(&1, assigns))
+      end
 
     assigns
     |> assign(tiles: tiles, widgets: widgets)

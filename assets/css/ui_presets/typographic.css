@@ -92,8 +92,8 @@ html[data-ui-preset="typographic"] [data-role="page_header_bar"] [data-role="pag
   font-weight: var(--font-weight-bold);
 }
 
-/* Feed tabs are neutral pills; the active tab is outlined in red instead of filled with ink. Notification filters, group topics and the messages tabs are separate components with the same look, so they share the rules. */
-html[data-ui-preset="typographic"] :is(a[id^="feed-tab-"], a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"]) {
+/* Notification filters, group topics and the messages tabs are neutral pills; the active one is outlined in red instead of filled with ink. */
+html[data-ui-preset="typographic"] :is(a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"]) {
   height: var(--pill-height);
   padding-inline: var(--pill-padding-x);
   border: var(--hairline);
@@ -101,17 +101,17 @@ html[data-ui-preset="typographic"] :is(a[id^="feed-tab-"], a[id^="notification-f
   color: var(--color-base-content);
 }
 
-html[data-ui-preset="typographic"] :is(a[id^="feed-tab-"], a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"])[aria-current="page"] {
+html[data-ui-preset="typographic"] :is(a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"])[aria-current="page"] {
   border: var(--outline-accent);
   color: var(--color-primary);
 }
 
-html[data-ui-preset="typographic"] :is(ul:has(> li > :is(a[id^="feed-tab-"], a[id^="notification-filter-"])), [data-role="group-topics-list"]) {
+html[data-ui-preset="typographic"] :is(ul:has(> li > a[id^="notification-filter-"]), [data-role="group-topics-list"]) {
   gap: var(--pill-gap);
 }
 
 @media (hover: hover) {
-  html[data-ui-preset="typographic"] :is(a[id^="feed-tab-"], a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"]):not([aria-current]):hover {
+  html[data-ui-preset="typographic"] :is(a[id^="notification-filter-"], a#group-topic-all, a[id^="group-topic-link-"], a[id^="messages-tab-"], button[data-role="group-topic-current"]):not([aria-current]):hover {
     color: var(--color-primary);
   }
 }

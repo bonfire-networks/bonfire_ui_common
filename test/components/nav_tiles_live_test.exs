@@ -17,10 +17,13 @@ defmodule Bonfire.UI.Common.NavTilesLiveTest do
 
     conn(user: me, account: account)
     |> visit("/notifications")
-    |> assert_has("#{tiles} a", text: "Home", timeout: 1_000)
-    |> assert_has("#{tiles} a", text: "Feeds")
+    |> assert_has("#{tiles} li:first-child a", text: "Feeds", timeout: 1_000)
+    # Feeds takes its place
+    |> refute_has("#{tiles} a", text: "Home")
     # the short label, on the tile only
     |> assert_has("#{tiles} a", text: "Messages")
     |> assert_has("#{tiles} a[aria-current='page']", text: "Notifications", count: 1)
+    # with no Home tile, the user menu is the way to the dashboard on desktop
+    |> assert_has("#user_more_menu_links a[href='/dashboard']", text: "Home")
   end
 end

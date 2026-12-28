@@ -71,7 +71,7 @@
         default={@default}
         open_btn={@open_btn}
         value={nil}
-        ...{assigns}
+        {...assigns}
       />
     {#else}
       {#case @href}

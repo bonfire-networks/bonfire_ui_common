@@ -314,6 +314,12 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
     # url = uri |> String.trim(to_string(host_uri)) |> String.trim("#") |> debug()
     current_url = uri.path || url
 
+    # a modal belongs to the page it was opened on, and a patch (eg. Back) keeps the modal's component mounted
+    previous_url = e(assigns(socket), :__context__, :current_url, nil)
+
+    if previous_url && previous_url != current_url,
+      do: Bonfire.UI.Common.OpenModalLive.close()
+
     # save the path in Process dictionary (use for e.g. by Gettext.POAnnotator)
     Process.put(:bonfire_current_url, current_url)
 

@@ -61,10 +61,13 @@ CopyHooks.Copy = {
 					} else {
 						let label = el && el.querySelector('[data-role="label"]');
 						if (label) {
-							let originalText = label.innerHTML;
+							// pressed again while it still says "Copied!": keep the first text, or that message would be put back for good
+							if (!this.labelTimer) this.labelText = label.innerHTML;
+							clearTimeout(this.labelTimer);
 							label.innerHTML = msg;
-							setTimeout(() => {
-								label.innerHTML = originalText;
+							this.labelTimer = setTimeout(() => {
+								label.innerHTML = this.labelText;
+								this.labelTimer = null;
 							}, 2000);
 						} else {
 							console.log("No flash or label to show copy message");

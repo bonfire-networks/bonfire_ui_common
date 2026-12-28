@@ -1,4 +1,4 @@
-<footer class="p-card flex flex-col gap-4 text-[13px] text-base-content">
+<footer class="p-card flex flex-col gap-4 text-[13px] text-subtle">
   <nav aria-label={l("Instance")}>
     {#if Settings.get([:ui, :auth, :logo], nil, @__context__)}
       <a href="/" class="inline-block mb-2">
@@ -9,7 +9,7 @@
         />
       </a>
     {/if}
-    <div class="font-medium text-base-content mb-1">{Config.get([:ui, :theme, :instance_name]) || base_domain()}</div>
+    <div class="font-medium mb-1">{Config.get([:ui, :theme, :instance_name]) || base_domain()}</div>
     <ul class="flex flex-wrap gap-x-3 gap-y-0.5">
       <li><LinkLive class="link-hover whitespace-nowrap" to="/about" parent_id="impressum">{l("About")}</LinkLive></li>
       <li><LinkLive class="link-hover whitespace-nowrap" to="/conduct" parent_id="impressum">{l("Code of conduct")}</LinkLive></li>
@@ -41,7 +41,7 @@
     <!-- <button class="btn btn-sm btn-ghost">{l "Enable wellness mode"}</button>
 <button class="btn btn-sm btn-ghost">{l "Enable safety mode"}</button> -->
 
-    <div class="flex items-center gap-1.5 text-base-content">
+    <div class="flex items-center gap-1.5">
       {!-- dot colour only marks automatic federation; other modes stay neutral so none reads as an error --}
       {#case maybe_apply(Bonfire.Federate.ActivityPub, :federation_mode, current_user(@__context__),
           context: @__context__,
