@@ -1,6 +1,9 @@
 {!-- like the phone dock, not `/`, which an instance can redirect to another page (`[:ui, :homepage_redirect_to]`) --}
 <li>
-  <LinkLive to={path(:dashboard) || "/dashboard"} class="flex items-center gap-3 text-sm text-base-content">
+  <LinkLive
+    to={path(:dashboard) || "/dashboard"}
+    class="flex items-center gap-3 text-sm text-base-content"
+  >
     <#Icon iconify="ph:house-fill" class="size-4 shrink-0 text-muted" />
     <span class="flex-1 truncate">{l("Home")}</span>
   </LinkLive>
