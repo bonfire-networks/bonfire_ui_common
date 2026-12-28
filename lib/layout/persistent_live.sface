@@ -43,6 +43,14 @@
                   if(@nav_layout == "tiles", do: "lg:w-full", else: "lg:w-[60%]")}
                 smart_input_opts={@smart_input_opts}
               />
+              {!-- replaces the compose button on message pages, by CSS (`data-without-smart-input-btn` in app.css) --}
+              <div data-role="new_dm_slot" class="hidden">
+                <StatelessComponent
+                  module={maybe_component(Bonfire.UI.Messages.NewDmLive, @__context__)}
+                  class={"focus-ring h-9 min-h-9 " <>
+                    if(@nav_layout == "tiles", do: "w-full", else: "w-[60%]")}
+                />
+              </div>
             </div>
           </div>
 

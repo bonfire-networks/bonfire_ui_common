@@ -41,7 +41,7 @@ defmodule Bonfire.UI.Common.LayoutLive do
   prop without_secondary_widgets, :boolean, default: false
   prop without_sidebar, :boolean, default: nil
 
-  @doc "Hides the general compose buttons (sidebar and mobile dock) but keeps their space, so nothing around them moves. The composer stays mounted, so an open draft and the keyboard shortcut keep working."
+  @doc "Hides the general compose buttons: New Message replaces the sidebar's, and the mobile dock keeps the space. The composer stays mounted, so an open draft and the keyboard shortcut keep working."
   prop hide_smart_input_btn, :boolean, default: false
   prop full_width, :boolean, default: false
   prop sidebar_widgets, :list, default: []

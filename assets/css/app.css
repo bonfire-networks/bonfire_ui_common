@@ -328,9 +328,17 @@ body {
   display: none;
 }
 
-/* keeps the button's space, so the nav under it doesn't move between pages */
+/* the composer stays mounted, so an open draft and the keyboard shortcut keep working */
 [data-id="nav_sidebar"][data-without-smart-input-btn] #main_smart_input_button {
-  visibility: hidden;
+  display: none;
+}
+
+/* "New Message" takes its place; below lg the inbox has its own */
+@media (width >= 64rem) {
+  [data-id="nav_sidebar"][data-without-smart-input-btn]
+    [data-role="new_dm_slot"] {
+    display: block;
+  }
 }
 
 .max-h-liveselect {
@@ -641,7 +649,7 @@ textarea:focus,
 /* Safelist: Ensure these utility classes are always generated.
    `fill-info` is the boost icon's colour, declared by a notification category and used in no
    template, and Tailwind never reads config. */
-@source inline("sidebar-child-list !pl-9 lg:!pl-11 fill-info tabular-nums phx-click-loading:opacity-60 phx-click-loading:opacity-70 phx-click-loading:pointer-events-none phx-click-loading:cursor-wait phx-click-loading:inline phx-click-loading:hidden phx-submit-loading:opacity-70 phx-submit-loading:cursor-wait phx-submit-loading:inline phx-submit-loading:hidden transition-interactive focus-ring touch-target-expanded tap-feedback hover-scale active:scale-[0.97] active:scale-[0.98] bg-red-400 bg-orange-400 bg-amber-400 bg-yellow-400 bg-lime-400 bg-green-400 bg-emerald-400 bg-teal-400 bg-cyan-400 bg-sky-400 bg-blue-400 bg-indigo-400 bg-violet-400 bg-purple-400 bg-fuchsia-400 bg-pink-400");
+@source inline("sidebar-child-list !pl-10 lg:!pl-12 fill-info tabular-nums phx-click-loading:opacity-60 phx-click-loading:opacity-70 phx-click-loading:pointer-events-none phx-click-loading:cursor-wait phx-click-loading:inline phx-click-loading:hidden phx-submit-loading:opacity-70 phx-submit-loading:cursor-wait phx-submit-loading:inline phx-submit-loading:hidden transition-interactive focus-ring touch-target-expanded tap-feedback hover-scale active:scale-[0.97] active:scale-[0.98] bg-red-400 bg-orange-400 bg-amber-400 bg-yellow-400 bg-lime-400 bg-green-400 bg-emerald-400 bg-teal-400 bg-cyan-400 bg-sky-400 bg-blue-400 bg-indigo-400 bg-violet-400 bg-purple-400 bg-fuchsia-400 bg-pink-400");
 
 /* Source paths for template scanning.
    NOTE: Tailwind v4 respects .gitignore when expanding wildcards.
@@ -1388,32 +1396,43 @@ hex-input::part(input) {
 @utility sidebar-child-list {
   @apply !m-0 !mb-1 !p-0 !gap-0 before:!content-none after:!content-none;
   background-image: linear-gradient(color-mix(in oklch, var(--color-base-content) 20%, transparent), color-mix(in oklch, var(--color-base-content) 20%, transparent));
-  background-position: calc(var(--spacing) * 6 - 0.5px) 0; /* under the tile centre */
+  background-position: calc(var(--spacing) * 6.5 - 0.5px) 0; /* under the avatar centre */
   @variant lg {
-    background-position: calc(var(--spacing) * 8 - 0.5px) 0;
+    background-position: calc(var(--spacing) * 8.5 - 0.5px) 0;
   }
   background-size: 1px 100%;
   background-repeat: no-repeat;
 }
 
-/* Rows: 40px / 8px padding below lg, 36px / 16px from lg. */
+/* Rows: at least 40px / 8px padding below lg, 36px / 16px from lg; 44px and 40px with an avatar or icon. */
 @utility nav-row {
   @apply !flex w-full min-w-0 items-center !gap-2 !min-h-10 lg:!min-h-9 !px-2 lg:!px-4 !py-1 lg:!py-0.5 rounded-selector leading-5;
 }
 
 /* Icon slot, as wide as a group avatar, so labels line up. */
 @utility nav-icon {
-  @apply size-8 shrink-0 flex items-center justify-center;
+  @apply size-9 shrink-0 flex items-center justify-center;
 }
 
-/* One label size on every screen: 14px / 20px. */
+/* One label size on every screen: 15px / 20px. */
 @utility nav-label {
-  @apply truncate min-w-0 text-sm tracking-[-0.028px];
+  @apply truncate min-w-0 text-base tracking-[-0.028px];
 }
 
 /* Warning colours are often a light yellow (1.6:1 as text on white); on a light theme text keeps the hue as a darker ochre, and on a dark one it is the colour itself. Fills and borders keep --color-warning. Unlayered, because a same-named @utility is emitted before Tailwind's own and loses. */
 .text-warning {
   color: light-dark(color-mix(in oklab, var(--color-warning) 45%, black), var(--color-warning));
+}
+
+/* Marks what writes a direct message, which isn't encrypted: the composer's "To" row and "New Message". Unlayered, so it wins over the `background-image` of DaisyUI's `.btn`. */
+.bg-dm-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    color-mix(in srgb, var(--color-warning) 8%, transparent) 8px,
+    color-mix(in srgb, var(--color-warning) 8%, transparent) 12px
+  );
 }
 
 /* Side padding of a nav row list; important so `p-0` and DaisyUI `menu` can't win. */

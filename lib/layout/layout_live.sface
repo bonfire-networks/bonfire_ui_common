@@ -208,7 +208,7 @@
                     <div class="shrink-0 lg:pb-1 lg:pt-4">
                       <div class={
                         "skeleton rounded-full size-8 lg:rounded-field lg:h-9 lg:w-full",
-                        invisible: @hide_smart_input_btn
+                        "max-lg:hidden": @hide_smart_input_btn
                       } />
                     </div>
                   </div>

@@ -20,7 +20,7 @@
         to={tile.href}
         label={tile.label}
         class={
-          "nav-tile-page flex h-10 w-full min-w-0 items-center justify-center rounded-box bg-fill focus-ring transition-[background-color,color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
+          "nav-tile-page flex h-10 w-full min-w-0 items-center justify-center rounded-box focus-ring transition-[background-color,color,scale] duration-150 ease-out hover:bg-fill-strong active:scale-97 motion-reduce:active:scale-100",
           "is-current text-base-content": tile.active?,
           "text-muted hover:text-base-content": !tile.active?
         }
