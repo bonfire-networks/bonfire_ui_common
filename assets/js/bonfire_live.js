@@ -27,6 +27,7 @@ import {
   evictExpiredBonfireParams,
 } from "./local_storage_params";
 import { setupLiveSocketLifecycle } from "./live_socket_lifecycle.js";
+import { rejoinParams } from "./rejoin_place.js";
 import { setupPullToRefresh } from "./pull_to_refresh.js";
 import { onDocumentPatch, setupViewTransitions } from "./view_transitions.js";
 import { setupHideLeavingPage } from "./leaving_page.js";
@@ -172,8 +173,8 @@ let liveSocket = new LiveSocket(socketPath, Socket, {
         return undefined;
       }
     })(),
-    // the feeds on the page and the post each shows (FeedScrollTracker, read now, never stored); the server uses them only on a rejoin, to bring the feed back in place instead of empty
-    ...(window.Bonfire?.feedRejoinParams?.() || {}),
+    // the feeds and threads on the page and the post each shows (read now, never stored); the server uses them only on a rejoin, to bring each back in place instead of empty
+    ...rejoinParams(),
   }),
   dom: {
     onDocumentPatch,

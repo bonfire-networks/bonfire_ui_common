@@ -62,7 +62,7 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
 
       {:noreply,
        socket
-       |> refresh(settings, removed_unless(socket, :"custom_#{slug}"))
+       |> refresh(settings, removed_unless(socket, Widgets.custom_id(slug)))
        |> assign_flash(:info, l("Widget deleted"))}
     else
       other -> failed(socket, other, l("Could not delete the widget. Please try again."))

@@ -146,7 +146,11 @@ if Bonfire.Common.Extend.extension_enabled?(:live_view_native) do
       plugin = LiveViewNative.fetch_plugin!(format)
 
       shared_component_module =
-        Module.concat([Bonfire.UI.Common, SharedComponents, plugin.module_suffix])
+        # runs while compiling
+        # credo:disable-for-next-line Jump.CredoChecks.ForbiddenFunction
+        Bonfire.Common.Types.naughty_to_atom!(
+          "#{Bonfire.UI.Common}.SharedComponents.#{inspect(plugin.module_suffix)}"
+        )
 
       shared_component_quoted =
         try do
@@ -189,7 +193,11 @@ if Bonfire.Common.Extend.extension_enabled?(:live_view_native) do
         end
 
       core_component_module =
-        Module.concat([Bonfire.UI.Common, CoreComponents, plugin.module_suffix])
+        # runs while compiling
+        # credo:disable-for-next-line Jump.CredoChecks.ForbiddenFunction
+        Bonfire.Common.Types.naughty_to_atom!(
+          "#{Bonfire.UI.Common}.CoreComponents.#{inspect(plugin.module_suffix)}"
+        )
 
       common_component_quoted =
         try do

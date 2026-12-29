@@ -197,6 +197,32 @@ defmodule Bonfire.UI.Common.WidgetRegistryTest do
                Map.new(Widgets.custom(), &{&1.id, &1.name})
     end
 
+    test "a custom widget's id does not become an atom, and pages still offer it with what was saved for it" do
+      slug = Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
+      id = "custom_" <> slug
+      place = Bonfire.UI.Common.WidgetRegistryTest.SomePageLive
+
+      put_custom(%{slug => %{title: "Fresh", text: "Hello"}})
+
+      # not a real page, so let Config say which app its keys are under
+      put_place = fn key, value ->
+        [place, key] |> Bonfire.Common.Config.keys_tree() |> Process.put(value)
+      end
+
+      put_place.(:widgets, main: [:welcome])
+
+      offered = fn ->
+        {place, :main} |> Widgets.offered(nil) |> Enum.find(&(&1.name == "Fresh"))
+      end
+
+      assert %{id: ^id, included: false} = offered.()
+
+      put_place.(:include, %{id => true})
+      assert %{id: ^id, included: true} = offered.()
+
+      assert_raise ArgumentError, fn -> String.to_existing_atom(id) end
+    end
+
     test "a custom widget can be wide" do
       put_custom(%{text: %{title: "Start here", text: "Hello", width: :wide}})
 

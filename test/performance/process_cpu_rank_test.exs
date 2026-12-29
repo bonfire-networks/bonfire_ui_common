@@ -12,7 +12,7 @@ defmodule Bonfire.UI.Common.ProcessCpuRankTest do
   alias Bonfire.UI.Common.ProcessCpuDashboardPage, as: Page
 
   # stand-ins for pids: the ranking never calls into them, it only uses them as keys
-  defp p(n), do: :"process_#{n}"
+  defp p(n), do: {:process, n}
 
   describe "rank_by_reductions/3" do
     test "ranks by work done in the window, not by lifetime total" do

@@ -101,7 +101,7 @@ defmodule Bonfire.UI.Common.Test.ConnHelpers do
             file_key = Enum.join(path, "_")
 
             {
-              %{String.to_atom(file_key) => file},
+              %{file_key => file},
               put_in_map(acc, path, file_key)
             }
 

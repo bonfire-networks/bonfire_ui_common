@@ -127,7 +127,7 @@ defmodule Bonfire.UI.Common.ServerTimingTelemetry do
          _config
        ) do
     duration_us = EctoSparkles.Log.native_us(duration)
-    ServerTimingPlug.record_custom(:"lv_#{action}", duration_us)
+    ServerTimingPlug.record_custom(lv_timing_key(action), duration_us)
   end
 
   defp handle_liveview_event(
@@ -141,4 +141,9 @@ defmodule Bonfire.UI.Common.ServerTimingTelemetry do
   end
 
   defp handle_liveview_event(_event, _measurements, _metadata, _config), do: :ok
+
+  # the events attached in `setup_liveview_handlers/0`
+  defp lv_timing_key(:mount), do: :lv_mount
+  defp lv_timing_key(:handle_params), do: :lv_handle_params
+  defp lv_timing_key(:handle_event), do: :lv_handle_event
 end

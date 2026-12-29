@@ -134,7 +134,8 @@ defmodule Bonfire.UI.Common.Widgets do
         data:
           Keyword.merge(
             List.wrap(widget.props),
-            defaults[widget.id] || listed_props(listed_in, widget.id)
+            # this area's own props first. Not `defaults[id]`, as a custom widget's id can be a string
+            listed_props([defaults | Map.values(listed_in)], widget.id)
           ),
         area: key,
         # the area it moves to, for a widget that fits more than one
@@ -205,7 +206,8 @@ defmodule Bonfire.UI.Common.Widgets do
       |> String.replace_suffix("Live", "")
       |> Macro.underscore()
 
-    :"#{name}_#{key}_widgets"
+    # an atom for the pages whose order is a declared setting, else a string
+    Types.maybe_to_atom("#{name}_#{key}_widgets")
   end
 
   # the flavour's widgets for a place, as `{id, props}`
@@ -256,12 +258,11 @@ defmodule Bonfire.UI.Common.Widgets do
     end
   end
 
-  # after a restart a custom widget's id is still a string here: the settings load before anything makes its atom
+  # a custom widget's id is a string, but may have been saved as an atom
   defp saved_choice(keys, %{custom: %{}, id: id}, default, opts) do
-    saved = Map.new(Settings.get(keys, nil, opts) || [])
+    saved = Map.new(Settings.get(keys, nil, opts) || [], fn {k, v} -> {to_string(k), v} end)
 
-    with nil <- Map.get(saved, id),
-         nil <- Map.get(saved, to_string(id)) do
+    with nil <- Map.get(saved, to_string(id)) do
       default
     end
   end
@@ -276,10 +277,10 @@ defmodule Bonfire.UI.Common.Widgets do
   # where a widget that fits either goes when moved: a sidebar from the main area, and the main area from a sidebar
   defp other_area(area, areas), do: Enum.find(areas, &(sidebar?(&1) != sidebar?(area)))
 
-  defp listed_props(listed_in, id),
+  defp listed_props(lists, id),
     do:
       Enum.find_value(
-        Map.values(listed_in),
+        lists,
         [],
         &(List.keyfind(&1, id, 0, {nil, nil}) |> elem(1))
       )
@@ -400,6 +401,9 @@ defmodule Bonfire.UI.Common.Widgets do
     end
   end
 
+  @doc "A custom widget's id: a string, unless an atom of that name exists (as for the ids of widgets a flavour lists)."
+  def custom_id(slug), do: Types.maybe_to_atom("custom_#{slug}")
+
   # titles and texts saved before their keys were declared may be atoms or numbers
   defp stored_text(value), do: value |> Types.maybe_to_string() |> Enums.filter_empty(nil)
 
@@ -430,7 +434,7 @@ defmodule Bonfire.UI.Common.Widgets do
     case stored_text(ed(stored, :text, nil)) do
       text when is_binary(text) ->
         title = stored_text(ed(stored, :title, nil))
-        id = :"custom_#{slug}"
+        id = custom_id(slug)
 
         width =
           case to_string(ed(stored, :width, nil)) do

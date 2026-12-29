@@ -408,9 +408,9 @@ defmodule Bonfire.UI.Common.ProfilerDashboardPage do
     extract_custom_metrics(timings) |> length()
   end
 
-  defp humanize_key(key) when is_atom(key) do
+  defp humanize_key(key) when is_atom(key) or is_binary(key) do
     key
-    |> Atom.to_string()
+    |> to_string()
     |> String.replace(~r/^lv_/, "")
     |> String.split("_")
     |> Enum.map_join(" ", &String.capitalize/1)

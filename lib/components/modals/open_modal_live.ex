@@ -79,6 +79,7 @@ defmodule Bonfire.UI.Common.OpenModalLive do
   @doc "The classes of the inline content container when using the `:expander` mode"
   prop expander_wrapper_class, :css_class, default: nil
 
+  @doc "Attributes for the form that wraps the modal (there's no form without any), with atom keys, eg. `%{\"phx-submit\": \"Bonfire.Tag:tag\"}`"
   prop form_opts, :map, default: %{}
 
   @doc "Optional prop to hide the header at the top of the modal"

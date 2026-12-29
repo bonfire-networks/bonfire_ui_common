@@ -36,7 +36,7 @@
       "overflow-y-visible": @overflow,
       "h-full": @no_backdrop
     ])}
-    {...Enums.naughty_to_atoms!(@form_opts)}
+    {...@form_opts}
   >
     {!-- Mount `focus_wrap` at open time so its hook moves keyboard focus into the
          dialog. Keep it mounted and inert for the short closing transition so the

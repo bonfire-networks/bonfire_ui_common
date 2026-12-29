@@ -248,17 +248,19 @@ defmodule Bonfire.UI.Common.ServerTimingPlug do
     end
   end
 
-  @doc "Records a custom timing metric (atom key, microseconds). Overwrites if key exists."
-  def record_custom(key, duration) when is_atom(key) and is_number(duration) do
+  @doc "Records a custom timing metric (atom or string key, microseconds). Overwrites if key exists."
+  def record_custom(key, duration)
+      when (is_atom(key) or is_binary(key)) and is_number(duration) do
     if Process.get(@timing_start_key) do
       Process.put({:server_timing_custom, key}, duration)
     end
   end
 
-  @doc "Accumulates a custom timing metric (atom key, microseconds). Adds to any existing value."
-  def accumulate_custom(key, duration) when is_atom(key) and is_number(duration) do
+  @doc "Accumulates a custom timing metric (atom or string key, microseconds). Adds to any existing value."
+  def accumulate_custom(key, duration)
+      when (is_atom(key) or is_binary(key)) and is_number(duration) do
     if Process.get(@timing_start_key) do
-      current = Process.get({:server_timing_custom, key}, default: 0)
+      current = Process.get({:server_timing_custom, key}, 0)
       Process.put({:server_timing_custom, key}, current + duration)
     end
   end

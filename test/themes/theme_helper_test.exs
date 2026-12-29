@@ -80,7 +80,9 @@ defmodule Bonfire.UI.Common.ThemeHelperTest do
       chosen = non_default_ui_preset()
 
       assert {:ok, %{__context__: %{current_user: user}}} =
-               Settings.put([:ui, :theme, :ui_preset], String.to_atom(chosen),
+               Settings.put(
+                 [:ui, :theme, :ui_preset],
+                 Map.fetch!(%{"stream" => :stream, "typographic" => :typographic}, chosen),
                  current_user: user,
                  scope: :user
                )

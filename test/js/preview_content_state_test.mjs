@@ -4,7 +4,14 @@ import test from "node:test";
 import vm from "node:vm";
 
 const hookUrl = new URL("../../lib/components/modals/preview_content_live.hooks.js", import.meta.url);
-const hookSource = fs.readFileSync(hookUrl, "utf8");
+const rejoinPlaceSource = fs.readFileSync(
+  new URL("../../assets/js/rejoin_place.js", import.meta.url),
+  "utf8"
+);
+// both are ES modules: run as one script
+const hookSource = `${rejoinPlaceSource.replace(/^export /gm, "")}\n${fs
+  .readFileSync(hookUrl, "utf8")
+  .replace(/^import .*$/gm, "")}`;
 
 function listenerBag() {
   const listeners = new Map();
@@ -217,6 +224,10 @@ function previewContainerHook(PreviewContainer) {
     pushedEvents: [],
     pushEventTo(target, event, params) {
       this.pushedEvents.push({ target, event, params });
+    },
+    navigations: [],
+    js() {
+      return { navigate: (href) => this.navigations.push(href) };
     }
   };
 }
@@ -434,73 +445,60 @@ test("cross-URL pop onto a marked entry strips the marker instead of recovering"
   assert.equal(sessionStorage.getItem(previewState.storageKey), null);
 });
 
-test("reconnect with the trigger present re-opens the preview once", () => {
-  const previewElement = makePreviewElement("block");
-  const trigger = {
-    getAttribute() {
-      return "/post/01TEST";
-    }
-  };
-  const {
-    PreviewContainer,
-    history,
-    location,
-    previewState
-  } = loadPreviewState("http://bonfire.test/post/01TEST", {
-    previewElement,
-    triggers: () => [trigger]
-  });
+test("reconnect with a preview open goes to the previewed post's own page, whether or not the feed still has it", () => {
+  const trigger = { getAttribute: () => "/post/01TEST" };
 
-  const session = previewState.save(
-    "http://bonfire.test/feed/local",
-    "/post/01TEST",
-    42
-  );
-  history.state = previewState.historyState(session);
+  for (const triggers of [[trigger], []]) {
+    const previewElement = makePreviewElement("block");
+    const { PreviewContainer, history, location, previewState, timers } = loadPreviewState(
+      "http://bonfire.test/post/01TEST",
+      { previewElement, triggers: () => triggers }
+    );
+    const session = previewState.save("http://bonfire.test/feed/local", "/post/01TEST", 42);
+    history.state = previewState.historyState(session);
 
-  const hook = previewContainerHook(PreviewContainer);
-  hook.mounted();
-  hook.reconnected();
+    const hook = previewContainerHook(PreviewContainer);
+    hook.mounted();
+    // the rejoin renders the feed's page, with the preview closed
+    previewElement.style.display = "none";
+    hook.reconnected();
+    runPendingTimers(timers);
 
-  assert.equal(hook.pushedEvents.length, 1);
-  assert.equal(hook.pushedEvents[0].target, trigger);
-  assert.equal(hook.pushedEvents[0].event, "open");
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(hook.pushedEvents[0].params)),
-    {
-      previous_url: session.entryUrl,
-      previous_scroll: 42
-    }
-  );
-  assert.equal(location.reloaded, undefined);
+    assert.deepEqual(hook.navigations, [session.previewUrl]);
+    assert.deepEqual(hook.pushedEvents, []);
+    // still covering the feed until the page is there
+    assert.equal(previewElement.style.display, "block");
+    assert.equal(location.reloaded, undefined);
+  }
 });
 
-test("reconnect without a trigger settles on the real page without reloading", () => {
-  const previewElement = makePreviewElement("block");
-  const {
-    PreviewContainer,
-    history,
-    location,
-    previewState,
-    sessionStorage
-  } = loadPreviewState("http://bonfire.test/post/01TEST", { previewElement });
-
-  const session = previewState.save(
-    "http://bonfire.test/feed/local",
-    "/post/01TEST",
-    0
-  );
-  history.state = previewState.historyState(session);
+test("reconnect with no preview open stays on the page", () => {
+  const previewElement = makePreviewElement("none");
+  const { PreviewContainer, timers } = loadPreviewState("http://bonfire.test/feed/local", {
+    previewElement
+  });
 
   const hook = previewContainerHook(PreviewContainer);
   hook.mounted();
   hook.reconnected();
+  runPendingTimers(timers);
 
+  assert.deepEqual(hook.navigations, []);
+});
+
+test("reconnect with a preview that no longer matches the address closes it", () => {
+  const previewElement = makePreviewElement("block");
+  const { PreviewContainer, timers } = loadPreviewState("http://bonfire.test/feed/local", {
+    previewElement
+  });
+
+  const hook = previewContainerHook(PreviewContainer);
+  hook.mounted();
+  hook.reconnected();
+  runPendingTimers(timers);
+
+  assert.deepEqual(hook.navigations, []);
   assert.equal(previewElement.style.display, "none");
-  assert.equal(history.state.bonfirePreview, undefined);
-  assert.equal(sessionStorage.getItem(previewState.storageKey), null);
-  assert.equal(location.reloaded, undefined);
-  assert.equal(location.href, session.previewUrl);
 });
 
 test("server re-rendering a client-closed overlay gets re-hidden and re-notified", () => {

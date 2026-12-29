@@ -57,7 +57,7 @@ defmodule Bonfire.UI.Common.Web do
     opts =
       opts
       |> Keyword.put_new(:formats, html: "View", json: "View")
-      |> Keyword.put_new(:layouts, html: Module.concat(namespace, "LayoutView"))
+      |> Keyword.put_new(:layouts, html: quote(do: unquote(namespace).LayoutView))
 
     quote do
       @moduledoc false
@@ -571,7 +571,7 @@ defmodule Bonfire.UI.Common.Web do
                socket.assigns[:__context__][:__loading_screen__] do
             {:ok, socket}
           else
-            time_section_accumulate :"mount_#{unquote(env.module)}" do
+            time_section_accumulate "mount_#{unquote(env.module)}" do
               undead_mount(socket, fn ->
                 super(params, session, socket)
               end)
@@ -744,7 +744,7 @@ defmodule Bonfire.UI.Common.Web do
         def update(assigns, socket) do
           import Bonfire.UI.Common.Timing
 
-          time_section_accumulate :"update_#{unquote(env.module)}" do
+          time_section_accumulate "update_#{unquote(env.module)}" do
             undead_update(socket, fn ->
               super(
                 Bonfire.UI.Common.Web.apply_surface_prop_defaults(__MODULE__, assigns, socket),
@@ -855,7 +855,7 @@ defmodule Bonfire.UI.Common.Web do
         assigns =
           Phoenix.Component.assign(assigns, :__context__, Map.put(context, :tree_hash, tree_hash))
 
-        time_section_accumulate :"render_#{unquote(env.module)}" do
+        time_section_accumulate "render_#{unquote(env.module)}" do
           undead_render(assigns, fn ->
             case assigns do
               %{__loading_screen__: true} ->

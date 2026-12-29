@@ -134,6 +134,9 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
     connect_params =
       if socket_connected?, do: Phoenix.LiveView.get_connect_params(socket), else: %{}
 
+    # LiveView counts this page's joins in `_mounts`: above 0 this mount is a reconnect, not a first visit
+    socket_rejoined? = is_integer(connect_params["_mounts"]) and connect_params["_mounts"] > 0
+
     # the client's address: the one a trusted proxy forwards, else the socket's own peer (same rule as the `TrustedRemoteIp` plug)
     user_ip =
       if peer_data = maybe_get_connect_info(socket, :peer_data) do
@@ -167,8 +170,13 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
        # `feed_rejoin` (bonfire_live.js, never stored) maps each feed on the page to the post it shows, or "" at its top: a rejoin loads those feeds in the join itself, from that post, so they don't come back empty
        client_feed_resume: connect_param_map(connect_params["feed_rejoin"]),
        client_feeds_rejoined: connect_param_names(connect_params["feed_rejoin"]),
-       # LiveView counts this page's joins in `_mounts`: above 0 this mount is a reconnect, not a first visit
-       socket_rejoined?: is_integer(connect_params["_mounts"]) and connect_params["_mounts"] > 0,
+       # `thread_rejoin` (the same, for threads) maps each thread on the page to the reply it shows and how many are loaded. Empty on a first visit, except of the page a reconnect takes the reader to from a preview (`thread_rejoin_carried`, see `carryPlaces` in rejoin_place.js)
+       client_threads_rejoined:
+         thread_rejoin_map(
+           connect_params["thread_rejoin"],
+           socket_rejoined? or connect_params["thread_rejoin_carried"] == true
+         ),
+       socket_rejoined?: socket_rejoined?,
        client_push_active: Bonfire.UI.Common.Notifications.client_push_active(connect_params),
        csrf_socket_token: connect_params["_csrf_token"],
        # the browser's time zone, if it's a real one (sent by bonfire_live.js), for dates worked out for the viewer (eg. "today" in feed filters); before the socket connects, the one from its cookie
@@ -227,6 +235,28 @@ defmodule Bonfire.UI.Common.LivePlugs.Helpers do
       feeds |> Map.keys() |> Enum.filter(&is_binary/1) |> Enum.take(@max_client_reading_positions)
 
   defp connect_param_names(_), do: []
+
+  # `%{thread_id => %{reply_id: id or nil, loaded: positive integer or nil}}`, from what a browser sends, so anything else in it is dropped
+  defp thread_rejoin_map(%{} = threads, true) do
+    for {thread_id, %{} = place} <- Enum.take(threads, @max_client_reading_positions),
+        Bonfire.Common.Types.is_ulid?(thread_id),
+        into: %{} do
+      reply_id = place["reply"]
+
+      {thread_id,
+       %{
+         reply_id: if(Bonfire.Common.Types.is_ulid?(reply_id), do: reply_id),
+         loaded: loaded_count(place["loaded"])
+       }}
+    end
+  end
+
+  defp thread_rejoin_map(_, _), do: %{}
+
+  defp loaded_count(count) when is_integer(count) or is_binary(count),
+    do: Bonfire.Common.Types.maybe_to_pos_integer(count)
+
+  defp loaded_count(_), do: nil
 
   defp connect_param_entry({feed_name, cursor}) when is_binary(feed_name) and is_binary(cursor) do
     if Bonfire.Common.Types.is_ulid?(cursor) do

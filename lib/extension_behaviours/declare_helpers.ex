@@ -17,12 +17,15 @@ defmodule Bonfire.UI.Common.Modularity.DeclareHelpers do
     quote do
       @behaviour Bonfire.UI.Common.WidgetModule
 
+      # made once, as the module compiles
+      @default_widget_id :"#{Bonfire.UI.Common.Modularity.DeclareHelpers.default_widget_id(__MODULE__)}"
+
       def declared_widget do
         opts = Map.new(unquote(opts))
         current_user_required = Map.get(opts, :current_user_required, false)
 
         %{
-          id: Bonfire.UI.Common.Modularity.DeclareHelpers.default_widget_id(__MODULE__),
+          id: @default_widget_id,
           icon: nil,
           description: nil,
           width: :any,
@@ -41,7 +44,7 @@ defmodule Bonfire.UI.Common.Modularity.DeclareHelpers do
     end
   end
 
-  @doc "A widget's id when it doesn't declare one: its module's last part without `Widget` and `Live`, eg. `WidgetInstanceInfoLive` gives `:instance_info`."
+  @doc "A widget's id (as text) when it doesn't declare one: its module's last part without `Widget` and `Live`, eg. `WidgetInstanceInfoLive` gives `\"instance_info\"`."
   def default_widget_id(module) do
     module
     |> Module.split()
@@ -49,7 +52,6 @@ defmodule Bonfire.UI.Common.Modularity.DeclareHelpers do
     |> String.replace_prefix("Widget", "")
     |> String.replace_suffix("Live", "")
     |> Macro.underscore()
-    |> String.to_atom()
   end
 
   @doc "Declares a stateless component as a control for a feed filter in the feed filters editor, see `Bonfire.UI.Common.FeedFilterControlModule`"

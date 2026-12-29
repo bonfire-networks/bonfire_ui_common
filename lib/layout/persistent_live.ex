@@ -28,9 +28,8 @@ defmodule Bonfire.UI.Common.PersistentLive do
     [:notifications, :inbox]
   end
 
-  def feed_key(badge_id) do
-    :"#{badge_id}_id"
-  end
+  def feed_key(:notifications), do: :notifications_id
+  def feed_key(:inbox), do: :inbox_id
 
   def mount(_params, session, socket) do
     raw_session = session
