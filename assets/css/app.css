@@ -328,12 +328,11 @@ body {
   display: none;
 }
 
-/* the composer stays mounted, so an open draft and the keyboard shortcut keep working */
 [data-id="nav_sidebar"][data-without-smart-input-btn] #main_smart_input_button {
   display: none;
 }
 
-/* "New Message" takes its place; below lg the inbox has its own */
+/* below lg the inbox has its own "New Message" */
 @media (width >= 64rem) {
   [data-id="nav_sidebar"][data-without-smart-input-btn]
     [data-role="new_dm_slot"] {
@@ -1424,7 +1423,7 @@ hex-input::part(input) {
   color: light-dark(color-mix(in oklab, var(--color-warning) 45%, black), var(--color-warning));
 }
 
-/* Marks what writes a direct message, which isn't encrypted: the composer's "To" row and "New Message". Unlayered, so it wins over the `background-image` of DaisyUI's `.btn`. */
+/* Marks direct messages, which aren't encrypted. Unlayered, to win over the `background-image` of DaisyUI's `.btn`. */
 .bg-dm-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -3316,6 +3315,10 @@ html [data-widget-place] .carousel-scroll {
     padding-bottom: calc(var(--spacing-card) - var(--border, 1px));
     margin-bottom: calc(var(--border, 1px) - var(--spacing-card));
     background-color: var(--tile-surface, var(--color-base-100));
+    /* clipped media would show in the strip left for the border: cover it, redrawing the outline of a card that has one (`--tile-edge`). Twice the strip, which the card clips, so none shows at fractional pixel positions */
+    box-shadow:
+      0 var(--border, 1px) 0 var(--tile-edge, transparent),
+      0 calc(var(--border, 1px) * 2) 0 var(--tile-surface, var(--color-base-100));
   }
 
   .spotlight_clamp [data-role="discussion_preview_actions"]::before {

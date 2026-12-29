@@ -558,6 +558,7 @@ html:not([data-ui-preset="typographic"]) {
 
   /* the tile keeps an edge on the guest sheet; an outline, since the sticky replies footer covers an inset shadow */
   #guest-board [data-id="instance_pinned_widget"] .spotlight_clamp {
+    --tile-edge: var(--divider-color);
     outline: var(--border) solid var(--divider-color);
     outline-offset: calc(var(--border) * -1);
   }
