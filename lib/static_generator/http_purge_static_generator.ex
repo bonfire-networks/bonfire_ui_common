@@ -32,20 +32,20 @@ defmodule Bonfire.UI.Common.Cache.HTTPPurge.StaticGenerator do
     dest = StaticGenerator.dest_path()
     info(dest, "bust_urls dest")
 
+    # before deleting, so that a page being rendered now isn't written back afterwards
+    StaticGenerator.mark_purged(:url, urls)
+
     Enum.each(urls, fn url ->
       path = Path.join([dest, String.trim_leading(url, "/"), "index.html"])
       info(path, "bust_urls deleting path")
 
-      case File.rm(path) do
+      # Also removes compressed companions
+      case StaticGenerator.delete_page(path) do
         :ok -> info("Purged static cache: #{path}")
         # Already gone — nothing to do
         {:error, :enoent} -> info("bust_urls: file not found (already gone): #{path}")
         {:error, reason} -> warn(reason, "Could not purge #{path}")
       end
-
-      # Also remove compressed companions
-      File.rm(path <> ".gz")
-      File.rm(path <> ".br")
 
       Cache.remove(@memory_cache_prefix <> url)
       # Cache.remove(@hits_cache_prefix <> url)
@@ -65,15 +65,16 @@ defmodule Bonfire.UI.Common.Cache.HTTPPurge.StaticGenerator do
     dest = StaticGenerator.dest_path()
     info(dest, "bust_tags dest")
 
+    # before deleting, so that a page being rendered now isn't written back afterwards
+    StaticGenerator.mark_purged(:tag, tags)
+
     Enum.each(tags, fn tag ->
       clean = String.trim_leading(tag, "/")
 
       # Delete exact path (tag == URL, no deeper nesting) + evict from memory
       exact = Path.join([dest, clean, "index.html"])
       info(exact, "bust_tags deleting exact path")
-      File.rm(exact)
-      File.rm(exact <> ".gz")
-      File.rm(exact <> ".br")
+      StaticGenerator.delete_page(exact)
       bust_memory_for_url("/#{clean}")
 
       # Delete all index.html files under the tag as a directory prefix
@@ -82,9 +83,7 @@ defmodule Bonfire.UI.Common.Cache.HTTPPurge.StaticGenerator do
       info(matches, "bust_tags wildcard matches")
 
       Enum.each(matches, fn file ->
-        File.rm(file)
-        File.rm(file <> ".gz")
-        File.rm(file <> ".br")
+        StaticGenerator.delete_page(file)
         # Derive the URL from the file path: strip dest prefix and "/index.html" suffix
         url =
           file

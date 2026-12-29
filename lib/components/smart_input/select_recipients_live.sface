@@ -1,7 +1,4 @@
-<div
-  data-role="composer_recipients"
-  class="border-b border-divider px-3 py-2.5 bg-dm-stripes"
->
+<div data-role="composer_recipients" class="border-b border-divider px-3 py-2.5 bg-dm-stripes">
   <div class="flex items-center gap-2 overflow-x-auto">
     <span class="text-sm font-medium text-muted shrink-0">{l("To")}</span>
     {#for {_id, name} <- @to_circles}

@@ -173,7 +173,10 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
   @doc "Registers a before_send hook to write the response body to the static cache when the StaticGenerator purge adapter is active (configured via HTTPPurge adapters, or Process.put in tests), but only for unauthenticated responses that carry a surrogate-key header (set by CacheControlPlug, purgeable: true)."
   def maybe_register_cache_writer(conn, _opts) do
     if static_generator_adapter?() do
-      register_before_send(conn, &maybe_write_static_cache/1)
+      conn
+      # from before the page loads its data, so that a purge during the render is noticed when writing it
+      |> put_private(:static_cache_since, System.monotonic_time())
+      |> register_before_send(&maybe_write_static_cache/1)
     else
       conn
     end
@@ -212,14 +215,15 @@ defmodule Bonfire.UI.Common.MaybeStaticGeneratorPlug do
   defp do_write_cache(conn, url) do
     tags = conn |> get_resp_header("surrogate-key") |> Enum.flat_map(&String.split/1)
     body = conn.resp_body
+    opts = [tags: tags, since: conn.private[:static_cache_since]]
     # Write to disk asynchronously so the response is not delayed by the file write.
     # In tests, use Process.put([:bonfire_ui_common, :sync_static_write], true)
     # to write synchronously so assertions can check the file immediately.
     if Config.get([__MODULE__, :sync_static_write], false) do
-      Bonfire.UI.Common.StaticGenerator.cache_response(url, body, tags: tags)
+      Bonfire.UI.Common.StaticGenerator.cache_response(url, body, opts)
     else
       Task.start(fn ->
-        Bonfire.UI.Common.StaticGenerator.cache_response(url, body, tags: tags)
+        Bonfire.UI.Common.StaticGenerator.cache_response(url, body, opts)
       end)
     end
   end
