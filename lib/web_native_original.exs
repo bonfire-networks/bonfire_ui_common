@@ -144,9 +144,9 @@ if Bonfire.Common.Extend.module_enabled?(LiveViewNative) do
           import LiveViewNative.LiveForm.Component
         end
 
+      # runs while compiling
+      # credo:disable-for-next-line Jump.CredoChecks.ForbiddenFunction
       core_component_module =
-        # runs while compiling
-        # credo:disable-for-next-line Jump.CredoChecks.ForbiddenFunction
         Bonfire.Common.Types.naughty_to_atom!(
           "#{Bonfire.UI.Common.Web}.CoreComponents.#{inspect(plugin.module_suffix)}"
         )
