@@ -6,7 +6,7 @@ defmodule Bonfire.UI.Common.InlineComposerPlaceholderLive do
 
   prop smart_input_opts, :any, default: nil
 
-  @doc "Draw the bottom rule; off when the caller wraps the composer in a section that draws its own."
+  @doc "Draw the bottom rule, with full card padding; off when the caller wraps the composer in a section that draws its own, which also tightens the padding above and below."
   prop divider, :boolean, default: true
 
   @hidden_tabs ~w(settings members followers mentions submitted)

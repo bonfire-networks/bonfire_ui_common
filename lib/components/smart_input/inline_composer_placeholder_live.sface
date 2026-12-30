@@ -2,8 +2,9 @@
   <div
     id="inline_composer_placeholder"
     class={
-      "p-card flex items-center gap-2 bg-base-100",
-      "border-b-(length:--divider-width) border-divider": @divider
+      "flex items-center gap-2 bg-base-100",
+      "p-card border-b-(length:--divider-width) border-divider": @divider,
+      "px-card py-2": !@divider
     }
   >
     <div class="shrink-0">
