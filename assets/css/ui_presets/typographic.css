@@ -13,6 +13,7 @@ html[data-ui-preset="typographic"] [data-theme] {
   /* Secondary softened toward the surface: at a whole-pixel --border this
      reads like the old 0.7px hairline without the sub-pixel blending. */
   --divider-color: color-mix(in oklab, var(--color-secondary) 70%, var(--color-base-100));
+  --thread-line-color: var(--divider-color);
   --widget-gap: 0px;
   --widget-overlap: calc(-1 * var(--border));
   --comment-base-indent: 0px;

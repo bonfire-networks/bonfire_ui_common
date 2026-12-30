@@ -23,7 +23,7 @@
           class="btn btn-sm btn-circle btn-ghost touch-target-expanded"
         >
           <span class="touch-target-hit-area" aria-hidden="true" />
-          <#Icon iconify="ph:list" class="size-5" aria-hidden="true" />
+          <#Icon iconify="heroicons:bars-3" class="size-5" aria-hidden="true" />
         </label>
       </div>
 

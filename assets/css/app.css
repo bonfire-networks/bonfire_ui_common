@@ -1208,6 +1208,11 @@ hex-input::part(input) {
 :root {
   --comment-base-indent: 8px;
   --comment-top-inset: 8px;
+  --comment-step: 34px; /* how far each reply level moves in */
+
+  @media (max-width: 767px) {
+    --comment-step: 20px; /* above the 16px from a reply's edge to its thread line, so the connector to its replies still shows */
+  }
 }
 
 [data-role="object-thread"] [data-role="thread"] .thread-stats:not(:has([role="group"])) {
@@ -1225,6 +1230,22 @@ hex-input::part(input) {
 
 .activity_wrapper [data-id="subject_secondary"] {
   font-variant-numeric: tabular-nums;
+}
+
+/* On phones the first and last action icons meet the card's text edges: 7px is the air around an 18px icon in its 32px button. The tighter spacing still keeps the 44px tap areas off the text above and inside the card. */
+@media (max-width: 767px) {
+  .activity_wrapper .feed_actions {
+    margin: -4px -7px -8px;
+  }
+
+  /* Nested replies are too narrow for a fixed gap: `justify-between` already shares out the free space, and a minimum pushed the last button off screen. */
+  [data-role="comment-activity"] .feed_actions:not([data-rendered="thread_embed"]) {
+    margin-inline: -7px;
+
+    > div {
+      gap: 0;
+    }
+  }
 }
 
 /* Button corners, separate from DaisyUI's --radius-field so pill inputs can sit
@@ -1259,6 +1280,7 @@ hex-input::part(input) {
     0 24px 48px -12px oklch(0% 0 0 / 0.18)
   );
   --color-divider: var(--divider-color);
+  --color-thread-line: var(--thread-line-color);
   --color-surface: var(--surface-bg);
   --color-fill: var(--fill-bg);
   --color-fill-strong: var(--fill-strong-bg);
@@ -1297,6 +1319,7 @@ hex-input::part(input) {
   );
   --user-menu-divider: 0px;
   --divider-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  --thread-line-color: color-mix(in oklab, var(--color-base-content) 12%, var(--color-base-100)); /* solid: thread lines overlap, and a see-through color adds up */
   --divider-width: 0.5px;
   --widget-gap: calc(var(--spacing) * 2);
   --widget-overlap: 0px;
@@ -1383,6 +1406,7 @@ hex-input::part(input) {
 [data-theme="light"] {
   --rail-bg: var(--color-base-200);
   --divider-color: var(--color-secondary);
+  --thread-line-color: var(--divider-color);
 }
 
 @utility feed-filter-summary {
@@ -3364,12 +3388,13 @@ html [data-widget-place] .carousel-scroll {
   padding: var(--spacing);
   border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
   border-radius: 9999px;
-  background-color: color-mix(in oklab, var(--color-base-100) 20%, transparent);
+  /* the least fill that keeps the icons above 3:1 over any photo, in both themes */
+  background-color: color-mix(in oklab, var(--color-base-100) 55%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
 
-  /* Without a blur the 20% fill can't carry the icons over the feed. */
+  /* Without a blur the 55% fill can't carry the icons over the feed. */
   @supports not (backdrop-filter: blur(1px)) {
     background-color: color-mix(in oklab, var(--color-base-100) 92%, transparent);
   }
