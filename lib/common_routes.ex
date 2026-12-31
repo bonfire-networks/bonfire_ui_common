@@ -437,6 +437,9 @@ defmodule Bonfire.UI.Common.Routes do
         get("/gen_avatar/:id/:sig", Bonfire.UI.Common.GenAvatar, :generate)
       end
 
+      # no pipeline: needs no session, and must stay out of the static cache, as a link can be a secret (eg. an invite)
+      get("/qr/:url/:sig", Bonfire.UI.Common.QRCodeController, :show)
+
       # pages anyone can view
       scope "/" do
         pipe_through(:browser_guest)

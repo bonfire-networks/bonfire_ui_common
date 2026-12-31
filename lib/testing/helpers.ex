@@ -104,13 +104,15 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
   def render_stateless(component, assigns \\ [], context \\ []) do
     case Bonfire.UI.Common.component_type(component) do
       type when type in [Surface.Component, Surface.LiveComponent] ->
-        assigns = assigns |> Enum.into(%{__context__: context, component: component})
-
-        render_surface do
-          ~F"""
-          <StatelessComponent module={@component} function={:render} {...@assigns} />
-          """
-        end
+        # called directly, since `render_surface` resets the context; the defaults are what a Surface template would fill in
+        render_component(
+          &component.render/1,
+          component
+          |> Surface.default_props()
+          |> Map.new()
+          |> Map.merge(%{__context__: Map.new(context)})
+          |> Map.merge(Map.new(assigns))
+        )
 
       _ ->
         render_component(
@@ -399,6 +401,18 @@ defmodule Bonfire.UI.Common.Testing.Helpers do
     Phoenix.ConnTest.recycle(response)
     |> Map.put(:secret_key_base, Bonfire.Common.Config.endpoint_module().config(:secret_key_base))
     |> Bonfire.UI.Common.go_after()
+  end
+
+  @doc "Where the answer to a form post leads outside this instance: follows it to the page that forwards by itself (see `Bonfire.UI.Common.ExternalForward`), as a browser would, and returns that page's target."
+  def forwarded_to(%Plug.Conn{} = response) do
+    path = redirected_to(response, 303)
+    assert path == Bonfire.UI.Common.ExternalForward.path()
+
+    doc = response |> recycle() |> get(path) |> floki_response()
+
+    assert [target] = Floki.attribute(doc, "a[data-role=forward_link]", "href")
+    assert Floki.attribute(doc, "meta[http-equiv=refresh]", "content") == ["0;url=" <> target]
+    target
   end
 
   def find_flash(view_or_doc) do

@@ -1,0 +1,16 @@
+<div data-role="qr_code" class="flex flex-col items-center gap-3 pb-4 text-center">
+  {!-- lazy, so that in a visitor's page the code is only fetched once its window is open --}
+  <img
+    src={@src}
+    alt={l("QR code of %{link}", link: @url)}
+    loading="lazy"
+    width="264"
+    height="264"
+    class="size-66 max-w-full rounded-box bg-white"
+  />
+  <p :if={@closed} data-role="qr_closed_note" class="text-sm text-base-content">{l("This only opens the page. To join, people need to be invited or accepted.")}</p>
+  <a href={@src} download="qr-code.svg" data-role="qr_download" class="btn btn-sm btn-soft">
+    <#Icon iconify="ph:download-simple" class="size-4" />
+    {l("Download image")}
+  </a>
+</div>

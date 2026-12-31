@@ -262,8 +262,8 @@ self.addEventListener('notificationclose', event => {
 // How long an open window gets to ack a tapped notification's URL before the full-reload fallback
 const NAVIGATE_ACK_TIMEOUT_MS = 1000;
 
-// bonfire_live.js navigates over the LiveView socket, keeping the app's state. Resolves false without an ack.
-function askClientToNavigate(client, url) {
+// An open page (notification_click.js) navigates over the LiveView socket, keeping the app's state, or switches profile first when the notification is for another one. Resolves false without an ack.
+function askClientToNavigate(client, url, user_id) {
   return new Promise(resolve => {
     const channel = new MessageChannel();
     const timer = setTimeout(() => resolve(false), NAVIGATE_ACK_TIMEOUT_MS);
@@ -271,8 +271,16 @@ function askClientToNavigate(client, url) {
       clearTimeout(timer);
       resolve(true);
     };
-    client.postMessage({ type: 'NAVIGATE', url }, [channel.port2]);
+    client.postMessage({ type: 'NAVIGATE', url, user_id }, [channel.port2]);
   });
+}
+
+// The worker can't know which profile is signed in, so what it loads itself always goes through the switch, which redirects to the URL
+function urlAsProfile(url, user_id) {
+  if (!user_id) return url;
+  const { pathname, search, hash } = new URL(url);
+  const go = encodeURIComponent(pathname + search + hash);
+  return new URL(`/switch-user/${encodeURIComponent(user_id)}?go=${go}`, self.location.origin).href;
 }
 
 self.addEventListener('notificationclick', event => {
@@ -282,24 +290,23 @@ self.addEventListener('notificationclick', event => {
                    (event.notification.data && event.notification.data.defaultUrl) ||
                    '/';
   const url = new URL(notifUrl, self.location.origin).href;
+  // who it was sent to, which may be another profile than the one signed in
+  const user_id = event.notification.data && event.notification.data.user_id;
+  const loadUrl = urlAsProfile(url, user_id);
 
   event.waitUntil(
     fallbackAppBadge().then(() => {
       return clients.matchAll({ type: 'window', includeUncontrolled: true });
     }).then(windowClients => {
-      for (const client of windowClients) {
-        if (client.url === url && 'focus' in client) {
-          return client.focus();
-        }
-      }
-      const client = windowClients.find(c => 'focus' in c);
-      if (!client) return clients.openWindow(url);
+      const focusable = windowClients.filter(c => 'focus' in c);
+      const client = focusable.find(c => c.url === url) || focusable[0];
+      if (!client) return clients.openWindow(loadUrl);
 
       // navigate() is a full reload; it also rejects for windows this worker doesn't control
       return client.focus()
-        .then(focused => askClientToNavigate(focused || client, url))
-        .then(handled => handled || client.navigate(url))
-        .catch(() => clients.openWindow(url));
+        .then(focused => askClientToNavigate(focused || client, url, user_id))
+        .then(handled => handled || client.navigate(loadUrl))
+        .catch(() => clients.openWindow(loadUrl));
     })
   );
 });

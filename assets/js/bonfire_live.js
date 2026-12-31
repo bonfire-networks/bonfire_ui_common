@@ -31,6 +31,7 @@ import { rejoinParams } from "./rejoin_place.js";
 import { setupPullToRefresh } from "./pull_to_refresh.js";
 import { onDocumentPatch, setupViewTransitions } from "./view_transitions.js";
 import { setupHideLeavingPage } from "./leaving_page.js";
+import { openNotification } from "./notification_click.js";
 // the flavour's extension hooks, imported by bare paths (eg. `bonfire_geolocate/assets/js/extension`), which the build's NODE_PATH resolves from a clone in `extensions/` first, then `forks/`, then `deps/`
 import { ExtensionHooks } from "../../../../config/current_flavour/deps.hooks.js";
 import ComponentHooks from "../../../../config/current_flavour/assets/hooks/index.js";
@@ -483,18 +484,12 @@ window.liveSocket = liveSocket;
 // navigate over the socket rather than reload, and ack so the worker doesn't.
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", (event) => {
-    const data = event.data;
-    if (data?.type !== "NAVIGATE" || typeof data.url !== "string") return;
-
-    const url = new URL(data.url, window.location.origin);
-    if (url.origin !== window.location.origin) return;
-
-    const href = url.pathname + url.search + url.hash;
-    if (liveSocket.main && liveSocket.isConnected()) {
-      liveSocket.js().navigate(href);
-    } else {
-      window.location.assign(href);
-    }
-    event.ports[0]?.postMessage("ok");
+    const handled = openNotification(event.data, {
+      currentUserId: document.documentElement.dataset.user,
+      location: window.location,
+      liveSocket,
+      setTimeout: window.setTimeout.bind(window),
+    });
+    if (handled) event.ports[0]?.postMessage("ok");
   });
 }

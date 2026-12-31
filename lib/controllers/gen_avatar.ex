@@ -1,5 +1,6 @@
 defmodule Bonfire.UI.Common.GenAvatar do
   use Bonfire.UI.Common.Web, :controller
+  alias Bonfire.Common.Crypto
 
   # TODO: use https://github.com/waseigo/identicon_svg as another option?
 
@@ -11,18 +12,9 @@ defmodule Bonfire.UI.Common.GenAvatar do
   def path(id) when is_binary(id), do: "/gen_avatar/#{id}/#{sign(id)}"
 
   @doc "The signature `path/1` puts on an ID's address. Deterministic, so the same address stays cacheable across page renders."
-  def sign(id) when is_binary(id) do
-    :crypto.mac(:hmac, :sha256, secret_key_base(), "gen_avatar:" <> id)
-    |> binary_part(0, 12)
-    |> Base.url_encode64(padding: false)
-  end
+  def sign(id) when is_binary(id), do: Crypto.sign("gen_avatar", id, bytes: 12)
 
-  def valid_signature?(id, sig) when is_binary(id) and is_binary(sig),
-    do: Plug.Crypto.secure_compare(sign(id), sig)
-
-  def valid_signature?(_, _), do: false
-
-  defp secret_key_base, do: Bonfire.Common.Config.endpoint_module().config(:secret_key_base)
+  def valid_signature?(id, sig), do: Crypto.valid_signature?("gen_avatar", id, sig, bytes: 12)
 
   # without an ID there is one fixed image, so nothing to fill the cache with
   def generate(conn, %{"id" => id} = params) when is_binary(id) do

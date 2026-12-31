@@ -18,4 +18,7 @@ defmodule Bonfire.UI.Common.CopyLinkLive do
 
   @doc "An optional `data-role` for the link"
   prop role, :string, default: nil
+
+  prop class, :css_class, default: "flex items-center gap-3 w-full text-sm text-base-content"
+  prop icon_class, :css_class, default: "size-4 shrink-0 text-muted"
 end

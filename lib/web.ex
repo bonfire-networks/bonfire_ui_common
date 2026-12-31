@@ -833,6 +833,14 @@ defmodule Bonfire.UI.Common.Web do
     end
   end
 
+  @doc false
+  # A new `id` gives a new hash, so what is below has to see the context as changed.
+  def put_tree_hash(%{__changed__: %{id: _}} = assigns, context),
+    do: Phoenix.Component.assign(assigns, :__context__, context)
+
+  # Otherwise the hash is the same as in the last render, but `assign/3` can't tell: it is never saved in the socket, so it would mark the context as changed on every render, and every child would be rendered again. A context that did change was already marked by whoever changed it.
+  def put_tree_hash(assigns, context), do: Map.put(assigns, :__context__, context)
+
   defp render_override(env) do
     quote do
       defoverridable render: 1
@@ -853,7 +861,7 @@ defmodule Bonfire.UI.Common.Web do
         #         List.wrap(assigns[:id])
 
         assigns =
-          Phoenix.Component.assign(assigns, :__context__, Map.put(context, :tree_hash, tree_hash))
+          Bonfire.UI.Common.Web.put_tree_hash(assigns, Map.put(context, :tree_hash, tree_hash))
 
         time_section_accumulate "render_#{unquote(env.module)}" do
           undead_render(assigns, fn ->

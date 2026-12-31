@@ -68,8 +68,8 @@ defmodule Bonfire.UI.Common.InlineModalLive do
 
   prop autocomplete, :list, default: []
 
-  # prop value, :any, default: nil
-  data value, :any, default: nil
+  @doc "Passed on to the slots"
+  prop value, :any, default: nil
 
   @doc """
   Slot for the contents of the modal, title, buttons...

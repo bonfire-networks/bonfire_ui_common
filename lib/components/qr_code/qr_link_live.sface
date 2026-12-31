@@ -1,0 +1,32 @@
+{#if show?(@url)}
+  {#case Bonfire.Common.URIs.based_url(@url)}
+    {#match url}
+      {#if current_user_id(@__context__)}
+        <button
+          type="button"
+          id={@id}
+          data-role="qr_link"
+          data-kind={@kind}
+          phx-click={open_js(url, @icon, @kind, @closed)}
+          class={@class}
+        >
+          <#Icon iconify="ph:qr-code-duotone" class={@icon_class} />
+          <span class={"flex-1 truncate": !@icon_only, "sr-only": @icon_only}>{item_text(@kind)}</span>
+        </button>
+      {#else}
+        <Bonfire.UI.Common.InlineModalLive id={@id} title_text={title(@kind)} no_actions>
+          <Bonfire.UI.Common.QRCodeLive
+            url={url}
+            src={QRCodeController.path(url, @icon)}
+            closed={@closed}
+          />
+          <:open_btn>
+            <span data-role="qr_link" data-kind={@kind} class={@class}>
+              <#Icon iconify="ph:qr-code-duotone" class={@icon_class} />
+              <span class={"flex-1 truncate": !@icon_only, "sr-only": @icon_only}>{item_text(@kind)}</span>
+            </span>
+          </:open_btn>
+        </Bonfire.UI.Common.InlineModalLive>
+      {/if}
+  {/case}
+{/if}
