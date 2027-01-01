@@ -14,6 +14,8 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
   Each step names what it `needs`, and a step whose extension is disabled here is dropped, so an instance without a feature never asks anyone to go and use it. Which steps to show, and in what order, is separate (`:actions`), since that is a flavour's choice rather than an extension's.
 
   Completion is auto-detected by each step's optional `:done?`, and can also be marked by hand. Both the manual marks and the dismissal live in per-user settings under `[:ui, :getting_started, …]`, so they follow somebody across browsers and devices.
+
+  Another component can show a list of its own the same way, with `checklist`: see `Bonfire.UI.Me.InstanceSetupStepsLive`.
   """
   use Bonfire.UI.Common.Web, :stateful_component
 
@@ -28,6 +30,16 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
 
   @settings_path [:ui, :getting_started]
 
+  @doc """
+  Another list to show in place of the getting-started steps, as a map:
+
+  - `steps`: a function giving the steps, in order, as declared ones look but each with its `key`
+  - `settings_path`: where its marks and dismissal are saved
+  - `marks`: `:instance` when a step done by one person is done for everyone who sees the list. Hiding it is always each person's own choice
+  - `title`, `hide_label`, `finished` and `finished_note` (the title and the line under it once everything is done): its words
+  """
+  prop checklist, :map, default: nil
+
   data dismissed?, :boolean, default: false
   data celebrating?, :boolean, default: false
   data steps, :list, default: []
@@ -36,6 +48,7 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
   data done_count, :integer, default: 0
   data total_count, :integer, default: 0
   data manual_done, :list, default: []
+  data show_done?, :boolean, default: false
 
   @doc """
   Every step any enabled extension has declared, keyed by its name.
@@ -130,8 +143,14 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
   end
 
   def update(assigns, socket) do
-    socket = assign(socket, assigns)
-    {dismissed?, manual} = load_state(current_user(socket))
+    socket =
+      socket
+      |> assign(assigns)
+      |> assign_new(:checklist, fn -> nil end)
+      # the step ticked by hand while this list is open: only then may the focus move
+      |> assign_new(:just_marked, fn -> nil end)
+
+    {dismissed?, manual} = load_state(current_user(socket), socket.assigns.checklist)
 
     # the per-step detectors read from the database, so they are skipped where the widget would render hidden anyway
     if dismissed? do
@@ -142,21 +161,30 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
   end
 
   def handle_event("mark_done", %{"key" => key}, socket) do
-    user = current_user(socket)
-
     manual =
-      (List.wrap(socket.assigns.manual_done) ++ [to_string(key)])
-      |> Enum.uniq()
+      save_marks(
+        List.wrap(socket.assigns.manual_done) ++ [to_string(key)],
+        current_user(socket),
+        socket.assigns[:checklist]
+      )
 
-    _ = Settings.put(@settings_path ++ [:manual_done], manual, current_user: user)
-
-    {:noreply, recompute(socket, socket.assigns.dismissed?, manual)}
+    {:noreply,
+     socket
+     |> assign(just_marked: to_string(key))
+     |> recompute(socket.assigns.dismissed?, manual)}
   end
 
   def handle_event("dismiss", _params, socket) do
-    _ = Settings.put(@settings_path ++ [:dismissed], true, current_user: current_user(socket))
+    _ =
+      Settings.put(settings_path(socket.assigns[:checklist]) ++ [:dismissed], true,
+        current_user: current_user(socket)
+      )
+
     {:noreply, assign(socket, dismissed?: true, celebrating?: false)}
   end
+
+  def handle_event("toggle_done", _params, socket),
+    do: {:noreply, assign(socket, show_done?: not socket.assigns.show_done?)}
 
   # one row of the checklist is open at a time
   def handle_event("view", %{"index" => index}, socket) do
@@ -172,30 +200,61 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
   end
 
   @doc false
-  def load_state(nil), do: {true, []}
+  def load_state(user, checklist \\ nil)
+  def load_state(nil, _checklist), do: {true, []}
 
-  def load_state(user) do
-    dismissed? = !!Settings.get(@settings_path ++ [:dismissed], false, current_user: user)
+  def load_state(user, checklist) do
+    dismissed? =
+      !!Settings.get(settings_path(checklist) ++ [:dismissed], false, current_user: user)
 
-    manual =
-      Settings.get(@settings_path ++ [:manual_done], [], current_user: user)
-      |> List.wrap()
-      |> Enum.map(&to_string/1)
-
-    {dismissed?, manual}
+    {dismissed?, load_marks(user, checklist)}
   end
+
+  defp load_marks(user, checklist) do
+    opts = if checklist[:marks] == :instance, do: :instance, else: [current_user: user]
+
+    Settings.get(settings_path(checklist) ++ [:manual_done], [], opts)
+    |> List.wrap()
+    |> Enum.map(&to_string/1)
+  end
+
+  defp save_marks(marks, user, checklist) do
+    {marks, scope} =
+      if checklist[:marks] == :instance,
+        # with what is saved by now, as someone else may have marked a step since this list was opened
+        do: {load_marks(user, checklist) ++ marks, [scope: :instance]},
+        else: {marks, []}
+
+    marks = Enum.uniq(marks)
+
+    _ =
+      Settings.put(
+        settings_path(checklist) ++ [:manual_done],
+        marks,
+        [current_user: user] ++ scope
+      )
+
+    marks
+  end
+
+  defp settings_path(checklist), do: checklist[:settings_path] || @settings_path
+
+  defp listed_steps(%{assigns: %{checklist: %{steps: steps}}} = socket),
+    do: Enum.filter(steps.(), &available?(&1, socket))
+
+  defp listed_steps(socket), do: configured_actions(socket)
 
   defp recompute(socket, dismissed?, manual_done) do
     user = current_user(socket)
 
     steps =
-      Enum.map(configured_actions(socket), fn spec ->
+      Enum.map(listed_steps(socket), fn spec ->
         manual? = to_string(spec.key) in manual_done
         Map.put(spec, :done?, manual? || run_done(spec, user))
       end)
 
     # newly auto-detected completions are stored, so later renders short-circuit on the manual check above and skip the per-step read. One write per transition, none once somebody is finished
-    manual_done = persist_newly_done(steps, manual_done, user)
+    manual_done = persist_newly_done(steps, manual_done, user, socket.assigns[:checklist])
 
     total = length(steps)
     done_count = Enum.count(steps, & &1.done?)
@@ -233,9 +292,9 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
 
   defp run_done(_, _), do: false
 
-  defp persist_newly_done(_steps, manual_done, nil), do: manual_done
+  defp persist_newly_done(_steps, manual_done, nil, _checklist), do: manual_done
 
-  defp persist_newly_done(steps, manual_done, user) do
+  defp persist_newly_done(steps, manual_done, user, checklist) do
     newly_done =
       for step <- steps,
           step.done?,
@@ -248,9 +307,7 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedLive do
         manual_done
 
       _ ->
-        updated = manual_done ++ newly_done
-        _ = Settings.put(@settings_path ++ [:manual_done], updated, current_user: user)
-        updated
+        save_marks(manual_done ++ newly_done, user, checklist)
     end
   end
 

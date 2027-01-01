@@ -5,6 +5,83 @@ let DraggableHooks = {};
 DraggableHooks.Draggable = {
   mounted() {
     this.initializeSortable();
+
+    // for lists that opt in (`data-sortable-keys`), whose handles are buttons: the arrow keys move an item too
+    if ("sortableKeys" in this.el.dataset) {
+      this.onKeydown = e => this.moveByKey(e);
+      this.el.addEventListener("keydown", this.onKeydown);
+    }
+  },
+
+  // a lost connection takes the reply with it
+  reconnected() {
+    this.moving = false;
+  },
+
+  // one place up or down, and past either end into the next list of the same group
+  moveByKey(e) {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    const handle = e.target.closest("[data-sortable-handler]");
+    const item = handle && handle.closest("[data-sortable-item]");
+    if (!step || !item || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    // a held key repeats faster than the page is updated
+    if (this.moving) return;
+
+    const itemsOf = list => [...list.children].filter(el => el.matches("[data-sortable-item]"));
+    const from = this.el;
+    const before = item.nextSibling;
+    const sibling = itemsOf(from)[itemsOf(from).indexOf(item) + step];
+    let to = from;
+
+    if (sibling) {
+      from.insertBefore(item, step > 0 ? sibling.nextSibling : sibling);
+    } else {
+      const group = from.dataset.sortableGroup;
+      const lists = group
+        ? [...document.querySelectorAll("[data-sortable-keys]")].filter(el => el.dataset.sortableGroup === group)
+        : [from];
+      to = lists[lists.indexOf(from) + step];
+      if (!to) return;
+      to.insertBefore(item, step > 0 ? to.firstChild : null);
+    }
+
+    const focus = () => document.getElementById(handle.id)?.focus();
+    // moving an element drops the focus from it
+    focus();
+    this.moving = true;
+
+    this.pushEventTo(
+      from,
+      from.dataset.event,
+      {
+        parent_item: from.dataset.parent,
+        source_item: item.dataset.item,
+        target_parent: to.dataset.parent,
+        target_order: itemsOf(to).map(el => el.dataset.item)
+      },
+      reply => {
+        this.moving = false;
+        if (reply && reply.refused) from.insertBefore(item, before);
+        else this.sayMoved(handle.id);
+        focus();
+      }
+    );
+  },
+
+  sayMoved(handleId) {
+    const item = document.getElementById(handleId)?.closest("[data-sortable-item]");
+    const status = document.querySelector("[data-sortable-status]");
+    if (!item || !status) return;
+
+    const items = [...item.parentNode.children].filter(el => el.matches("[data-sortable-item]"));
+    const words = {
+      WIDGET: item.querySelector("[data-role=widget_name]")?.textContent.trim(),
+      POSITION: items.indexOf(item) + 1,
+      TOTAL: items.length,
+      AREA: item.parentNode.getAttribute("aria-label")
+    };
+    status.textContent = status.dataset.message.replace(/WIDGET|POSITION|TOTAL|AREA/g, word => words[word]);
   },
 
   initializeSortable() {
@@ -52,6 +129,7 @@ DraggableHooks.Draggable = {
   },
 
   destroyed() {
+    if (this.onKeydown) this.el.removeEventListener("keydown", this.onKeydown);
     if (this.el.sortable) {
       this.el.sortable.destroy();
       this.el.sortable = null;

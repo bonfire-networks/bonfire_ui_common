@@ -2,10 +2,9 @@
   data-role="widget-edit-controls"
   class="hidden widgets-editing:grid grid-cols-1 gap-1 p-3 pt-2"
 >
-  {!-- a custom widget's two extra buttons can't shrink, so in a narrow column they go under the name --}
-  <div class={"flex items-center gap-3 pl-1", "flex-wrap": @widget[:custom]}>
+  <div class="flex items-center gap-3 pl-1">
     <span class="type-name truncate flex-1 min-w-1/2">{@widget.name}</span>
-    {!-- in a narrow column (the site design Studio's panel) the setting's chip gives way, not the tile, the name or the buttons: the name keeps at least half, and grows when there's room; `grid-cols-1` above lets the tile shrink to its column --}
+    {!-- in a narrow column (the dashboard's sidebar) the setting's chip gives way, not the tile, the name or the buttons: the name keeps at least half, and grows when there's room; `grid-cols-1` above lets the tile shrink to its column --}
     <div class="flex items-center gap-1 min-w-0 ml-auto">
       {#if @widget[:settings]}
         <Bonfire.UI.Common.DropdownLive
@@ -29,36 +28,9 @@
               <#Icon iconify="ph:sliders-horizontal" class="size-4.5" />
             {/if}
           </:trigger>
-          {!-- not recovered: on reconnect LiveView would resend it, saving the widget's settings again and flashing "Settings saved" --}
-          <form
-            id={"#{@settings_id}-form"}
-            phx-change="Bonfire.Common.Settings:set"
-            phx-auto-recover="ignore"
-          >
-            {!-- saves as you click, like Customize's card, so each change doesn't flash "Settings saved" --}
-            <input type="hidden" name="_quiet" value="true">
-            <StatelessComponent
-              module={maybe_component(@widget.settings, @__context__)}
-              id={"#{@settings_id}-select"}
-              scope={@scope}
-              widget_module={@widget[:module]}
-            />
-          </form>
+          <Bonfire.UI.Common.WidgetSettingFormLive id={@settings_id} widget={@widget} />
         </Bonfire.UI.Common.DropdownLive>
       {/if}
-
-      <Bonfire.UI.Common.CustomWidgetActionsLive
-        :if={@scope == :instance and @widget[:custom]}
-        id={"#{@parent_id}-#{@widget.id}"}
-        widget={@widget}
-      />
-
-      {!-- instance settings only --}
-      <Bonfire.UI.Common.WidgetEmbedLive
-        :if={@scope == :instance}
-        id={"#{@parent_id}-#{@widget.id}-embed"}
-        widget={@widget}
-      />
 
       <span
         data-sortable-handler

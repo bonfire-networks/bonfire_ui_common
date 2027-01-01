@@ -58,10 +58,9 @@
   <li
     :if={@widget[:type] not in [nil, :disabled]}
     class={[
-      "[&:not(:has(>:not([data-role=widget-edit-controls])))]:hidden",
-      "[&:has(>[data-state=hidden])]:hidden",
-      "[&:has(>*>aside[data-role=widget][data-state=hidden])]:hidden",
       @widget[:wrapper_class] || @wrapper_class,
+      "[&:not(:has(>:not([data-role=widget-edit-controls])))]:hidden [&:has(>[data-state=hidden])]:hidden [&:has(>*>aside[data-role=widget][data-state=hidden])]:hidden":
+        !previews_empty?(@widget, @__context__),
       group:
         not is_nil(@widget[:page]) and (@page == @widget[:page] or @selected_tab == @widget[:page]),
       "widget-editable widgets-editing:block! widgets-editing:[--widget-content:none]": @editable,
@@ -75,16 +74,16 @@
     data-order={@order}
     data-item={Bonfire.UI.Common.WidgetsLive.order_key(@widget) || "default"}
     data-widget-id={@widget[:id]}
+    data-previews-empty={previews_empty?(@widget, @__context__)}
   >
+    {!-- in a preview an empty widget keeps its place: `interface.css` shows this only when the widget itself shows nothing --}
+    <Bonfire.UI.Common.WidgetEmptyNoteLive :if={previews_empty?(@widget, @__context__)} widget={@widget} />
     <Bonfire.UI.Common.WidgetEditControlsLive
       :if={@editable && @widget[:id]}
       widget={@widget}
       parent_id={@parent_id}
-      scope={@scope}
     />
-    {#if @tiles_only}
-      {!-- the content isn't rendered at all, so a page that only edits widgets loads none of them (eg. the feed) --}
-    {#elseif is_list(@widget[:sub_widgets]) and @widget[:sub_widgets] != []}
+    {#if is_list(@widget[:sub_widgets]) and @widget[:sub_widgets] != []}
       {@widget[:text] || @widget[:name]}
     {#else}
       {#case @widget[:type]}

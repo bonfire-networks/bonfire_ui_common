@@ -1,0 +1,84 @@
+<div
+  data-role="widget_options"
+  data-widget-id={@widget.id}
+  class="flex flex-col gap-3 *:not-last:border-b-hair *:not-last:border-divider *:not-last:pb-3"
+>
+  <Bonfire.UI.Common.WidgetSettingFormLive
+    :if={@widget[:settings]}
+    id={"#{@id}-setting"}
+    widget={@widget}
+    scope={@scope}
+  />
+
+  {!-- the rows reach the edges of the dialog, as its padding is theirs --}
+  <div class="-mx-4 flex flex-col">
+    {#if @scope == :instance}
+      {!-- each `open` is the browser's: a patch (eg. of the setting above) would close it --}
+      <details
+        :if={@widget[:custom]}
+        id={"#{@id}-edit-fold"}
+        data-role="edit_custom_widget"
+        phx-mounted={JS.ignore_attributes("open")}
+        class="group/drill"
+      >
+        <Bonfire.UI.Common.SettingsDrillSummaryLive name={l("Edit")}>
+          <#Icon iconify="carbon:edit" class="size-4.5 shrink-0" />
+        </Bonfire.UI.Common.SettingsDrillSummaryLive>
+        <Bonfire.UI.Common.CustomWidgetFormLive id={"#{@id}-edit"} custom={@widget.custom} class="px-4 pt-1 pb-4" />
+      </details>
+
+      {#if Bonfire.UI.Common.Widgets.embeddable(@widget.id)}
+        <details
+          id={"#{@id}-embed-fold"}
+          data-role="widget-embed"
+          phx-mounted={JS.ignore_attributes("open")}
+          class="group/drill"
+        >
+          <Bonfire.UI.Common.SettingsDrillSummaryLive name={l("Show on another site")}>
+            <#Icon iconify="carbon:code" class="size-4.5 shrink-0" />
+          </Bonfire.UI.Common.SettingsDrillSummaryLive>
+          <div class="px-4">
+            <Bonfire.UI.Common.WidgetEmbedLive id={"#{@id}-embed"} widget={@widget} />
+          </div>
+        </details>
+      {#else}
+        <div data-role="widget-embed-disabled" class="flex min-h-11 items-center gap-3 px-4 py-2.5 text-muted">
+          <#Icon iconify="carbon:code" class="size-4.5 shrink-0" />
+          <span>
+            <span class="block type-meta font-medium">{l("Show on another site")}</span>
+            <span class="block type-meta">{l("Not for this one: only members can see it")}</span>
+          </span>
+        </div>
+      {/if}
+    {/if}
+
+    <button
+      type="button"
+      id={"#{@id}-remove"}
+      data-role="remove_widget"
+      phx-click={remove_js(@widget, @__context__)}
+      class="flex min-h-11 cursor-pointer items-center gap-3 px-4 py-2.5 text-left type-meta font-medium hover:bg-fill"
+    >
+      <#Icon iconify="carbon:subtract" class="size-4.5 shrink-0" />
+      {remove_label(@place)}
+    </button>
+  </div>
+
+  {!-- opening it is the first press, so one slip can't delete what someone wrote --}
+  <details
+    :if={@scope == :instance and @widget[:custom]}
+    id={"#{@id}-delete-fold"}
+    phx-mounted={JS.ignore_attributes("open")}
+    class="group/drill -mx-4"
+  >
+    <Bonfire.UI.Common.SettingsDrillSummaryLive danger name={l("Delete for good")}>
+      <#Icon iconify="carbon:trash-can" class="size-4.5 shrink-0" />
+    </Bonfire.UI.Common.SettingsDrillSummaryLive>
+    <Bonfire.UI.Common.DeleteCustomWidgetLive
+      id={"#{@id}-delete"}
+      widget={@widget}
+      list_id={@list_id}
+      class="px-4 pt-1"
+    />
+  </details>
+</div>

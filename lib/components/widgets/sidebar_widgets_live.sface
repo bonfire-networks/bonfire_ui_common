@@ -34,6 +34,7 @@
         "hidden widgets-editing:flex": widgets == []
       }
       editable={@editable}
+      use_saved_order={!@__context__[:preview_empty_widgets]}
       id={e(@widgets, :order_key, nil) ||
         deterministic_dom_id(__MODULE__, nil, "extension_nav_links", @parent_id)}
     />

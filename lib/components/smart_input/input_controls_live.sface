@@ -56,10 +56,11 @@
                 </div>
               </div>
             </div>
-            {!-- The `summary` field doubles as the article summary (shown by default for articles) and, when `sensitive` is toggled on, as the content warning. --}
-            <div
+            {!-- The `summary` field doubles as the article summary (shown by default for articles) and, when `sensitive` is toggled on, as the content warning. Hidden, it is disabled, so what was typed isn't sent but is back if shown again. --}
+            <fieldset
+              disabled={!@summary_field_shown}
               class={[
-                "py-1",
+                "min-w-0 py-1",
                 "px-4": @showing_within == :thread_embed,
                 "px-3 sm:px-4": @showing_within != :thread_embed,
                 hidden: !@summary_field_shown
@@ -108,7 +109,7 @@
                   <#Icon iconify="heroicons:x-mark" class="size-4" />
                 </button>
               </div>
-            </div>
+            </fieldset>
 
             <div
               :if={e(@smart_input_opts, :create_object_type, nil) in [:post, "post", nil]}

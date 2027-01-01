@@ -2384,6 +2384,19 @@ defmodule Bonfire.UI.Common do
   def js_hide(opts \\ []), do: js_hybrid_action(JS.hide(opts), "add('hidden')", opts)
 
   @doc """
+  Moves the focus to `target` inside the element with this `id`, unless it is on a link or button there already.
+
+  For the `phx-mounted` of what takes the place of a button once it is pressed: losing that button would leave keyboard and screen reader users at the top of the page.
+
+  ## Examples
+
+      iex> js_take_focus("steps", "[data-id=next]") == Phoenix.LiveView.JS.focus(to: "#steps:not(:has(a:focus, button:focus)) [data-id=next]")
+      true
+  """
+  def js_take_focus(id, target),
+    do: JS.focus(to: "##{id}:not(:has(a:focus, button:focus)) #{target}")
+
+  @doc """
   Combines LiveView JS and vanilla JS into a hybrid command that works whether the socket is connected or not.
 
   Takes a LiveView JS command and vanilla JS action with options, then creates a hybrid function call.

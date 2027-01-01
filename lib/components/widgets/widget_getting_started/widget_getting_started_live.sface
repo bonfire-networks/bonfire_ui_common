@@ -8,15 +8,16 @@
       {!-- empty: data-state="hidden" hides the parent <li> (widget_live.sface) --}
     {#match state}
       <Bonfire.UI.Common.WidgetBlockLive
-        widget_title={l("Getting started")}
-        widget_subtitle={if state == :step,
-          do: l("%{done} of %{total} done", done: @done_count, total: @total_count)}
+        widget_title={if state == :celebrate,
+          do: @checklist[:finished] || l("You're all set"),
+          else: @checklist[:title] || l("Getting started")}
       >
         <:action>
           <.icon_button
             icon="ph:x"
-            aria_label={l("Hide getting started")}
+            aria_label={@checklist[:hide_label] || l("Hide getting started")}
             size="sm"
+            class="-mr-2"
             data-id="widget_getting_started_dismiss"
             phx_click={JS.push("dismiss", target: @myself)}
           />
@@ -24,17 +25,20 @@
 
         {#case state == :step && Bonfire.UI.Common.WidgetGettingStartedLive.viewing_step(assigns)}
           {#match false}
-            <div role="status" aria-live="polite">
-              <div class="h-1 mb-4 rounded-full bg-primary" />
-
-              <p class="text-base font-medium text-base-content">{l("You're all set. Welcome to Bonfire.")}</p>
-              <p class="text-base text-muted pt-1">{l("Click the X above to tuck this away.")}</p>
+            <div
+              role="status"
+              aria-live="polite"
+              phx-mounted={if @just_marked,
+                do: js_take_focus(@id, "[data-id=widget_getting_started_dismiss]")}
+            >
+              <p class="type-meta text-muted">{@checklist[:finished_note] || l("Welcome to Bonfire.")}</p>
             </div>
           {#match nil}
             {!-- defensive — handled by render_state but keeps Surface happy --}
           {#match _viewing}
+            {!-- the line between the title and the steps is also how far along they are --}
             <div
-              class="h-1 mb-3 rounded-full bg-fill-strong overflow-hidden"
+              class="h-0.5 mt-2 mb-3 bg-fill-strong"
               role="progressbar"
               aria-label={l("Steps done")}
               aria-valuemin="0"
@@ -42,55 +46,45 @@
               aria-valuenow={@done_count}
             >
               <div
-                class="h-full rounded-full bg-primary transition-[width] duration-300"
+                class="h-full bg-base-content transition-[width] duration-300 motion-reduce:transition-none"
                 style={"width: #{round(@done_count / max(@total_count, 1) * 100)}%"}
               />
             </div>
 
             <ul class="flex flex-col">
-              {#for {step, idx} <- Enum.with_index(@steps)}
-                <li data-id="widget_getting_started_step" data-key={step.key}>
-                  <div class="-mx-2 flex items-center gap-2.5 rounded-box px-2 transition-colors hover:bg-fill">
-                    {#if step.done?}
-                      <span
-                        class="size-[18px] shrink-0 grid place-items-center rounded-full bg-primary"
-                        role="img"
-                        aria-label={l("Done")}
-                      >
-                        <#Icon iconify="ph:check-bold" class="size-3 text-primary-content" />
-                      </span>
-                    {#else}
-                      {!-- ticking the circle is how a step is marked done by hand, as in any checklist --}
-                      <button
-                        type="button"
-                        data-id="widget_getting_started_mark_done"
-                        aria-label={l("Mark \"%{title}\" done", title: step.title)}
-                        phx-click={JS.push("mark_done", value: %{key: to_string(step.key)}, target: @myself)}
-                        class={[
-                          "group/tick size-[18px] shrink-0 grid place-items-center rounded-full border-[1.5px] transition-colors hover:border-primary hover:bg-primary",
-                          if(idx == @viewing_index, do: "border-primary", else: "border-base-content/25")
-                        ]}
-                      >
+              {#for {step, idx} <- Enum.with_index(@steps), not step.done?}
+                <li
+                  id={"#{@id}_item_#{step.key}"}
+                  data-id="widget_getting_started_step"
+                  data-key={step.key}
+                  class={"-mx-2 px-2 rounded-field transition-colors", "hover:bg-fill": idx != @viewing_index}
+                >
+                  <div class="flex items-start">
+                    {!-- ticking the circle is how a step is marked done by hand, as in any checklist --}
+                    <button
+                      type="button"
+                      data-id="widget_getting_started_mark_done"
+                      aria-label={l("Mark \"%{title}\" done", title: step.title)}
+                      phx-click={JS.push("mark_done", value: %{key: to_string(step.key)}, target: @myself)}
+                      class="group/tick -ml-3 size-11 shrink-0 grid place-items-center cursor-pointer"
+                    >
+                      <span class="size-5 grid place-items-center rounded-full border-[1.5px] border-subtle transition-colors group-hover/tick:border-base-content">
                         <#Icon
                           iconify="ph:check-bold"
-                          class="size-3 text-primary-content opacity-0 transition-opacity group-hover/tick:opacity-100"
+                          class="size-3 text-base-content opacity-0 transition-opacity group-hover/tick:opacity-100"
                         />
-                      </button>
-                    {/if}
+                      </span>
+                    </button>
                     <button
                       type="button"
                       data-id="widget_getting_started_step_toggle"
                       aria-expanded={to_string(idx == @viewing_index)}
                       aria-controls={"#{@id}_step_#{step.key}"}
                       phx-click={JS.push("view", value: %{index: idx}, target: @myself)}
-                      class={[
-                        "flex-1 min-w-0 py-1.5 text-left text-sm leading-snug cursor-pointer",
-                        cond do
-                          idx == @viewing_index -> "font-bold text-base-content"
-                          step.done? -> "text-muted"
-                          true -> "text-base-content"
-                        end
-                      ]}
+                      class={
+                        "flex-1 min-w-0 min-h-11 py-3 text-left text-base-content cursor-pointer",
+                        if(idx == @viewing_index, do: "type-name", else: "type-body")
+                      }
                     >
                       {step.title}
                     </button>
@@ -101,20 +95,17 @@
                     id={"#{@id}_step_#{step.key}"}
                     inert={idx != @viewing_index}
                     class={[
-                      "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                      "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
                       "grid-rows-[1fr] opacity-100": idx == @viewing_index,
                       "grid-rows-[0fr] opacity-0": idx != @viewing_index
                     ]}
                   >
                     <div class="overflow-hidden min-h-0">
-                      <div class="pl-7 pt-0.5 pb-3">
-                        <p class="text-sm text-muted leading-snug">{step.rationale}</p>
+                      {!-- pt-1: room for the title's focus outline, which would otherwise cut into this text --}
+                      <div class="pl-8 pt-1 pb-5">
+                        <p class="type-meta text-muted">{step.rationale}</p>
 
-                        {!-- a done step has nothing left to do, so only the components that show something (the rules) or own their own done state (notifications) stay --}
-                        <div
-                          :if={not step.done? or step[:cta_kind] in [:stateful_component, :stateless_component]}
-                          class="pt-2.5 flex"
-                        >
+                        <div class="pt-3.5 flex">
                           {#case step[:cta_kind] || :link}
                             {#match :stateful_component}
                               {!-- a step whose action is not somewhere to go but something to do here, like asking this browser for notification permission: the component that owns that flow renders in place of a button, and renders nothing itself where the thing is already done or cannot be offered --}
@@ -132,8 +123,9 @@
                                 data-id="widget_getting_started_cta"
                                 phx-target="#smart_input"
                                 phx-click={Bonfire.UI.Common.SmartInput.LiveHandler.open(%JS{})}
-                                class="btn btn-primary btn-sm"
+                                class="btn btn-sm h-9 px-4 border-0 normal-case bg-base-content text-base-100 hover:bg-base-content/90 touch-target-expanded"
                               >
+                                <span class="touch-target-hit-area" aria-hidden="true" />
                                 {step.cta_label}
                               </button>
                             {#match :button}
@@ -142,12 +134,14 @@
                                 data-id="widget_getting_started_cta"
                                 phx-target={step[:cta_target]}
                                 phx-click={step[:cta_event]}
-                                class="btn btn-primary btn-sm"
+                                class="btn btn-sm h-9 px-4 border-0 normal-case bg-base-content text-base-100 hover:bg-base-content/90 touch-target-expanded"
                               >
+                                <span class="touch-target-hit-area" aria-hidden="true" />
                                 {step.cta_label}
                               </button>
                             {#match _}
-                              <LinkLive to={step.cta_path} data-id="widget_getting_started_cta" class="btn btn-primary btn-sm">
+                              <LinkLive to={step.cta_path} data-id="widget_getting_started_cta" class="btn btn-sm h-9 px-4 border-0 normal-case bg-base-content text-base-100 hover:bg-base-content/90 touch-target-expanded">
+                                <span class="touch-target-hit-area" aria-hidden="true" />
                                 {step.cta_label}
                               </LinkLive>
                           {/case}
@@ -158,6 +152,64 @@
                 </li>
               {/for}
             </ul>
+
+            {!-- what is done steps back into one row, so the list only gets shorter --}
+            {#if @done_count > 0}
+              <button
+                type="button"
+                data-id="widget_getting_started_show_done"
+                aria-expanded={to_string(@show_done?)}
+                aria-controls={"#{@id}_done"}
+                phx-click={JS.push("toggle_done", target: @myself)}
+                class="flex min-h-11 items-center gap-3 pr-3 type-body text-muted hover:text-base-content cursor-pointer"
+              >
+                <span class="size-5 grid place-items-center" aria-hidden="true">
+                  <#Icon iconify="ph:check-bold" class="size-3" />
+                </span>
+                {l("%{count} done", count: @done_count)}
+                <#Icon
+                  iconify="ph:caret-down-bold"
+                  class={
+                    "size-3 transition-transform motion-reduce:transition-none",
+                    "rotate-180": @show_done?
+                  }
+                />
+              </button>
+              <ul id={"#{@id}_done"} hidden={not @show_done?} class="pl-8">
+                {#for step <- @steps, step.done?}
+                  {!-- the pressed button goes away with its row, so the row that takes its place here passes the focus on to the step that opens --}
+                  <li
+                    id={"#{@id}_done_#{step.key}"}
+                    data-id="widget_getting_started_done_step"
+                    data-key={step.key}
+                    phx-mounted={if @just_marked == to_string(step.key),
+                      do: js_take_focus(@id, "[data-id=widget_getting_started_step_toggle][aria-expanded=true]")}
+                    class="type-body text-muted"
+                  >
+                    {!-- a done step can still be gone back to, or, where it shows something here (the rules) or owns its done state (notifications), still shows it --}
+                    {#case step[:cta_kind] || :link}
+                      {#match :stateful_component}
+                        <p class="py-3">{step.title}</p>
+                        <StatefulComponent
+                          module={maybe_component(step[:cta_component], @__context__)}
+                          id={"widget_getting_started_#{step.key}"}
+                          variant={step[:cta_variant] || :compact}
+                        />
+                      {#match :stateless_component}
+                        <p class="py-3">{step.title}</p>
+                        <StatelessComponent module={maybe_component(step[:cta_component], @__context__)} />
+                      {#match :link}
+                        <LinkLive
+                          to={step.cta_path}
+                          class="flex min-h-11 items-center hover:text-base-content"
+                        >{step.title}</LinkLive>
+                      {#match _}
+                        <p class="py-3">{step.title}</p>
+                    {/case}
+                  </li>
+                {/for}
+              </ul>
+            {/if}
         {/case}
       </Bonfire.UI.Common.WidgetBlockLive>
   {/case}

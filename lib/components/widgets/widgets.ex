@@ -123,6 +123,8 @@ defmodule Bonfire.UI.Common.Widgets do
         id: widget.id,
         name: widget.name,
         description: widget[:description],
+        # when it will show, for a preview where it's still empty
+        empty_note: widget[:empty_note],
         # a component for the widget's own choice, eg. its feed
         settings: widget[:settings],
         skeleton: widget[:skeleton],
@@ -384,14 +386,16 @@ defmodule Bonfire.UI.Common.Widgets do
 
   @doc "Saves a custom widget's `%{title:, text:, width:}` at instance scope: a new one when `slug` is nil. `opts` are `Settings.put/3`'s, which refuses anyone but an admin."
   def save_custom(slug, attrs, opts) do
-    # never made an atom: it would be a string again after a restart, and `Settings.delete/2` needs the key as stored
-    slug = slug || Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
+    slug = slug || new_custom_slug()
 
     with {:ok, settings} <- Settings.put([__MODULE__, :custom, slug], attrs, opts) do
       bust_embed("custom_#{slug}")
       {:ok, settings}
     end
   end
+
+  @doc "A slug for a new custom widget. Never made an atom: it would be a string again after a restart, and `Settings.delete/2` needs the key as stored."
+  def new_custom_slug, do: Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)
 
   @doc "Deletes a custom widget, so every place and embed loses it."
   def delete_custom(slug, opts) do

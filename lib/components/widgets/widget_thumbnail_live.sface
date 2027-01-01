@@ -1,0 +1,9 @@
+<span :if={@sketch} aria-hidden="true" class="relative h-11.5 w-15 shrink-0 overflow-hidden rounded-field bg-fill">
+  {!-- drawn at twice the size, as the shapes are made for a tile, and without their own background --}
+  <span class="absolute top-1/2 left-1/2 w-30 -translate-1/2 scale-50 *:grid-cols-1 *:bg-transparent"><Bonfire.UI.Common.WidgetSkeletonLive shape={@widget[:skeleton]} /></span>
+</span>
+<span class="min-w-0 flex-1">
+  <span data-role="widget_name" class="block type-name">{@widget.name}</span>
+  <span :if={@widget[:description]} class="block type-meta text-muted text-pretty">{@widget.description}</span>
+  <span :if={@setting} data-role="widget_setting_label" class="block type-meta">{@setting}</span>
+</span>

@@ -9,4 +9,7 @@ defmodule Bonfire.UI.Common.SettingsDrillSummaryLive do
 
   @doc "For a row that opens something destructive."
   prop danger, :boolean, default: false
+
+  @doc "An icon before the name, for a row among others that have one."
+  slot default
 end

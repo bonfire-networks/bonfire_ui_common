@@ -155,10 +155,14 @@ defmodule Bonfire.UI.Common.SmartInput.LiveHandler do
   def handle_event("toggle_sensitive", _params, socket) do
     current_opts = e(assigns(socket), :smart_input_opts, %{})
     show_sensitive = !e(current_opts, :show_sensitive, false)
+    new_opts = Map.put(current_opts, :show_sensitive, show_sensitive)
+
+    # off also drops a warning taken from the post replied to, or it would be sent as a plain summary
+    new_opts = if show_sensitive, do: new_opts, else: Map.put(new_opts, :show_cw, false)
 
     {:noreply,
      socket
-     |> assign(smart_input_opts: Map.put(current_opts, :show_sensitive, show_sensitive))
+     |> assign(smart_input_opts: new_opts)
      |> maybe_focus_summary(show_sensitive)}
   end
 

@@ -39,16 +39,10 @@
                 <#Icon iconify="ph:plus-bold" class="size-4" />
                 {l("Add")}
               </button>
-              <Bonfire.UI.Common.CustomWidgetActionsLive
-                :if={@scope == :instance and widget[:custom]}
-                id={"add_widget_#{@area}_#{widget.id}"}
-                widget={widget}
-              />
             </div>
           </li>
         {/for}
       </ul>
     {/if}
-    <#slot />
   </Bonfire.UI.Common.OpenModalLive>
 </div>

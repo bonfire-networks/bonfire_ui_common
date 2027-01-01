@@ -569,6 +569,13 @@ html:not([data-ui-preset="typographic"]) {
     --tile-surface: var(--surface-bg);
   }
 
+  /* In a preview (`Bonfire.UI.Common.WidgetEmptyNoteLive`), a widget that shows nothing gets a note in its place, and one that does goes without */
+  [data-previews-empty]:has(aside[data-role="widget"]:not([data-state="hidden"], [data-empty-note])) > [data-empty-note],
+  [data-previews-empty] > [data-state="hidden"],
+  [data-previews-empty] aside[data-role="widget"][data-state="hidden"] {
+    display: none;
+  }
+
   /* A place's main area (the dashboard's `Bonfire.UI.Me.DashboardMainLive`, the guest homepage): one gutter (`--stream-content-padding`, which a place can set), heading style and spacing for every widget. */
   [data-widget-place] {
     --dashboard-section-space: --spacing(6);

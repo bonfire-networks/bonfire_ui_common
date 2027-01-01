@@ -1,6 +1,6 @@
 defmodule Bonfire.UI.Common.WidgetEmbedLive do
   @moduledoc """
-  A widget tile's Embed menu in the instance settings: its snippet (`Widgets.embed_snippet/2`) with theme, width and Copy. Disabled for a widget guests can't see.
+  The code that shows a widget on another site (`Widgets.embed_snippet/2`), with theme, width and Copy, for a widget `Widgets.embeddable/1` has. In the instance settings' list of widgets (`Bonfire.UI.Common.WidgetOptionsLive`).
   """
   use Bonfire.UI.Common.Web, :stateful_component
 
@@ -12,7 +12,6 @@ defmodule Bonfire.UI.Common.WidgetEmbedLive do
   def render(assigns) do
     assigns
     |> assign(
-      embeddable: Bonfire.UI.Common.Widgets.embeddable(assigns.widget.id) != nil,
       snippet:
         Bonfire.UI.Common.Widgets.embed_snippet(assigns.widget.id,
           theme: assigns[:theme],

@@ -1,0 +1,12 @@
+<div class={@class}>
+  <p class="pb-3 type-meta text-muted">{l("It goes from every page it is on, and this can't be undone.")}</p>
+  <button
+    type="button"
+    id={@id}
+    data-role="delete_custom_widget"
+    phx-click={JS.push("Bonfire.UI.Common.Widgets:delete_custom", value: %{slug: @widget.custom.slug})
+    |> JS.pop_focus()
+    |> JS.focus(to: "##{@list_id}")}
+    class="btn btn-error w-full normal-case opaque-on-click"
+  >{l("Delete %{widget}", widget: @widget.name)}</button>
+</div>

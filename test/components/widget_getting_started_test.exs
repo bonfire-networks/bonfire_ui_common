@@ -11,6 +11,9 @@ defmodule Bonfire.UI.Common.WidgetGettingStartedTest do
   alias Bonfire.UI.Common.WidgetGettingStartedLive
   alias Bonfire.Common.Settings
 
+  # how the list keeps the focus after a step is ticked
+  doctest Bonfire.UI.Common, only: [js_take_focus: 2], import: true
+
   # a module no instance has, to stand for a step whose extension is switched off here
   @disabled_module Bonfire.UI.Common.WidgetGettingStartedTest.NoSuchExtension
 

@@ -1,0 +1,11 @@
+<aside data-role="widget" data-empty-note class="w-full" aria-label={@widget[:name]}>
+  <div data-role="widget-header" class="widget-header pb-2">
+    <div class="min-w-0">
+      <div role="heading" aria-level="2" data-role="widget-heading">{@widget[:name]}</div>
+      <p data-role="widget-subtitle" class="widget-row-meta">{@widget[:empty_note] || l("Shows once there is something in it")}</p>
+    </div>
+  </div>
+  <div data-role="widget-body">
+    <Bonfire.UI.Common.WidgetSkeletonLive shape={@widget[:skeleton]} />
+  </div>
+</aside>

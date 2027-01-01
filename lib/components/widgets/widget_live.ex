@@ -37,11 +37,6 @@ defmodule Bonfire.UI.Common.WidgetLive do
   @doc "The page, when this widget gets edit mode's tile."
   prop editable, :any, default: nil
 
-  @doc "Renders only edit mode's tile, not the widget's content, for a page that is always editing (eg. a settings page)."
-  prop tiles_only, :boolean, default: false
-  @doc "The tile's setting at `:instance` scope (the instance's default), else the viewer's own."
-  prop scope, :any, default: nil
-
   def render(assigns) do
     widget =
       widget(assigns[:widget], assigns[:__context__])
@@ -84,6 +79,10 @@ defmodule Bonfire.UI.Common.WidgetLive do
   def widget(widget, _context) do
     widget
   end
+
+  # only what a place offers has an id: the nav's items and the layout's own parts go through here too
+  defp previews_empty?(widget, context),
+    do: context[:preview_empty_widgets] == true and not is_nil(widget[:id])
 
   # logs the unexpected widget, and gives the placeholder the template renders
   def invalid_widget(other) do

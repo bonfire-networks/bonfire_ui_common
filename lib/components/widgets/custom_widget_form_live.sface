@@ -5,11 +5,12 @@
   class={"flex flex-col gap-4", @class}
 >
   <input :if={@custom} type="hidden" name="slug" value={@custom.slug}>
+  <input :if={@area} type="hidden" name="area" value={@area}>
   <p class="text-sm text-muted">
     {#if @custom}
       {l("Changes show everywhere this widget is used.")}
     {#else}
-      {l("Write a widget of your own: once saved, it can be added like the others.")}
+      {l("A widget with your text, links and images. It is added here once saved.")}
     {/if}
   </p>
   <Bonfire.UI.Common.SettingsInputLive
@@ -35,13 +36,9 @@
     current_value={e(@custom, :width, :any)}
     name={l("Width")}
     label_name={l("Width")}
-    options={[
-      any: l("Main area or sidebar"),
-      wide: l("Main area only"),
-      narrow: l("Sidebar only")
-    ]}
+    options={widths(@area)}
   />
   <div class="flex justify-end">
-    <button type="submit" class="btn btn-primary btn-sm">{l("Save")}</button>
+    <button type="submit" class="btn btn-primary btn-sm">{if @area, do: l("Save and add"), else: l("Save")}</button>
   </div>
 </form>

@@ -1,0 +1,185 @@
+<div id="widget_rows" data-role="widget_rows" class={"flex flex-col gap-5", @class}>
+  <section :for={area <- @areas} data-role="widget_area" data-area={area}>
+    <h2 :if={length(@areas) > 1} class="mb-2 type-meta font-medium text-muted">{area_title(area)}</h2>
+    <div class={"overflow-hidden rounded-box", if(@with_options, do: "border-hair border-divider", else: "bg-fill")}>
+      {!-- focusable so that Undo, which goes once pressed, can leave the focus here --}
+      <ul
+        id={list_id(@place, area)}
+        role="list"
+        tabindex="-1"
+        aria-label={area_label(@areas, area, @label)}
+        phx-hook="Draggable"
+        data-parent={list_id(@place, area)}
+        data-event="Bonfire.UI.Common.Widgets:reorder"
+        data-sortable-group={"#{inspect(@place)}_widgets"}
+        data-sortable-touch="true"
+        data-sortable-keys="true"
+        class="divide-hair divide-divider outline-none"
+      >
+        {#for row <- rows(area_widgets(@widgets, area), area, e(@widgets, :widgets_removed, nil))}
+          {#case row}
+            {#match {:removed, removed}}
+              {!-- ids of its own for each removed widget, or the browser would keep the last Undo, whose `phx-mounted` has already run, and the focus would be lost --}
+              <li
+                id={"widget_row_#{removed.id}_removed"}
+                data-role="removed_widget"
+                class="flex min-h-14 items-center justify-between gap-3 pl-4 pr-1.5 type-meta text-muted"
+              >
+                <span role="status">{l("%{widget} removed", widget: removed.name)}</span>
+                <button
+                  type="button"
+                  id={"widget_row_#{removed.id}_undo"}
+                  data-role="undo_remove_widget"
+                  phx-click={JS.push("Bonfire.UI.Common.Widgets:undo", value: %{id: removed.id})
+                  |> JS.focus(to: "##{list_id(@place, area)}")}
+                  phx-mounted={js_take_focus("widget_rows", "[data-role=undo_remove_widget]")}
+                  class="min-h-11 rounded-full px-3.5 font-medium text-base-content hover:bg-fill cursor-pointer"
+                >{l("Undo")}</button>
+              </li>
+            {#match widget}
+              {!-- opaque, or the others would show through it while it is dragged: without options, `bg-fill` laid over the page's colour, to match the `bg-fill` around it --}
+              <li
+                id={"widget_row_#{widget.id}"}
+                data-role="widget_row"
+                data-widget-id={widget.id}
+                data-item={WidgetsLive.order_key(widget)}
+                data-sortable-item
+                class={
+                  "flex items-center gap-3 py-2.5 pr-1",
+                  if(@with_options,
+                    do: "min-h-17 bg-base-100 pl-3",
+                    else: "min-h-15 bg-base-100 bg-linear-to-r from-fill to-fill pl-4"
+                  )
+                }
+              >
+                <Bonfire.UI.Common.WidgetThumbnailLive
+                  widget={widget}
+                  sketch={@with_options}
+                  setting={setting(widget, @with_options, @scope, @__context__)}
+                />
+                {#if @with_options}
+                  <Bonfire.UI.Common.OpenModalLive
+                    id={"widget_row_#{widget.id}_options"}
+                    title_text={widget.name}
+                    open_btn_aria_label={l("Options for %{widget}", widget: widget.name)}
+                    modal_class="motion-sheet sm:modal-bottom"
+                    no_actions
+                    open_modal_wrapper_class="flex shrink-0"
+                    open_btn_wrapper_class="grid size-11 place-items-center rounded-full text-muted hover:bg-fill hover:text-base-content cursor-pointer"
+                    modal_assigns={
+                      modal_component: Bonfire.UI.Common.WidgetOptionsLive,
+                      id: "widget_options_#{widget.id}",
+                      widget: widget,
+                      place: @place,
+                      list_id: list_id(@place, area),
+                      scope: @scope
+                    }
+                  >
+                    {!-- its content is given as a component, not in the slot: a slot keeps the settings it was opened with, so after a change it would show the old choice --}
+                    <:open_btn>
+                      <#Icon iconify="carbon:overflow-menu-horizontal" class="size-5" />
+                    </:open_btn>
+                  </Bonfire.UI.Common.OpenModalLive>
+                {#else}
+                  <button
+                    type="button"
+                    id={"widget_row_#{widget.id}_remove"}
+                    data-role="remove_widget"
+                    phx-click="Bonfire.UI.Common.Widgets:remove"
+                    phx-value-id={widget.id}
+                    aria-label={l("Remove %{widget}", widget: widget.name)}
+                    class="grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-fill hover:text-base-content cursor-pointer"
+                  ><#Icon iconify="carbon:subtract" class="size-4" /></button>
+                {/if}
+                <button
+                  type="button"
+                  id={"widget_row_#{widget.id}_move"}
+                  data-role="move_widget"
+                  data-sortable-handler
+                  aria-label={l("Move %{widget}, with the arrow keys or by dragging", widget: widget.name)}
+                  class="-ml-3 grid size-11 shrink-0 touch-none place-items-center rounded-full text-muted hover:bg-fill hover:text-base-content cursor-grab active:cursor-grabbing"
+                ><#Icon iconify="lucide:equal" class="size-4" /></button>
+              </li>
+          {/case}
+        {#else}
+          <li class="px-4 py-4.5 type-meta text-muted">{l("Nothing here yet")}</li>
+        {/for}
+      </ul>
+
+      <div class="border-t-hair border-divider">
+        <Bonfire.UI.Common.OpenModalLive
+          id={"add_widget_row_#{area}"}
+          title_text={add_title(@areas, area)}
+          modal_class="motion-sheet sm:modal-bottom"
+          no_actions
+          open_btn_wrapper_class="flex min-h-13 items-center gap-2.5 px-4 type-name hover:bg-fill cursor-pointer"
+          open_modal_wrapper_class="flex w-full"
+        >
+          <:open_btn>
+            <#Icon iconify="carbon:add" class="size-4.5" />
+            {l("Add")}
+          </:open_btn>
+          {#if e(@widgets, :widgets_addable, area, []) == []}
+            <p class="type-meta text-muted">{l("Everything that fits is already here.")}</p>
+          {#else}
+            <ul role="list" class="divide-hair divide-divider">
+              {!-- the sheet closes from the server, so what opened it gets the focus back here: Add, right under the new row --}
+              <li :for={widget <- e(@widgets, :widgets_addable, area, [])} class="flex items-center gap-1">
+                <button
+                  type="button"
+                  id={"add_widget_row_#{area}_#{widget.id}"}
+                  data-role="add_widget"
+                  data-widget-id={widget.id}
+                  phx-click={JS.push("Bonfire.UI.Common.Widgets:add", value: %{id: widget.id, area: area})
+                  |> JS.pop_focus()}
+                  class="flex min-h-17 min-w-0 flex-1 items-center gap-3 py-2.5 text-left hover:bg-fill cursor-pointer"
+                >
+                  <Bonfire.UI.Common.WidgetThumbnailLive widget={widget} />
+                  <#Icon iconify="carbon:add" class="size-4.5 shrink-0 text-muted" />
+                </button>
+                {!-- one that is on no page yet has no row to edit or delete it from --}
+                <Bonfire.UI.Common.CustomWidgetActionsLive
+                  :if={@with_options and @scope == :instance and widget[:custom]}
+                  id={"add_widget_row_#{area}_#{widget.id}"}
+                  widget={widget}
+                  list_id={list_id(@place, area)}
+                />
+              </li>
+            </ul>
+          {/if}
+          <details
+            :if={@with_options and @scope == :instance}
+            id={"new_custom_widget_#{area}_fold"}
+            data-role="custom_widget"
+            phx-mounted={JS.ignore_attributes("open")}
+            class="group/drill -mx-4 mt-2 border-t-hair border-divider"
+          >
+            <Bonfire.UI.Common.SettingsDrillSummaryLive name={l("Write your own")}>
+              <#Icon iconify="carbon:edit" class="size-4.5 shrink-0" />
+            </Bonfire.UI.Common.SettingsDrillSummaryLive>
+            <Bonfire.UI.Common.CustomWidgetFormLive
+              id={"new_custom_widget_#{area}"}
+              area={area}
+              class="px-4 pt-1 pb-4"
+            />
+          </details>
+        </Bonfire.UI.Common.OpenModalLive>
+      </div>
+    </div>
+  </section>
+
+  {!-- where the Draggable hook says how a move with the arrow keys went: the names in capitals are filled in there --}
+  <div
+    id="widget_rows_status"
+    data-sortable-status
+    data-message={l("%{widget}, %{position} of %{total}, %{area}",
+      widget: "WIDGET",
+      position: "POSITION",
+      total: "TOTAL",
+      area: "AREA"
+    )}
+    phx-update="ignore"
+    aria-live="polite"
+    class="sr-only"
+  />
+</div>

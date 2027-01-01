@@ -10,22 +10,29 @@
       <span class="touch-target-hit-area" aria-hidden="true" />
       <#Icon iconify="ph:pencil-simple" class="size-4.5" />
     </:open_btn>
-    <Bonfire.UI.Common.CustomWidgetFormLive id={"#{@id}-edit"} custom={@widget.custom} />
+    {!-- opened from inside the Add sheet, whose button had the focus and is gone --}
+    <div id={"#{@id}-edit-content"} tabindex="-1" phx-mounted={JS.focus()} class="outline-none">
+      <Bonfire.UI.Common.CustomWidgetFormLive id={"#{@id}-edit"} custom={@widget.custom} />
+    </div>
   </Bonfire.UI.Common.OpenModalLive>
-  <button
-    type="button"
+  {!-- a dialog of its own, as one slip can't delete what someone wrote --}
+  <Bonfire.UI.Common.OpenModalLive
     id={"#{@id}-delete"}
-    data-role="delete_custom_widget"
-    phx-click="Bonfire.UI.Common.Widgets:delete_custom"
-    phx-value-slug={@widget.custom.slug}
-    data-confirm={l("Delete %{widget}? It will be removed everywhere, and this cannot be undone.",
-      widget: @widget.name
-    )}
-    title={l("Delete")}
-    class="relative grid shrink-0 place-items-center size-8 rounded-full text-error hover:bg-fill-strong opaque-on-click"
+    title_text={l("Delete %{widget}", widget: @widget.name)}
+    no_actions
+    open_modal_wrapper_class="flex"
+    open_btn_wrapper_class="relative grid shrink-0 place-items-center size-8 min-w-8 rounded-full text-error hover:bg-fill-strong"
   >
-    <span class="touch-target-hit-area" aria-hidden="true" />
-    <span class="sr-only">{l("Delete %{widget}", widget: @widget.name)}</span>
-    <#Icon iconify="ph:trash" class="size-4.5" />
-  </button>
+    <:open_btn>
+      <span class="touch-target-hit-area" aria-hidden="true" />
+      <#Icon iconify="ph:trash" class="size-4.5" />
+    </:open_btn>
+    <div id={"#{@id}-delete-content"} tabindex="-1" phx-mounted={JS.focus()} class="outline-none">
+      <Bonfire.UI.Common.DeleteCustomWidgetLive
+        id={"#{@id}-delete-confirm"}
+        widget={@widget}
+        list_id={@list_id}
+      />
+    </div>
+  </Bonfire.UI.Common.OpenModalLive>
 </div>

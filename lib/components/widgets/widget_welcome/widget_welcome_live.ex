@@ -8,7 +8,8 @@ defmodule Bonfire.UI.Common.WidgetWelcomeLive do
     id: :welcome,
     skeleton: :text,
     # each member chooses in edit mode whether the facts show
-    settings: Bonfire.UI.Common.WidgetWelcomeFactsLive
+    settings: Bonfire.UI.Common.WidgetWelcomeFactsLive,
+    description: l("A greeting with your space's name")
   )
 
   @doc "Whether the viewer shows the instance's facts under the welcome text; on by default."

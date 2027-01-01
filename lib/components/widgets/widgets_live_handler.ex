@@ -40,10 +40,21 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
 
     with {:text, true} <- {:text, String.trim(text) != ""},
          {:ok, slug} <- custom_slug(params["slug"]),
-         {:ok, settings} <- Widgets.save_custom(slug, attrs, put_opts(user, :instance)) do
+         new_slug = if(!slug, do: Widgets.new_custom_slug()),
+         {:ok, settings} <-
+           Widgets.save_custom(slug || new_slug, attrs, put_opts(user, :instance)) do
       Bonfire.UI.Common.OpenModalLive.close()
+      socket = socket |> refresh(settings) |> assign_flash(:info, l("Widget saved"))
 
-      {:noreply, socket |> refresh(settings) |> assign_flash(:info, l("Widget saved"))}
+      # written from an area's Add sheet, so it goes there
+      if new_slug && params["area"],
+        do:
+          handle_event(
+            "add",
+            %{"id" => to_string(Widgets.custom_id(new_slug)), "area" => params["area"]},
+            socket
+          ),
+        else: {:noreply, socket}
     else
       {:text, false} ->
         {:noreply, assign_flash(socket, :error, l("Write some text for the widget first."))}
@@ -74,9 +85,17 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
     user = current_user(socket)
 
     with %{} = widget <- find(page, viewer(socket, user), scope, id),
+         # looked up before it goes, for a list that offers Undo in its place
+         previous = previous_shown(page, widget, viewer(socket, user), scope),
          {:ok, settings} <-
            Settings.put([page, :include, widget.id], false, put_opts(user, scope)) do
-      {:noreply, refresh(socket, settings, %{id: widget.id, name: widget.name})}
+      {:noreply,
+       refresh(socket, settings, %{
+         id: widget.id,
+         name: widget.name,
+         area: widget.area,
+         after: previous
+       })}
     else
       other -> failed(socket, other, l("Could not remove the widget. Please try again."))
     end
@@ -159,10 +178,13 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
          {:ok, settings} <- Widgets.save_order({page, to}, dropped, put_opts(user, scope)) do
       {:noreply, refresh(socket, settings)}
     else
-      {:error, _} = error ->
-        failed(socket, error, l("Could not move the widget. Please try again."))
-
       # the hook puts the item back on `refused`: an unchanged render sends no patch
+      {:error, _} = error ->
+        {:noreply, socket} =
+          failed(socket, error, l("Could not move the widget. Please try again."))
+
+        {:reply, %{refused: true}, socket}
+
       _ ->
         {:reply, %{refused: true}, socket}
     end
@@ -215,6 +237,16 @@ defmodule Bonfire.UI.Common.Widgets.LiveHandler do
         Widgets.offered_on_page(page, user, scope: scope),
         &(to_string(&1.id) == id)
       )
+
+  # the id of the shown widget right before this one in its area, nil when it's the first
+  defp previous_shown(page, widget, viewer, scope) do
+    {page, widget.area}
+    |> Widgets.offered(viewer, scope: scope)
+    |> Enum.take_while(&(&1.id != widget.id))
+    |> Enum.filter(& &1.included)
+    |> List.last()
+    |> e(:id, nil)
+  end
 
   # the slug as it's stored, of a custom widget that exists; nil for a new one
   defp custom_slug(slug) when slug in [nil, ""], do: {:ok, nil}
